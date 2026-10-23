@@ -1,7 +1,8 @@
 # authstack.id
 
-The static site for AuthStack, served locally at http://authstack.local (Caddy, `_local/Caddyfile`). It is
-built from the lpdf.io site: the same chrome and neutrals, with AuthStack's blue as the accent. The plan is
+The static site for AuthStack, the repo `authstackid/pages`, cloned at `authstack/repos/authstack-pages` and served
+locally at http://authstack.local (Caddy, `_local/Caddyfile`). It is built from the lpdf.io site: the same chrome
+and neutrals, with AuthStack's blue as the accent. The plan is
 `codesense/internal/Codesense/1.refine/Codesense-product-sites.md`.
 
 Pages so far: home, `/pricing`, `/license`, the 404, and the docs (`docs-site`, a Starlight build served at `/docs`;
@@ -31,8 +32,13 @@ The vendored bundle keeps the deploy-time `__PORTAL_URL__` sentinels. Locally Ca
 - `www/index.html`, `www/pricing/index.html`, `www/license/index.html`, `www/404.html`
 - `www/assets/css/brand.css`: the accent. Its tones are measured against the surfaces in `pages-base.css`; run
   `npm run check-site-tones` in `codesense/logos/bin` after changing it.
-- `www/assets/css/site.css`, and `www/assets/js/hero-preview.js`, which configures the real sign-in component
-  for the home page's preview and answers its requests itself, so nothing leaves the page.
+- `www/assets/css/site.css`, and `www/assets/js/hero-preview.js`, which runs the home page's demo: tabs for magic
+  link, social sign-in, SAML and passkeys. Each shows the backend (`appsettings.json` and `Program.cs`) and the
+  frontend (`main.ts` and the element) in the page's HTML, and the result: the real sign-in component, which the
+  script configures and answers the requests of itself, so nothing leaves the page. SAML and passkeys are not in
+  the package yet, so their tabs say so, and their buttons use the icons `www/assets/images/sso.svg` and
+  `passkey.svg`. The samples follow the docs' Quick start and Providers pages; change them together, and keep
+  `SIGN_IN_ITEMS` in the script in step with each `main.ts`.
 - `sitemap.yaml` is the source of each page's SEO block: run `node update-meta.mjs` here after editing it.
 
 ## Left over from the placeholder, now unused
