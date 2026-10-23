@@ -1,0 +1,41 @@
+# SEO source of truth for authstack.id pages.
+#
+# update-meta.mjs writes these into each page's <!-- seo:start --> block. Nothing runs it
+# automatically: after editing this file, run `node update-meta.mjs` from this folder and
+# keep the pages it changes.
+#
+# Fields:
+#   canonical   — prod canonical URL, for <link rel="canonical"> and og:url
+#   title       — <title> and og:title
+#   description — <meta name="description"> and og:description (150-160 chars)
+#   og_image    — absolute prod URL; defaults to the top-level og_image if omitted
+#   index       — false: <meta name="robots" content="noindex">, and no canonical or og tags
+#
+# Title format: "AuthStack — Page Name" (em dash, brand prefix)
+# Home exception (path /): the tagline replaces the page name
+#
+# Pages not listed here keep hand-written meta: 404.html. The docs are Starlight and write
+# their own.
+
+base_url: https://authstack.id
+og_image: https://authstack.id/assets/images/og-default.png
+
+pages:
+
+  - path: /
+    canonical: https://authstack.id/
+    title: "AuthStack — Auth as Config"
+    description: "Sign-in for ASP.NET Core apps, set up in configuration. GitHub, Google, Microsoft or any OIDC provider, with redirects, token exchange and sessions handled."
+    index: true
+
+  - path: /license
+    canonical: https://authstack.id/license
+    title: "AuthStack — License"
+    description: "The AuthStack License: Community (free), Professional and Enterprise terms, chosen by annual revenue and licensed per production app."
+    index: false
+
+  - path: /pricing
+    canonical: https://authstack.id/pricing
+    title: "AuthStack — Pricing"
+    description: "Free for individuals, open source, non-profits and companies under $1M revenue. Professional and Enterprise are licensed per production app, not per seat."
+    index: true

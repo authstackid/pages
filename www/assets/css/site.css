@@ -1,0 +1,52 @@
+/* AuthStack's own rules, on top of pages-base.css and brand.css.
+
+   The sign-in component renders its buttons in light DOM and leaves their look to the page, so this is the
+   page's half of that contract, written the way a consumer of the package writes it (the class names are in
+   the usage guide). The markup is the component's, so its rows cannot carry relayout classes. */
+
+.authstack-sign-in__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6875rem 1rem;
+    font-family: var(--rl-font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color .15s;
+}
+.authstack-sign-in__btn:hover { border-color: var(--text-subtle); }
+.authstack-sign-in__icon { width: 1.125rem; height: 1.125rem; flex: none; }
+
+/* ── Pricing ──
+   Layout is relayout's: the rows are clusters and the tier cards are stacks. What is left here is the width
+   of a card (the same 304px as lpdf.io's) and the look of the two notes above the tiers, on the header's
+   colour like the tier cards below them. */
+.pricing-tier,
+.pricing-note {
+    width: 304px;
+    max-width: 100%;
+}
+.pricing-note {
+    box-sizing: border-box;
+    padding: 1rem;
+    background: var(--bg-chrome);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+}
+.pricing-note-title { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+.pricing-note-body  { font-size: 0.8125rem; color: var(--text-muted); line-height: 1.6; }
+.pricing-note-icon  { flex: none; color: var(--text-muted); }
+.section-title--sub { font-size: clamp(1.5rem, 3vw, 2rem); }
+
+/* The two bands round the pricing cards. Padding only on the sides and underneath, as lpdf.io's: the notes sit
+   directly under the hero, whose own bottom padding is the gap, and the tiers sit 1.5rem under the notes. */
+.pricing-notes { padding: 0 1.5rem 1.5rem; }
+.pricing-tiers { padding: 0 1.5rem 5rem; }
