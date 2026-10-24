@@ -138,9 +138,11 @@ Checked October 2026.
 
 | Platform | PRF |
 |---|---|
-| Chrome and Edge 116+ | Yes, with platform authenticators and with security keys that support it |
+| Chrome and Edge 116+ | Yes, with security keys that support it, and on a Mac with passkeys saved to iCloud Keychain. A passkey Chrome keeps in its own store on a Mac ("this device") gives no output: `prf_unavailable` |
 | Safari 18+ | Platform authenticators only (iCloud Keychain). Not with external security keys |
 | Firefox | In part, depending on the platform and the authenticator. Ask `prfSupported()` |
 
 Support depends on the browser, the operating system and the authenticator together, so a yes in one browser can
-still be a `prf_unavailable` on a device whose authenticator can't do it.
+still be a `prf_unavailable` on a device whose authenticator can't do it. In Chrome on a Mac, the default "this
+device" store is one: the person gets PRF by choosing iCloud Keychain under **Save another way**. Treat
+`prf_unavailable` as no PRF, and let them try again.
