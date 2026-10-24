@@ -41,6 +41,7 @@ export default defineConfig({
                     items: [
                         { slug: 'frontend/setup', label: 'Setup' },
                         { slug: 'frontend/components', label: 'Components' },
+                        { slug: 'frontend/prf', label: 'Unlock with a passkey' },
                     ],
                 },
                 { slug: 'providers', label: 'Providers' },
