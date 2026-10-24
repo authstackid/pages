@@ -1,0 +1,33 @@
+---
+title: AuthStack Docs
+# Starlight appends the site title to every page's, which would read "AuthStack Docs | AuthStack Docs" here.
+head:
+    - tag: title
+      content: AuthStack Docs
+description: Guides and reference for AuthStack, which adds sign-in to an ASP.NET Core backend and a web frontend from configuration.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+AuthStack adds sign-in to an ASP.NET Core backend and a web frontend. You list your providers in
+`appsettings.json`. The backend runs the OAuth or OIDC flow and issues the sessions, and web components give
+the frontend its sign-in, callback and registration screens.
+
+It comes as two packages:
+
+| Package | Where | What it is |
+|---|---|---|
+| `AuthStackId.AuthStack` | NuGet | The backend: provider flows, sessions, JWT access tokens and the endpoints under `/authstack` |
+| `@authstackid/authstack-ui` | npm | The frontend: `<authstack-sign-in>`, `<authstack-callback>`, `<authstack-register>` and `authManager` |
+
+`authstack-ui` depends on the AuthStack endpoint contract, not on .NET, so the two are documented as layers: a
+backend page and a frontend page, with the auth flow between them on its own page.
+
+<CardGrid>
+    <LinkCard title="Quick start" description="A working GitHub sign-in: the backend, then the frontend." href="/docs/start/quick-start/" />
+    <LinkCard title="Auth flow" description="What happens between the sign-in button and a session." href="/docs/concepts/auth-flow/" />
+    <LinkCard title="Backend setup" description="Configuration, stores, hooks and the endpoints." href="/docs/backend/setup/" />
+    <LinkCard title="Frontend setup" description="configure(), navigation modes and the Vite proxy." href="/docs/frontend/setup/" />
+    <LinkCard title="Components" description="The three web components, their attributes and their CSS classes." href="/docs/frontend/components/" />
+    <LinkCard title="Providers" description="Google, GitHub, Microsoft, any OIDC provider and magic link." href="/docs/providers/" />
+</CardGrid>
