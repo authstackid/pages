@@ -197,6 +197,18 @@ them after the built-in call, so yours is the registration that wins.
 | `IAuthStackSessionQuery` | A user's active sessions, for the admin User page |
 | `IAuthStackUserReindex` | Optional. A store whose newest-first listing depends on an index some rows lack |
 
+A session is an `AuthStackSession`, which a store reads and writes:
+
+| Property | What it is |
+|---|---|
+| `SessionId` | The opaque random id the refresh cookie holds |
+| `UserId`, `Provider` | Whose it is, and the method that signed it in: a provider id, `magic-link` or `passkey` |
+| `CreatedAt`, `ExpiresAt` | ISO 8601. `ExpiresAt` moves forward with each refresh, within the absolute limit |
+| `LoginAt` | The original sign-in, carried through every rotation, so the absolute limit can be enforced |
+| `CredentialId` | The passkey that signed it in, or `null`. Carried through every rotation |
+| `IsRotated` | `true` for the marker a rotation leaves behind, kept briefly so reuse of the old cookie can be told from a replay |
+| `SuccessorSessionId`, `RotatedAt` | On a marker: the session that replaced it and when, so a replay inside the grace period is forwarded to it |
+
 Things a store has to get right:
 
 - A session store keeps the optional `credentialId` that `CreateAsync` receives for a passkey session, on rotated
