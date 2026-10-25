@@ -1,14 +1,18 @@
 ---
 title: Unlock with a passkey
-description: Three functions in authstack-ui that give an app a passkey's PRF output, to open a key it keeps on the device. How to use them, their errors, and which browsers can do it.
+description: How an app gets a passkey's PRF output, to open a key it keeps on the device: at AuthStack's passkey sign-in, or with three functions in authstack-ui. Their errors, and which browsers can do it.
 ---
 
 An app that keeps an encryption key on the device can open it with one biometric tap instead of a passphrase. The
 tap asks a passkey for its **PRF output**, a value only that passkey can produce, and the app uses it to open its key.
 
-Three functions in `@authstackid/authstack-ui` run that ceremony. They work in an app that signed in any way, OAuth
-or magic link included. They draw nothing, call no backend and store nothing: the app keeps the credential ID and
-decides what to do with the output.
+There are two ways to get the output:
+
+- **At passkey sign-in.** The same tap that signs the user in gives the app the output. See [At passkey sign-in](#at-passkey-sign-in).
+- **With three functions**, for an app that signed in any other way, OAuth or magic link included.
+
+Three functions in `@authstackid/authstack-ui` run that ceremony on its own. They draw nothing, call no backend and store
+nothing: the app keeps the credential ID and decides what to do with the output.
 
 | Function | It does |
 |---|---|
@@ -72,6 +76,58 @@ const appKey = await openKey(sealed, await wrappingKey(output));
 Run the output through HKDF with a purpose label of your own before using it as a key, as above. Don't use the
 output itself.
 
+## At passkey sign-in
+
+An app that signs in with AuthStack's passkeys can have the sign-in tap do both jobs, instead of a sign-in and then a
+second prompt. Turn on `EnablePrf` for the passkey provider:
+
+```json
+"Providers": {
+  "passkey": { "RelyingPartyId": "example.com", "RelyingPartyName": "Example", "EnablePrf": true }
+}
+```
+
+Then give `onPrfOutput` to the component that signs the user in. On `<authstack-passkey-sign-in>` it is a property. For
+the one `<authstack-sign-in>` draws, set it on the `passkey` item:
+
+```ts
+AuthStack.configure({
+    // ...
+    signInItems: [
+        { id: 'passkey', onPrfOutput: async (output, credentialId) => {
+            const appKey = await openKey(sealedFor(credentialId), await wrappingKey(output)); // your own code
+            unlock(appKey);
+        } },
+    ],
+});
+```
+
+`<authstack-passkey-register>`, which adds a passkey for a user who is signed in, takes the same `onPrfOutput`. So do
+`authManager.signInWithPasskey()` and `authManager.registerPasskey()`, as an option, for an app that draws its own sign-in.
+
+| Argument | What it is |
+|---|---|
+| `output` | The 32 bytes the passkey gave, as a `Uint8Array`. Run it through HKDF before using it as a key |
+| `credentialId` | The passkey that gave it, base64url. The output differs per passkey, so key your sealed copies by it |
+
+What to expect:
+
+- **When it runs.** After the backend has verified the passkey and the user is signed in, and before the page moves on.
+  AuthStack waits for the handler to finish, so a handler that is still sealing a key isn't cut off by the redirect.
+- **The backend never sees the output.** AuthStack takes it out of what it sends the backend, which gets at most
+  `prf.enabled`.
+- **One salt per app.** AuthStack uses the SHA-256 of `authstack-prf-v1:` followed by the RP ID, for sign-up and sign-in
+  alike, so a passkey gives the same output every time. It isn't secret. To ask the same passkey for the same output
+  later with `getPrfOutput`, pass that salt.
+- **Sign-up can ask twice.** Some authenticators return only "PRF is on" when they create a passkey. Then the output
+  takes one more prompt. If the person dismisses it, the passkey is still created and they are signed in, `onPrfOutput`
+  isn't called, and the next sign-in with that passkey gives the output.
+- **No PRF, no call.** A browser or authenticator without PRF signs in as usual and never calls `onPrfOutput`. Keep
+  whatever the app used before.
+- **`EnablePrf` off changes nothing.** The ceremony asks for no extension and `onPrfOutput` is never called.
+- **A handler that throws.** The user is already signed in, but the sign-in call rejects and the component shows its
+  generic error. Handle your own errors inside the handler.
+
 ## The functions
 
 ### `prfSupported()`
@@ -134,13 +190,13 @@ A dismissed prompt is the person's own choice, not a fault to report.
 
 ## Browser support
 
-Checked October 2026.
+Checked October 2026. The table holds for both ways of getting the output.
 
 | Platform | PRF |
 |---|---|
 | Chrome and Edge 116+ | Yes, with security keys that support it, and on a Mac with passkeys saved to iCloud Keychain. A passkey Chrome keeps in its own store on a Mac ("this device") gives no output: `prf_unavailable` |
 | Safari 18+ | Platform authenticators only (iCloud Keychain). Not with external security keys |
-| Firefox | In part, depending on the platform and the authenticator. Ask `prfSupported()` |
+| Firefox 135+ | In part, depending on the platform and the authenticator. Ask `prfSupported()` |
 
 Support depends on the browser, the operating system and the authenticator together, so a yes in one browser can
 still be a `prf_unavailable` on a device whose authenticator can't do it. In Chrome on a Mac, the default "this
