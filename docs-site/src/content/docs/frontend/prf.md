@@ -1,6 +1,6 @@
 ---
 title: Unlock with a passkey
-description: How an app gets a passkey's PRF output, to open a key it keeps on the device: at AuthStack's passkey sign-in, or with three functions in authstack-ui. Their errors, and which browsers can do it.
+description: "Get a passkey's PRF output at AuthStack passkey sign-in, or with three functions, to open a key your app keeps on the device. Errors and browser support."
 ---
 
 An app that keeps an encryption key on the device can open it with one biometric tap instead of a passphrase. The
