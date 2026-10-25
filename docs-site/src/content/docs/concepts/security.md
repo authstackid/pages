@@ -44,7 +44,8 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
 - A token works once and expires after 15 minutes by default.
 - The send endpoint answers the same whether or not the address has an account, so it cannot be used to find out
   who does.
-- **It does not limit how often it is called.** Add rate limiting in your own middleware, per address and per client.
+- **Sends are limited per address**: 3 links per 10 minutes by default, so one address cannot be flooded with email.
+  See [Limits](/docs/backend/email/#limits). A limit per client is yours to add.
 
 ## Passkeys
 
@@ -54,7 +55,7 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
   addresses have accounts.
 - A passkey whose signature counter does not rise is refused, as a possible copy, and the attempt is recorded.
 - Sign-up proves the address with a 6-digit code: single use, 10 minutes, void after 5 wrong tries, at most 3 codes
-  per address per 10 minutes. A wrong, expired or used code all answer with one code, so a guess learns nothing.
+  per address per hour by default. A wrong, expired or used code all answer with one code, so a guess learns nothing.
 - Removing a passkey ends the sessions it signed in, so a lost device is cut off at its next refresh.
 
 See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passkeys/manage/).
@@ -72,7 +73,8 @@ See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passk
 ## What AuthStack leaves to you
 
 - **Authorization.** AuthStack says who the person is, not what they may do.
-- **Rate limiting** of the magic link endpoint, and of anything else you expose.
+- **Rate limiting per client**, of the sign-in routes and of anything else you expose. AuthStack limits only how many
+  emails one address is sent.
 - **CORS**, when the frontend is on another origin than the API. See [Backend setup](/docs/backend/setup/#cors).
 - **HTTPS.** The cookies are `Secure`, so the app has to be served over it. Browsers treat `localhost` as secure.
 - **Your secrets.** Keep `JwtSecret` and every `ClientSecret` out of the files you commit.

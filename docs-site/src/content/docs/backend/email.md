@@ -34,6 +34,8 @@ signed in.
 |---|---|---|
 | `FromAddress` | none | The sender. Email, and so magic link, is off until it is set |
 | `TokenTtlMinutes` | `15` | How long a sign-in link works |
+| `SendLimit.MaxSends` | `3` | How many sign-in links one address is sent in a window. See [Limits](#limits) |
+| `SendLimit.WindowMinutes` | `10` | How long that window lasts |
 | `Sender.Type` | `smtp` | `smtp` or `ses` |
 
 ## SMTP
@@ -129,7 +131,27 @@ builder.Services.AddSingleton<IPasskeyCodeEmailTemplate, AppPasskeyCodeTemplate>
 
 ## Limits
 
-- **The backend does not limit how often it sends a sign-in link.** Add rate limiting in your own middleware; see
-  [Auth flow](/docs/concepts/auth-flow/#magic-link).
-- **Passkey codes are limited**: at most 3 per address per 10 minutes, then the endpoint answers `429` with
-  `rate_limited`.
+Both emails are limited per address, counted whether or not the address has an account, so a refusal says nothing about
+who does. A request over the limit answers `429` with `rate_limited`, and sends nothing.
+
+| Email | Setting | Default |
+|---|---|---|
+| Sign-in link | `magic-link` `SendLimit` | 3 per 10 minutes |
+| Passkey code | `passkey` `CodeSendLimit` | 3 per hour |
+
+```json
+"Providers": {
+  "magic-link": { "SendLimit": { "MaxSends": 3, "WindowMinutes": 10 } },
+  "passkey":    { "CodeSendLimit": { "MaxSends": 3, "WindowMinutes": 60 } }
+}
+```
+
+The window starts at the first send in it, and a value below 1 stops the app from starting.
+
+- **A link cannot be guessed**, so its limit only keeps one address from being flooded with email. Set it to what your
+  people need.
+- **A code has 6 digits**, so its limit also bounds guessing: each send brings a new code with 5 tries of its own.
+  Raise `CodeSendLimit` only knowing that. At the default, a patient attacker gets at most about 0.04% a day against
+  one address.
+- **AuthStack counts per address only.** A limit per client, which stops one machine trying many addresses, belongs
+  in your gateway or middleware, where the client is visible. Put one on the sign-in routes too.

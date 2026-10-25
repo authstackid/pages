@@ -45,8 +45,9 @@ Registration is opt-in for OAuth and OIDC: no user record exists until the perso
 4. The backend redirects to `/auth/callback?nonce=…`, and the flow continues at step 6 above.
 
 Opening the link proves the address, so a new person is created on the spot, with no registration step; their
-name starts out as their email address. The backend does not rate-limit `/magic-link/send`. Add that in your own
-middleware.
+name starts out as their email address. The backend limits how many links one address is sent: 3 per 10 minutes by
+default, then `429` with `rate_limited`. See [Limits](/docs/backend/email/#limits). A limit per client is yours to add
+in your own middleware or gateway.
 
 ## Passkeys
 

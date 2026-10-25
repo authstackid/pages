@@ -12,8 +12,8 @@ package ships four implementations of them.
 | Passkey credentials | Permanent | The public key of each passkey |
 | Sessions | Until idle or absolute expiry | One per signed-in device, and a short marker after each rotation |
 | States | 10 minutes | The one-time nonce between a provider and the frontend |
-| Magic link tokens | The token's lifetime | The hash of each link sent |
-| Passkey challenges and email codes | 5 and 10 minutes | A sign-in or sign-up in progress |
+| Magic link tokens | The token's lifetime | The hash of each link sent, and a count of links per address for the send limit |
+| Passkey challenges and email codes | 5 and 10 minutes | A sign-in or sign-up in progress, and the count of codes per address |
 | Statistics | Permanent | Counters for the admin dashboard |
 | Audit entries | Permanent | What admins did to a user |
 
@@ -72,7 +72,9 @@ attribute name for DynamoDB's time to live:
 | `authstack-stats` | `period` (S) | none | none | no |
 | `authstack-audit` | `userId` (S) | `auditId` (S) | none | no |
 
-The three passkey tables are needed only when passkeys are configured. The statistics and audit tables are written
+`authstack-magic-tokens` also holds one item per address for the send limit, under a key that starts `send#` and
+carries a hash of the address. Its `ttl` is the end of the window, so it needs no table of its own. The three passkey
+tables are needed only when passkeys are configured. The statistics and audit tables are written
 on every sign-in and every admin action whether or not the admin area is on, so create them with the rest.
 
 Turn on DynamoDB's time to live on `ttl` for the five tables marked above, or expired records pile up. Users,
@@ -140,7 +142,9 @@ Each takes an optional `Action<EfCoreOptions>`:
 | `RotationTombstoneTtl` | 60 seconds | How long the marker left by a rotated session is kept |
 
 The tables are `users`, `sessions`, `states`, `magic_link_tokens`, `jti_nonces`, `stats`, `stats_active_users`,
-`audit_entries`, `passkey_credentials`, `passkey_challenges` and `passkey_email_codes`, each with the prefix.
+`audit_entries`, `passkey_credentials`, `passkey_challenges` and `passkey_email_codes`, each with the prefix, and
+`magic_link_sends`, which counts links per address. A database made before that table existed needs it added:
+`EnsureCreated` only creates a database that is not there yet.
 
 **You create the schema.** The package ships no migrations. For a new database, call `EnsureCreated` once at
 startup:
@@ -154,7 +158,7 @@ await using (var db = await app.Services
 ```
 
 Or add `AuthStackDbContext` to your own migrations. Expired short-lived rows are not deleted for you: sweep the
-`states`, `magic_link_tokens`, `passkey_challenges`, `passkey_email_codes`, `jti_nonces` and `sessions` tables on a
+`states`, `magic_link_tokens`, `magic_link_sends`, `passkey_challenges`, `passkey_email_codes`, `jti_nonces` and `sessions` tables on a
 schedule by their expiry columns, or use Redis for the short-lived records.
 
 ## Redis
