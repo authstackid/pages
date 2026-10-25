@@ -4,30 +4,53 @@ title: AuthStack Docs
 head:
     - tag: title
       content: AuthStack Docs
-description: Guides and reference for AuthStack, which adds sign-in to an ASP.NET Core backend and a web frontend from configuration.
+description: "Guides and reference for AuthStack: sign-in with OAuth, OIDC, magic link and passkeys for an ASP.NET Core backend and web components."
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 AuthStack adds sign-in to an ASP.NET Core backend and a web frontend. You list your providers in
-`appsettings.json`. The backend runs the OAuth or OIDC flow and issues the sessions, and web components give
-the frontend its sign-in, callback and registration screens.
+`appsettings.json`. The backend runs the sign-in, issues the sessions and keeps the users. Web components give the
+frontend its sign-in, callback and registration screens, and its controls for passkeys.
 
 It comes as two packages:
 
 | Package | Where | What it is |
 |---|---|---|
-| `AuthStackId.AuthStack` | NuGet | The backend: provider flows, sessions, JWT access tokens and the endpoints under `/authstack` |
-| `@authstackid/authstack-ui` | npm | The frontend: `<authstack-sign-in>`, `<authstack-callback>`, `<authstack-register>` and `authManager` |
+| `AuthStackId.AuthStack` | NuGet | The backend, for .NET 10: provider flows, sessions, JWT access tokens, storage, the admin area and the endpoints under `/authstack` |
+| `@authstackid/authstack-ui` | npm | The frontend: the web components, `authManager`, and the functions for passkeys |
 
-`authstack-ui` depends on the AuthStack endpoint contract, not on .NET, so the two are documented as layers: a
-backend page and a frontend page, with the auth flow between them on its own page.
+`authstack-ui` depends on AuthStack's endpoint contract, not on .NET, so the two are documented as layers: backend
+pages and frontend pages, with the auth flow between them on its own page.
+
+## Ways to sign in
+
+| Method | Needs | Page |
+|---|---|---|
+| Google, Microsoft and any OpenID Connect provider | A client id and secret from the provider | [Providers](/docs/providers/) |
+| GitHub | A client id and secret from GitHub | [Providers](/docs/providers/) |
+| Magic link | A way to send email | [Providers](/docs/providers/#magic-link), [Email](/docs/backend/email/) |
+| Passkeys | A relying party id; email for sign-up by code | [Passkey sign-in](/docs/passkeys/sign-in/) |
+
+Whichever way a person signs in, they end up in the same place: the same user, found by their verified email
+address, and the same kind of session.
+
+## What else it does
+
+- **Sessions you can end.** Rotating refresh cookies, an access token held only in memory, and a lock that stops a
+  user at every sign-in. See [Auth flow](/docs/concepts/auth-flow/) and [Security](/docs/concepts/security/).
+- **Storage of your choice.** DynamoDB, EF Core, Redis for short-lived state, or your own. See
+  [Storage](/docs/backend/storage/).
+- **An admin area.** Sign-in statistics, a user list, each user's sessions, and a lock button. See
+  [Admin area](/docs/backend/admin/).
+- **A check.** A command-line tool that confirms the backend answers and that each provider redirects the way you
+  set it up. See [The CLI](/docs/tools/cli/).
 
 <CardGrid>
     <LinkCard title="Quick start" description="A working GitHub sign-in: the backend, then the frontend." href="/docs/start/quick-start/" />
     <LinkCard title="Auth flow" description="What happens between the sign-in button and a session." href="/docs/concepts/auth-flow/" />
-    <LinkCard title="Backend setup" description="Configuration, stores, hooks and the endpoints." href="/docs/backend/setup/" />
+    <LinkCard title="Backend setup" description="Registration, configuration and every setting." href="/docs/backend/setup/" />
     <LinkCard title="Frontend setup" description="configure(), navigation modes and the Vite proxy." href="/docs/frontend/setup/" />
-    <LinkCard title="Components" description="The three web components, their attributes and their CSS classes." href="/docs/frontend/components/" />
-    <LinkCard title="Providers" description="Google, GitHub, Microsoft, any OIDC provider and magic link." href="/docs/providers/" />
+    <LinkCard title="Passkey sign-in" description="Set up passkeys on the backend and the frontend." href="/docs/passkeys/sign-in/" />
+    <LinkCard title="Endpoints" description="Every route the backend mounts, and its errors." href="/docs/backend/endpoints/" />
 </CardGrid>

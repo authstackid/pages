@@ -1,0 +1,135 @@
+---
+title: Email
+description: "Send AuthStack's magic link and passkey code emails over SMTP or Amazon SES, replace the built-in messages, or send them with your own mail service."
+---
+
+AuthStack sends two kinds of email, and both go out through the settings of the `magic-link` provider:
+
+- the **sign-in link** of a magic link, and
+- the **6-digit code** that proves an address when someone signs up with a passkey.
+
+Without the `magic-link` entry there is no email: magic link is off, and passkeys can be added only by someone already
+signed in.
+
+## Settings
+
+```json
+"Providers": {
+  "magic-link": {
+    "FromAddress": "sign-in@example.com",
+    "TokenTtlMinutes": 15,
+    "Sender": {
+      "Type": "smtp",
+      "Host": "smtp.example.com",
+      "Port": 587,
+      "UseStartTls": true,
+      "Username": "...",
+      "Password": "..."
+    }
+  }
+}
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `FromAddress` | none | The sender. Email, and so magic link, is off until it is set |
+| `TokenTtlMinutes` | `15` | How long a sign-in link works |
+| `Sender.Type` | `smtp` | `smtp` or `ses` |
+
+## SMTP
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Sender.Host` | none | The mail server. Required for `smtp` |
+| `Sender.Port` | `587` | The port |
+| `Sender.UseStartTls` | `false` | Upgrade the connection with STARTTLS. Use it with port 587 |
+| `Sender.Username`, `Sender.Password` | none | Credentials, if the server needs them |
+| `Sender.UseSsl` | `false` | Implicit SSL, port 465. **The built-in sender does not support it**: setting it makes the first send fail |
+
+The app stops at startup when `Host` is empty. `UseStartTls` and `UseSsl` together are refused too, but not until the
+first send, so check it with a real email before you deploy. For port 465, use your own sender (below).
+
+## Amazon SES
+
+```json
+"Sender": { "Type": "ses", "Region": "us-east-1" }
+```
+
+`Region` is required, and the app stops at startup without it. Credentials come from the standard AWS chain:
+environment variables, the shared credentials file or an instance role. The app has to make them available.
+
+## Your own sender
+
+For any other service, implement `IEmailSender` and register it after `AddAuthStack`:
+
+```csharp
+public class PostmarkEmailSender : IEmailSender
+{
+    public Task SendAsync(EmailMessage message, CancellationToken ct = default)
+    {
+        // message.To, message.From, message.Subject, message.Html, and message.Text (may be null)
+        return Task.CompletedTask;
+    }
+}
+
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddDynamoStores(o => o.TablePrefix = "myapp-");
+
+builder.Services.AddScoped<IEmailSender, PostmarkEmailSender>();   // after AddAuthStack, so it replaces the built-in
+```
+
+AuthStack checks the `Sender` entry at startup, so keep a valid one in configuration (`smtp` with any host will do).
+The `IEmailSender` you register last is the one that sends. `Text` is `null` when the message has no plain-text part;
+the built-in senders then make one by stripping the HTML.
+
+## Your own messages
+
+The built-in sign-in link email has the subject "Your sign-in link", and the code email "Your code is 123456". To
+change either, give AuthStack a template that builds the message.
+
+**Sign-in link.** Pass a function to `UseMagicLinkTemplate`, or a class that implements `IMagicLinkEmailTemplate`:
+
+```csharp
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddDynamoStores(o => o.TablePrefix = "myapp-")
+    .UseMagicLinkTemplate(ctx => Task.FromResult(new MagicLinkEmailContent
+    {
+        Subject = "Sign in to Example",
+        Html    = $"<p><a href=\"{ctx.Link}\">Sign in</a>. The link works for {ctx.ExpiryMinutes} minutes.</p>",
+    }));
+```
+
+| `MagicLinkTemplateContext` | What it is |
+|---|---|
+| `Link` | The full sign-in link to put in the message |
+| `ExpiryMinutes` | How long it works |
+| `RecipientAddress` | Who it is going to |
+
+The result is a `MagicLinkEmailContent` with a `Subject`, an `Html` body and an optional `Text` body. With a class,
+register it with `UseMagicLinkTemplate<AppMagicLinkTemplate>()`.
+
+**Passkey code.** Implement `IPasskeyCodeEmailTemplate` and register it in dependency injection after `AddAuthStack`:
+
+```csharp
+public class AppPasskeyCodeTemplate : IPasskeyCodeEmailTemplate
+{
+    public Task<MagicLinkEmailContent> BuildAsync(PasskeyCodeTemplateContext ctx) =>
+        Task.FromResult(new MagicLinkEmailContent
+        {
+            Subject = $"{ctx.Code} is your Example code",
+            Html    = $"<p>Your code is <strong>{ctx.Code}</strong>. It expires in {ctx.ExpiryMinutes} minutes.</p>",
+        });
+}
+
+builder.Services.AddSingleton<IPasskeyCodeEmailTemplate, AppPasskeyCodeTemplate>();
+```
+
+`PasskeyCodeTemplateContext` has `Code`, `ExpiryMinutes` and `RecipientAddress`. It returns the same
+`MagicLinkEmailContent` type, since the two messages share a shape.
+
+## Limits
+
+- **The backend does not limit how often it sends a sign-in link.** Add rate limiting in your own middleware; see
+  [Auth flow](/docs/concepts/auth-flow/#magic-link).
+- **Passkey codes are limited**: at most 3 per address per 10 minutes, then the endpoint answers `429` with
+  `rate_limited`.

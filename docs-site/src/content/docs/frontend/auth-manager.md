@@ -1,0 +1,129 @@
+---
+title: authManager
+description: "The authManager that holds the session in authstack-ui: its properties, methods and events, the authenticated fetch for your own API, and the errors it throws."
+---
+
+`authManager` is the one object that holds the session. The components use it, and you can too, for anything they do
+not cover: whether the person is signed in, who they are, signing out, and calling your own API with their token.
+
+```ts
+import { authManager } from '@authstackid/authstack-ui';
+
+authManager.addEventListener('change', () => {
+    console.log(authManager.isAuthenticated, authManager.user);
+});
+
+await authManager.logout();
+```
+
+On a page loaded without a bundler it is `AuthStack.authManager`.
+
+## Properties
+
+| Property | Type | What it is |
+|---|---|---|
+| `status` | `'idle' \| 'pending' \| 'authenticated' \| 'error'` | `idle` before a session is known, including while a refresh is in flight; `pending` while a sign-in is being redeemed; `error` after a failed refresh, such as no session or a network error |
+| `isAuthenticated` | `boolean` | `true` when `status` is `'authenticated'` |
+| `user` | `AuthUser \| null` | The access token's claims: `sub`, `email`, `name`, and the token's own such as `exp`. `null` with no token or an expired one. For display only, never for authorization |
+| `accessToken` | `string \| null` | The raw access token. `null` in cookie mode |
+| `accessTokenInCookie` | `boolean` | `true` when the backend keeps the access token in a cookie (`UseAccessTokenCookie`) |
+| `error` | `string \| null` | The last error message |
+| `state` | `Readonly<AuthState>` | A copy of `status`, `accessToken`, `accessTokenInCookie` and `error` together |
+| `ready` | `Promise<void>` | Settles when the most recent `refreshTokens()` has. Never rejects. Await it on a page that has just loaded, before reading the user |
+| `lastSignInWasPasskey` | `boolean` | A hint kept in `localStorage` that the last sign-in in this browser used a passkey. `false` when storage is blocked. It only chooses which prompt [locking on resume](/docs/frontend/setup/#lock-when-the-user-leaves) opens |
+| `licenseStatus` | `'ok' \| 'unregistered' \| 'expired' \| undefined` | What the backend last reported; see [License](/docs/license/) |
+
+```ts
+void authManager.refreshTokens().catch(() => {});
+await authManager.ready;           // after this, `user` and `isAuthenticated` are settled
+if (!authManager.isAuthenticated) location.assign('/sign-in');
+```
+
+## Methods
+
+### The session
+
+| Method | What it does |
+|---|---|
+| `refreshTokens()` | Rotates the session through `POST /refresh` and loads the new access token. Rejects with a `RefreshError` when the backend refuses it, or with the browser's own error when the request never arrived. Call it once when the app loads |
+| `logout()` | Revokes the session through `POST /logout`, and clears the local state whatever the server answers |
+| `clearAuth()` | Clears the local state without calling the server |
+| `setTokens({ accessToken })` | Sets the access token yourself, for an app that gets one some other way |
+| `restoreSession({ accessToken })` | Restores an access token you kept, such as one held in `sessionStorage` by a multi-page app |
+| `configure(baseUrl)` | Sets the base URL. `configure()` from the package does it for you |
+
+### Sign-in steps the components perform
+
+You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
+
+| Method | What it does |
+|---|---|
+| `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL through `GET /exchange`. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure |
+| `getRegistrationInfo(state)` | The email and name for a pending registration. They are given only once, so a reloaded registration page throws and asks the person to sign in again |
+| `register(state, name)` | Confirms a new user through `POST /register` and signs them in |
+
+### Passkeys
+
+| Method | What it does |
+|---|---|
+| `requestPasskeyCode(email)` | Emails the 6-digit code that proves an address for passkey sign-up |
+| `registerPasskey(proof?, options?)` | Registers a passkey on this device. With `{ email, code }` it signs the person in; with nothing it adds the passkey to the signed-in user. Returns `'signed-in'` or `'added'`. `options.onPrfOutput` receives the passkey's PRF output |
+| `signInWithPasskey(options?)` | Signs in with a passkey. `options.conditional` waits in the background for the autofill, and `options.signal` aborts it. `options.onPrfOutput` receives the PRF output |
+| `listPasskeys()` | The signed-in person's passkeys, as `{ credentialId, name, createdAt, lastUsedAt }`, oldest first |
+| `renamePasskey(credentialId, name)` | Renames one. 1 to 64 characters. Returns the passkey |
+| `removePasskey(credentialId)` | Removes one, and the sessions it signed in |
+
+These throw `PasskeyError`. See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passkeys/manage/).
+`passkeysSupported()` and `conditionalMediationSupported()`, both exported, say whether this browser can use passkeys
+and offer them in autofill.
+
+### The license
+
+`resolveLicenseStatus()` returns the status the backend reports, asking `GET /providers` when no response has reported
+it yet. It never rejects: an unreachable backend resolves `undefined`.
+
+## Events
+
+`authManager` is an `EventTarget`.
+
+| Event | Fires | Use it for |
+|---|---|---|
+| `change` | Whenever the session state changes: a sign-in, a refresh, a sign-out | Re-rendering your UI |
+| `license` | When the reported license status changes | Rarely; the sign-in component listens to it |
+
+## Calling your API
+
+`createAuthenticatedFetch()` returns a `fetch` that adds the access token as a `Bearer` header and, on a `401`,
+refreshes the session once and retries. Use it in place of `fetch` for your own authenticated calls:
+
+```ts
+import { createAuthenticatedFetch } from '@authstackid/authstack-ui';
+
+const apiFetch = createAuthenticatedFetch();
+const res = await apiFetch('/api/me');
+```
+
+If the refresh fails too, you get the original `401` back, so handle it as "send the person to sign in". It takes an
+optional `AuthManager` to use instead of the shared one.
+
+## Errors
+
+| Error | Thrown when | Carries |
+|---|---|---|
+| `RefreshError` | `refreshTokens()` is refused by the backend | `status`, the HTTP status. `401` means the session is gone (expired, revoked, locked, or its passkey was removed); anything else is a fault that says nothing about the session |
+| `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `prf_unavailable` |
+
+```ts
+try {
+    await authManager.refreshTokens();
+} catch (err) {
+    if (err instanceof RefreshError && err.status === 401) {
+        // really signed out: go to sign-in
+    }
+}
+```
+
+## Types
+
+`AuthUser`, `AuthState`, `TokenPair`, `RegistrationInfo`, `ExchangeResult`, `LicenseStatus`, `PasskeyRegistration`
+and `PasskeyDevice` are exported as types from the package.

@@ -1,28 +1,32 @@
 ---
 title: Components
-description: The three AuthStack web components, where to mount them, their attributes, the sign-in failure codes, and the CSS classes to style them with.
+description: "The AuthStack web components for sign-in, passkeys and the admin link: where to mount each, its attributes and events, the failure codes, and the CSS classes."
 ---
 
-Three web components cover the sign-in screens. They render in the light DOM, so your CSS reaches every element
-inside them, and every internal class starts with `authstack-`. Configure the package first;
-see [Frontend setup](/docs/frontend/setup/).
+AuthStack's web components cover the sign-in screens and the passkey controls. They render in the light DOM, so your CSS
+reaches every element inside them, and every internal class starts with `authstack-`. Configure the package first; see
+[Frontend setup](/docs/frontend/setup/).
 
 | Element | Mount it on | It does |
 |---|---|---|
-| `<authstack-sign-in>` | Your sign-in route | Draws the buttons and the magic link form from `signInItems` |
+| `<authstack-sign-in>` | Your sign-in route | Draws the buttons, the magic link form and the passkey sign-in from `signInItems` |
 | `<authstack-callback>` | `/auth/callback` | Redeems the one-time nonce, then goes to `redirects.signedIn` or `redirects.register`; draws a failure |
 | `<authstack-register>` | The route in `redirects.register` | Shows the verified email and the name, and confirms a new user |
+| `<authstack-passkey-sign-in>` | Your sign-in route, or drawn by `<authstack-sign-in>` | Passkey sign-in and sign-up |
+| `<authstack-passkey-register>` | An account page | "Add a passkey" for a signed-in user |
+| `<authstack-device-manager>` | An account page | A signed-in user's passkeys, with rename and remove |
+| `<authstack-admin-open>` | Your own admin chrome | A button that opens the [admin area](/docs/backend/admin/) |
 
 ```ts
 import { AuthStackSignIn, AuthStackCallback, AuthStackRegister } from '@authstackid/authstack-ui';
 ```
 
-Importing the package registers all three. Import them by name only to keep the elements you use in the bundle.
+Importing the package registers every element. Import them by name only to keep the ones you use in the bundle.
 
 ## `<authstack-sign-in>`
 
 Place one where the buttons should appear. It draws one button per provider item in `signInItems`, a divider for
-each divider item, and a magic link form for a `magic-link` item.
+each divider item, a magic link form for a `magic-link` item and the passkey sign-in for a `passkey` item.
 
 ```html
 <authstack-sign-in></authstack-sign-in>
@@ -31,6 +35,9 @@ each divider item, and a magic link form for a `magic-link` item.
 | Attribute | What it does |
 |---|---|
 | `no-redirect` | Does not send an already signed-in person to `redirects.signedIn` when it mounts. Use it when your own code handles that, or they are redirected twice |
+
+Unless the backend reports a valid license, it also draws a "Powered by AuthStack" credit under the controls; see
+[License](/docs/license/).
 
 ## `<authstack-callback>`
 
@@ -47,12 +54,13 @@ When a sign-in fails, the backend sends the browser to this same route with `?er
 nonce, and creates no account or session. The component draws that as its own state, with wording that lives in
 the package. No message text travels in the URL, so nobody can put their own words on your domain.
 
-Refusals, where the identity could not be proven. Trying again fails the same way:
+Refusals, where the identity could not be proven or the account may not sign in. Trying again fails the same way:
 
 | Code | Meaning | The screen offers |
 |---|---|---|
 | `email_unverified` | The provider could not prove the email address | The other providers, and a way back to sign in |
 | `email_unverified_action_required` | The same, but the person can fix it on their own account. Today that is GitHub, for an account with no verified primary address | A retry with the same provider, and the above |
+| `user_locked` | The account exists and the identity is proven, but an admin has locked it | The other providers, and a way back to sign in |
 
 Failures, where the flow broke and starting again usually works:
 
@@ -64,7 +72,9 @@ Failures, where the flow broke and starting again usually works:
 | `provider_unknown` | The state token named a provider that is not registered |
 | `provider_error` | The code exchange failed |
 
-A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal.
+A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal. That includes
+`link_expired`, which a spent or expired magic link brings, so for now a used link reads "Sign-in could not be
+completed. Please try again."
 
 ## `<authstack-register>`
 
@@ -80,9 +90,70 @@ provider verified (read-only) and the name it gave (editable), and on submit con
 |---|---|
 | `no-redirect` | As on `<authstack-sign-in>` |
 
+## `<authstack-passkey-sign-in>`
+
+Passkey sign-in and sign-up in one element: an email field whose autofill offers the passkeys this device holds, a
+**Sign in with a passkey** button for the browser's own prompt, and sign-up by an emailed code. `<authstack-sign-in>`
+draws it for a `{ id: 'passkey' }` item, so you mount it yourself only to place it on its own.
+
+```html
+<authstack-passkey-sign-in no-redirect></authstack-passkey-sign-in>
+```
+
+| Attribute or property | What it does |
+|---|---|
+| `no-redirect` | Does not navigate to `redirects.signedIn` after a sign-in |
+| `config` | The item's settings: `label`, `emailLabel`, `placeholder` and `continueLabel`, which set the button, the field label, the placeholder and the sign-up button |
+| `onPrfOutput` | A function called with the passkey's PRF output after a sign-in or sign-up; see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
+
+The steps and the backend settings are on [Passkey sign-in](/docs/passkeys/sign-in/).
+
+## `<authstack-passkey-register>`
+
+"Add a passkey" for a person who is already signed in, however they signed in. Renders nothing in a browser that
+cannot use passkeys.
+
+```html
+<authstack-passkey-register label="Add a passkey"></authstack-passkey-register>
+```
+
+| Attribute or property | What it does |
+|---|---|
+| `label` | The button text. `Add a passkey` by default |
+| `onPrfOutput` | A function called with the new passkey's PRF output once it is added |
+
+It fires `authstack-passkey-added`, bubbling, when the passkey is added. See [Manage passkeys](/docs/passkeys/manage/).
+
+## `<authstack-device-manager>`
+
+The signed-in person's passkeys: each one's name, when it was added and when it was last used, with **Rename** and
+**Remove**. Removing a passkey signs out every device it signed in, and the element says so before it does.
+
+```html
+<authstack-device-manager></authstack-device-manager>
+```
+
+It loads its list when it mounts, reloads when an `<authstack-passkey-register>` on the same page adds a passkey, and
+fires `authstack-passkey-removed`, bubbling, with the removed passkey's credential id as `event.detail`.
+
+## `<authstack-admin-open>`
+
+A button that opens the [admin area](/docs/backend/admin/) at `{baseUrl}/admin` in a new tab. It styles itself, from
+`currentColor`, so it looks right in light and dark without CSS, and it keeps the AuthStack mark in its own blue. It
+draws nothing until `configure()` has run.
+
+```html
+<authstack-admin-open label="Sign-in admin"></authstack-admin-open>
+```
+
+| Attribute | What it does |
+|---|---|
+| `label` | The button text. `AuthStack Admin` by default |
+
 ## Styling
 
-Target the classes with ordinary CSS. There is no `::part()` and there are no custom properties to set.
+Target the classes with ordinary CSS. There is no `::part()` and there are no custom properties to set. The exception
+is `<authstack-admin-open>`, which keeps its styles inside itself.
 
 ### `<authstack-sign-in>`
 
@@ -121,3 +192,37 @@ Target the classes with ordinary CSS. There is no `::part()` and there are no cu
 | `authstack-callback__provider--retry` | The same-provider retry, when the person can act on a refusal |
 | `authstack-callback__alternatives` | The wrapper around the other providers |
 | `authstack-callback__back` | The link back, to `redirects.signedOut` or `/` |
+
+### `<authstack-passkey-sign-in>`
+
+| Class | Element |
+|---|---|
+| `authstack-passkey__sign-in` | The **Sign in with a passkey** button. It carries `authstack-sign-in__btn` too, with the icon, label and spinner classes of a provider button |
+| `authstack-passkey` | The email form, and the code form after it |
+| `authstack-passkey__field`, `authstack-passkey__label`, `authstack-passkey__input` | A field, its label and its input |
+| `authstack-passkey__input--code` | The code input |
+| `authstack-passkey__sent` | The line that says where the code was sent |
+| `authstack-passkey__submit` | The submit button of either form |
+| `authstack-passkey__actions`, `authstack-passkey__link` | The row of "send a new code" and "use a different email", and each of its buttons |
+| `authstack-passkey__error` | An inline error. It has `role="alert"` |
+
+### `<authstack-passkey-register>`
+
+| Class | Element |
+|---|---|
+| `authstack-passkey-register__btn` | The button. It carries `authstack-sign-in__btn` and the icon, label and spinner classes |
+| `authstack-passkey-register__added` | The "Passkey added" message that replaces it |
+| `authstack-passkey__error` | An inline error |
+
+### `<authstack-device-manager>`
+
+| Class | Element |
+|---|---|
+| `authstack-device-manager__list`, `authstack-device-manager__item` | The list and each passkey in it |
+| `authstack-device-manager__info`, `authstack-device-manager__name`, `authstack-device-manager__meta` | A passkey's text: its name, and when it was added and last used |
+| `authstack-device-manager__actions` | The **Rename** and **Remove** buttons |
+| `authstack-device-manager__btn`, `authstack-device-manager__btn--primary`, `authstack-device-manager__btn--danger` | A button, and its primary and destructive variants |
+| `authstack-device-manager__edit`, `authstack-device-manager__input` | The rename row and its field |
+| `authstack-device-manager__confirm`, `authstack-device-manager__warning` | The confirmation before a removal, and its warning text |
+| `authstack-device-manager__loading`, `authstack-device-manager__empty` | The loading line, and the line for no passkeys |
+| `authstack-passkey__error` | An inline error |

@@ -30,21 +30,44 @@ export default defineConfig({
                 },
                 {
                     label: 'Concepts',
-                    items: [{ slug: 'concepts/auth-flow', label: 'Auth flow' }],
+                    items: [
+                        { slug: 'concepts/auth-flow', label: 'Auth flow' },
+                        { slug: 'concepts/security', label: 'Security' },
+                    ],
                 },
                 {
                     label: 'Backend (.NET)',
-                    items: [{ slug: 'backend/setup', label: 'Setup' }],
+                    items: [
+                        { slug: 'backend/setup', label: 'Setup' },
+                        { slug: 'backend/storage', label: 'Storage' },
+                        { slug: 'backend/hooks', label: 'Hooks and the lock' },
+                        { slug: 'backend/email', label: 'Email' },
+                        { slug: 'backend/admin', label: 'Admin area' },
+                        { slug: 'backend/endpoints', label: 'Endpoints' },
+                    ],
                 },
                 {
                     label: 'Frontend',
                     items: [
                         { slug: 'frontend/setup', label: 'Setup' },
                         { slug: 'frontend/components', label: 'Components' },
-                        { slug: 'frontend/prf', label: 'Unlock with a passkey' },
+                        { slug: 'frontend/auth-manager', label: 'authManager' },
                     ],
                 },
                 { slug: 'providers', label: 'Providers' },
+                {
+                    label: 'Passkeys',
+                    items: [
+                        { slug: 'passkeys/sign-in', label: 'Passkey sign-in' },
+                        { slug: 'passkeys/manage', label: 'Manage passkeys' },
+                        { slug: 'frontend/prf', label: 'Unlock with a passkey' },
+                    ],
+                },
+                {
+                    label: 'Tools',
+                    items: [{ slug: 'tools/cli', label: 'The CLI' }],
+                },
+                { slug: 'license', label: 'License' },
             ],
         }),
     ],

@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Add GitHub sign-in to an ASP.NET Core backend and a Vite frontend with AuthStack.
+description: "Add GitHub sign-in to an ASP.NET Core backend and a Vite frontend with AuthStack, using the in-memory store, so there is nothing to host."
 ---
 
 This sets up one provider, GitHub, with the in-memory store, so there is nothing to host. The same steps work for
@@ -8,27 +8,8 @@ any provider; see [Providers](/docs/providers/).
 
 ## Before you start
 
-AuthStack is pre-release and both packages are published to GitHub Packages, so each needs a registry entry
-before it installs. For the backend, in `nuget.config`:
-
-```xml
-<packageSources>
-  <add key="github" value="https://nuget.pkg.github.com/authstackid/index.json" />
-</packageSources>
-<packageSourceCredentials>
-  <github>
-    <add key="Username" value="YOUR_GITHUB_USERNAME" />
-    <add key="ClearTextPassword" value="%GITHUB_TOKEN%" />
-  </github>
-</packageSourceCredentials>
-```
-
-For the frontend, in `.npmrc`:
-
-```ini
-@authstackid:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+You need the .NET 10 SDK and Node.js. The backend is a NuGet package and the frontend an npm package, so
+`dotnet add package` and `npm install` find them with no registry settings.
 
 Register an OAuth app on GitHub (Settings, Developer settings, OAuth Apps) with this callback URL, and keep its
 client id and secret:

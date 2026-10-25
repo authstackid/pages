@@ -1,26 +1,46 @@
 ---
 title: Backend setup
-description: Register AuthStack in an ASP.NET Core app, configure it, choose a store, and know the endpoints it mounts.
+description: "Register AuthStack in an ASP.NET Core app, configure it with every setting it reads, and set up CORS. Storage, hooks, email and the admin area follow."
 ---
 
-`AuthStackId.AuthStack` is the backend half of AuthStack for ASP.NET Core. It runs the provider flows, issues the
-sessions and mounts the endpoints the [frontend](/docs/frontend/setup/) talks to. Install it with
-`dotnet add package AuthStackId.AuthStack`; the [Quick start](/docs/start/quick-start/#before-you-start) has the
-registry entry it needs while AuthStack is pre-release.
+`AuthStackId.AuthStack` is the backend half of AuthStack for ASP.NET Core. It runs the sign-in flows, issues the
+sessions and mounts the endpoints the [frontend](/docs/frontend/setup/) talks to. It targets .NET 10.
+
+```bash
+dotnet add package AuthStackId.AuthStack
+```
 
 ## Registration
 
 ```csharp
 builder.Services.AddAuthStack(builder.Configuration)
-    .AddDynamoStores(o => o.TablePrefix = "myapp-")
-    .WithHooks<AppAuthHooks>();    // optional
+    .AddDynamoStores(o => o.TablePrefix = "myapp-")   // a store: required
+    .WithHooks<AppAuthHooks>()                         // optional
+    .AddAdmin(a => a.AllowAccess(ctx => /* who may see it */))   // optional
+    .UseMagicLinkTemplate<AppMagicLinkTemplate>();     // optional
 
 var app = builder.Build();
 app.MapOAuthRoutes("authstack");   // the prefix; "authstack" if you leave it out
 ```
 
-`AddAuthStack` reads the `AuthStack` section of your configuration and validates it when the app starts. A store
-is required: `AddDynamoStores` for production, `AddInMemoryStores` for development. `WithHooks` is optional.
+`AddAuthStack` reads the `AuthStack` section of your configuration and validates it when the app starts. Then chain
+what you need:
+
+| Call | What it does | Page |
+|---|---|---|
+| `AddInMemoryStores()` | Keeps everything in the process. For development and tests | [Storage](/docs/backend/storage/) |
+| `AddDynamoStores(o => …)` | DynamoDB for every store | [Storage](/docs/backend/storage/#dynamodb) |
+| `AddAllStoresEfCore(o => …)`, `AddUserStoreEfCore`, `AddEphemeralStoresEfCore` | EF Core for all stores, or for the users or the short-lived state | [Storage](/docs/backend/storage/#ef-core) |
+| `AddEphemeralStoresRedis(o => …)` | Redis for the short-lived state | [Storage](/docs/backend/storage/#redis) |
+| `WithHooks<T>()` | Your code at sign-in, sign-out and lock | [Hooks and the lock](/docs/backend/hooks/) |
+| `AddAdmin(o => …)` | The admin area at `{prefix}/admin` | [Admin area](/docs/backend/admin/) |
+| `UseMagicLinkTemplate<T>()` | Your own magic link email | [Email](/docs/backend/email/) |
+
+And two on the app: `app.MapOAuthRoutes(prefix)` mounts the [endpoints](/docs/backend/endpoints/), and
+`app.UseAuthStackLockGate()` refuses a locked user on every request, in your own routes too; see
+[Hooks and the lock](/docs/backend/hooks/#the-lock-gate).
+
+A store is required: the app has no state without one.
 
 ## Configuration
 
@@ -60,12 +80,26 @@ Optional settings, with their defaults:
 | `SessionAbsoluteMinutes` | none | A hard limit from the first sign-in, whatever the activity. Not less than `SessionIdleMinutes` |
 | `RotationGraceSeconds` | `10` | How long after a rotation the old refresh cookie is still accepted, for two tabs refreshing at once. Past it, reuse is treated as theft |
 | `RefreshCookieName` | `auth_rt` | The HttpOnly refresh cookie |
-| `UseAccessTokenCookie` | `false` | Issue the access token as an HttpOnly cookie, not in the response body. The frontend has to expect the same; nothing detects it |
+| `UseAccessTokenCookie` | `false` | Issue the access token as an HttpOnly cookie, not in the response body. The frontend has to expect the same; nothing detects it. The [admin area](/docs/backend/admin/#requirements) does not work with it |
 | `AccessTokenCookieName` | `auth_at` | Name of that cookie |
 | `StateCsrfCookieName` | `auth_state_csrf` | The cookie that ties a callback to the sign-in that began in the same browser |
 | `UseHashCallback` | `false` | Send the browser to `/#/auth/callback` instead of `/auth/callback`, for hash-routed apps |
 | `Flows` | `Web` | `Web`, `Extension` or `Web,Extension`; the extension flow is for browser extensions |
 | `Providers` | none | The providers, by id; see [Providers](/docs/providers/) |
+
+`Providers` is keyed by provider id, so a flat secret key stays stable whatever the order:
+`AuthStack:Providers:github:ClientSecret` never shifts index. An entry without a `ClientId` and a `ClientSecret` is
+skipped. The `magic-link` and `passkey` entries take their own settings; see [Providers](/docs/providers/#magic-link)
+and [Passkey sign-in](/docs/passkeys/sign-in/#backend).
+
+### Where the settings take effect
+
+- **The session settings** (`SessionIdleMinutes`, `SessionAbsoluteMinutes`, `RotationGraceSeconds`) apply to every
+  sign-in method, passkeys included.
+- **The cookie settings** set the cookies' names. Their attributes are fixed: `HttpOnly`, `Secure`, and
+  `SameSite=Lax`. The refresh cookie's path is the route prefix and the access-token cookie's is `/`.
+- **`Flows`** decides which routes exist. `Extension` adds `GET /oauth/ext-connect`, which a browser extension uses
+  to start a sign-in and poll `/exchange` for the result.
 
 ### CORS
 
@@ -82,86 +116,10 @@ options.AddDefaultPolicy(policy => policy
 
 With a dev-server proxy, as in the [Quick start](/docs/start/quick-start/), the browser sees one origin and needs none.
 
-## Storage
+## Next
 
-AuthStack keeps users, sessions and short-lived sign-in state in a store you choose.
-
-**In memory** (`AddInMemoryStores()`) keeps everything in the process: restarting signs everyone out. Use it for
-development and tests.
-
-**DynamoDB** (`AddDynamoStores`) creates its own DynamoDB client, with credentials from the standard AWS chain
-(environment variables, the shared credentials file, an instance role). `TablePrefix` goes in front of each table
-name, so include the separator: `"myapp-"`, not `"myapp"`. Setting `ServiceUrl` points the client at DynamoDB Local,
-with placeholder credentials.
-
-| Table | Partition key | Index |
-|---|---|---|
-| `authstack-users` | `userId` (S) | `email-index` on `email` (S) |
-| `authstack-sessions` | `sessionId` (S) | `userId-index` on `userId` (S) |
-| `authstack-states` | `stateToken` (S) | none |
-| `authstack-magic-tokens` | `tokenHash` (S) | none |
-
-Turn on DynamoDB TTL, on the attribute `ttl`, for `authstack-sessions`, `authstack-states` and
-`authstack-magic-tokens`. Without it expired records pile up. Users have no TTL. The store also writes sign-in
-statistics and an audit log, to `authstack-stats` and `authstack-audit`; their key schemas are not documented yet.
-
-**Your own store.** The stores are interfaces (`IAuthStackUserStore`, `IAuthStackSessionStore`,
-`IAuthStackStateStore`, and others for magic links, statistics and the audit log), so another database can be
-supported by implementing them and registering them in dependency injection. A guide to that is not written yet.
-
-## Hooks
-
-Implement `IAuthStackHooks` to react to events, usually to create your own records for a new user:
-
-```csharp
-public class AppAuthHooks : IAuthStackHooks
-{
-    public async Task<AuthStackResult> OnSignedInAsync(AuthStackUser user, string provider, bool isNew)
-    {
-        if (isNew)
-        {
-            // create your own records for this user
-        }
-
-        // return AuthStackResult.Redirect("/onboarding") to choose where the person lands
-        return AuthStackResult.Default();
-    }
-
-    public Task OnSignedOutAsync(string userId, string provider) => Task.CompletedTask;
-
-    public Task OnUserLockedAsync(string userId, string lockedBy, string? reason) => Task.CompletedTask;
-
-    public Task OnUserUnlockedAsync(string userId, string unlockedBy) => Task.CompletedTask;
-}
-```
-
-`isNew` is `true` on a person's first sign-in, after they have registered. The last two methods run when a user is
-locked or unlocked through `IAuthStackUserAdmin`.
-
-## Users
-
-A user is an `AuthStackUser` with `UserId`, `Email`, `Name`, `CreatedAt`, `LastLoginAt` and `Identities`. **The
-email address is the identity**: the same verified address arriving from Google and from GitHub is one user, with
-no linking step. That is why every provider has to prove the address; see
-[Email verification](/docs/providers/#email-verification). `Identities` records which provider identity each
-sign-in used, as evidence: it is never the lookup key.
-
-## Endpoints
-
-All of them sit under the prefix you gave `MapOAuthRoutes`.
-
-| Method | Path | What it does |
-|---|---|---|
-| GET | `/providers` | Lists the configured provider ids; public |
-| GET | `/oauth/login?provider=` | Redirects to the provider |
-| GET | `/oauth/callback` | The provider's return address; redirects to the frontend with a nonce, or with an error code |
-| GET | `/exchange?state=` | Redeems the nonce for tokens, or for a registration step |
-| POST | `/register` | Confirms a new user |
-| POST | `/refresh` | Rotates the session |
-| POST | `/logout` | Revokes the session |
-| POST | `/magic-link/send` | Emails a sign-in link |
-| GET | `/magic-link/verify?token=` | Opens a sign-in link |
-| GET | `/oauth/ext-connect?provider=&state=` | Starts the extension flow, when `Flows` includes it |
-
-`/exchange` answers with a `status`: `ok` with the access token (or `accessTokenInCookie: true`),
-`registration_required` for a new user, or `pending` for an extension flow still waiting on its provider.
+- [Storage](/docs/backend/storage/): where users and sessions live.
+- [Hooks and the lock](/docs/backend/hooks/): your code at sign-in, and stopping a user.
+- [Email](/docs/backend/email/): how magic link and passkey codes are sent.
+- [Admin area](/docs/backend/admin/): statistics, users and sessions.
+- [Endpoints](/docs/backend/endpoints/): every route the backend mounts, and its errors.
