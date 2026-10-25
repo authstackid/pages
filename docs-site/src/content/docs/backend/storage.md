@@ -69,7 +69,7 @@ attribute name for DynamoDB's time to live:
 | `authstack-passkey-credentials` | `credentialId` (S) | none | `userId-index` on `userId` (S) | no |
 | `authstack-passkey-challenges` | `challengeId` (S) | none | none | `ttl` |
 | `authstack-passkey-email-codes` | `email` (S) | none | none | `ttl` |
-| `authstack-stats` | `period` (S) | none | none | no |
+| `authstack-stats` | `period` (S) | none | none | `ttl` |
 | `authstack-audit` | `userId` (S) | `auditId` (S) | none | no |
 
 `authstack-magic-tokens` also holds one item per address for the send limit, under a key that starts `send#` and
@@ -77,8 +77,13 @@ carries a hash of the address. Its `ttl` is the end of the window, so it needs n
 tables are needed only when passkeys are configured. The statistics and audit tables are written
 on every sign-in and every admin action whether or not the admin area is on, so create them with the rest.
 
-Turn on DynamoDB's time to live on `ttl` for the five tables marked above, or expired records pile up. Users,
-passkey credentials, statistics and audit entries have no TTL and are permanent.
+`authstack-stats` holds one item per period for the counters, and one item per user and period, with a key that
+starts `au#`, recording that the user was active in it. A period's active-user count is a counter on its own item,
+so it does not grow with the number of users. Only the per-user items for a day or a week carry a `ttl`.
+
+Turn on DynamoDB's time to live on `ttl` for the six tables marked above, or expired records pile up. Users,
+passkey credentials and audit entries have no TTL and are permanent, and so are the statistics counters: only the
+day and week per-user items expire.
 
 The AWS CLI creates them like this (shown for the users and sessions tables; the others follow the same shape from the
 table above):
