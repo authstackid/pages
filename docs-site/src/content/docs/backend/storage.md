@@ -1,0 +1,208 @@
+---
+title: Storage
+description: "Where AuthStack keeps users, sessions and short-lived sign-in state: in memory, DynamoDB, EF Core, Redis or your own store, with the schema for each."
+---
+
+AuthStack keeps its records in a store you choose when you register it. A store is a set of small interfaces, and the
+package ships four implementations of them.
+
+| Record | Lives how long | Used for |
+|---|---|---|
+| Users | Permanent | Who has an account |
+| Passkey credentials | Permanent | The public key of each passkey |
+| Sessions | Until idle or absolute expiry | One per signed-in device, and a short marker after each rotation |
+| States | 10 minutes | The one-time nonce between a provider and the frontend |
+| Magic link tokens | The token's lifetime | The hash of each link sent |
+| Passkey challenges and email codes | 5 and 10 minutes | A sign-in or sign-up in progress |
+| Statistics | Permanent | Counters for the admin dashboard |
+| Audit entries | Permanent | What admins did to a user |
+
+What each registration covers:
+
+| Registration | Users and passkeys | Sessions, states, magic links, challenges | Statistics and audit |
+|---|---|---|---|
+| `AddInMemoryStores()` | yes | yes | yes |
+| `AddDynamoStores(…)` | yes | yes | yes |
+| `AddAllStoresEfCore(…)` | yes | yes | yes |
+| `AddUserStoreEfCore(…)` | yes | no | no |
+| `AddEphemeralStoresEfCore(…)` | no | yes | no |
+| `AddEphemeralStoresRedis(…)` | no | yes | no |
+
+You can pair a user store with an ephemeral one, such as `AddUserStoreEfCore()` with `AddEphemeralStoresRedis()`.
+Statistics and the audit log then go nowhere, and the [admin area](/docs/backend/admin/) shows no counters and no
+activity; use `AddAllStoresEfCore` or `AddDynamoStores` to keep them.
+
+## In memory
+
+```csharp
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddInMemoryStores();
+```
+
+Everything lives in the process, so a restart signs everyone out and forgets every user. It is for development and
+tests, and it does not work across more than one instance.
+
+## DynamoDB
+
+```csharp
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddDynamoStores(o => o.TablePrefix = "myapp-");
+```
+
+`AddDynamoStores` creates its own DynamoDB client, with credentials from the standard AWS chain (environment
+variables, the shared credentials file, an instance role) and the region from the same chain.
+
+| Option | What it does |
+|---|---|
+| `TablePrefix` | In front of every table name. Include the separator: `"myapp-"`, not `"myapp"` |
+| `ServiceUrl` | Points the client at DynamoDB Local, with placeholder credentials. Leave it empty in production |
+
+You create the tables, and the app does not. With the prefix `myapp-`, these are the tables, and `ttl` below is the
+attribute name for DynamoDB's time to live:
+
+| Table | Partition key | Sort key | Index | TTL |
+|---|---|---|---|---|
+| `authstack-users` | `userId` (S) | none | `email-index` on `email` (S); `created-index` on `kind` (S) and `createdAt` (S) | no |
+| `authstack-sessions` | `sessionId` (S) | none | `userId-index` on `userId` (S) | `ttl` |
+| `authstack-states` | `stateToken` (S) | none | none | `ttl` |
+| `authstack-magic-tokens` | `tokenHash` (S) | none | none | `ttl` |
+| `authstack-passkey-credentials` | `credentialId` (S) | none | `userId-index` on `userId` (S) | no |
+| `authstack-passkey-challenges` | `challengeId` (S) | none | none | `ttl` |
+| `authstack-passkey-email-codes` | `email` (S) | none | none | `ttl` |
+| `authstack-stats` | `period` (S) | none | none | no |
+| `authstack-audit` | `userId` (S) | `auditId` (S) | none | no |
+
+The three passkey tables are needed only when passkeys are configured. The statistics and audit tables are written
+on every sign-in and every admin action whether or not the admin area is on, so create them with the rest.
+
+Turn on DynamoDB's time to live on `ttl` for the five tables marked above, or expired records pile up. Users,
+passkey credentials, statistics and audit entries have no TTL and are permanent.
+
+The AWS CLI creates them like this (shown for the users and sessions tables; the others follow the same shape from the
+table above):
+
+```bash
+aws dynamodb create-table \
+  --table-name myapp-authstack-users \
+  --attribute-definitions AttributeName=userId,AttributeType=S AttributeName=email,AttributeType=S \
+                          AttributeName=kind,AttributeType=S AttributeName=createdAt,AttributeType=S \
+  --key-schema AttributeName=userId,KeyType=HASH \
+  --billing-mode PAY_PER_REQUEST \
+  --global-secondary-indexes '[
+    {"IndexName":"email-index","KeySchema":[{"AttributeName":"email","KeyType":"HASH"}],"Projection":{"ProjectionType":"ALL"}},
+    {"IndexName":"created-index","KeySchema":[{"AttributeName":"kind","KeyType":"HASH"},{"AttributeName":"createdAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]'
+
+aws dynamodb create-table \
+  --table-name myapp-authstack-sessions \
+  --attribute-definitions AttributeName=sessionId,AttributeType=S AttributeName=userId,AttributeType=S \
+  --key-schema AttributeName=sessionId,KeyType=HASH \
+  --billing-mode PAY_PER_REQUEST \
+  --global-secondary-indexes '[{"IndexName":"userId-index","KeySchema":[{"AttributeName":"userId","KeyType":"HASH"}],"Projection":{"ProjectionType":"ALL"}}]'
+
+aws dynamodb update-time-to-live \
+  --table-name myapp-authstack-sessions \
+  --time-to-live-specification "Enabled=true, AttributeName=ttl"
+```
+
+### The created index
+
+`created-index` is what lets the admin Users page list newest first. Every user row carries `kind`, set to `user`,
+which is the index's one partition. A user saved before the index existed has no `kind`, and the index cannot see
+them until they sign in again or an admin runs the one-time setup on the dashboard; see
+[Admin area](/docs/backend/admin/#what-it-shows). A new deployment has none of those rows.
+
+## EF Core
+
+EF Core keeps the records in any relational database you have an EF Core provider for. The package brings
+EF Core's relational library and no provider: you add the one you use. The package's own tests run on SQLite.
+
+```csharp
+builder.Services.AddDbContextFactory<AuthStackDbContext>(o => o.UseNpgsql(connectionString));
+
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddAllStoresEfCore(o => o.TablePrefix = "authstack_");
+```
+
+Register the context factory yourself; without it the first store that needs it fails with
+`No service for type IDbContextFactory<AuthStackDbContext>`.
+
+| Method | Registers |
+|---|---|
+| `AddAllStoresEfCore` | Every store: users, sessions, states, magic links, passkey credentials, challenges, statistics and audit |
+| `AddUserStoreEfCore` | The user store and the passkey credential store, which must outlive a session |
+| `AddEphemeralStoresEfCore` | Sessions, states, magic links, challenges and email codes |
+
+Each takes an optional `Action<EfCoreOptions>`:
+
+| Option | Default | What it does |
+|---|---|---|
+| `TablePrefix` | `authstack_` | In front of every table name. Include the separator |
+| `RotationTombstoneTtl` | 60 seconds | How long the marker left by a rotated session is kept |
+
+The tables are `users`, `sessions`, `states`, `magic_link_tokens`, `jti_nonces`, `stats`, `stats_active_users`,
+`audit_entries`, `passkey_credentials`, `passkey_challenges` and `passkey_email_codes`, each with the prefix.
+
+**You create the schema.** The package ships no migrations. For a new database, call `EnsureCreated` once at
+startup:
+
+```csharp
+await using (var db = await app.Services
+    .GetRequiredService<IDbContextFactory<AuthStackDbContext>>().CreateDbContextAsync())
+{
+    await db.Database.EnsureCreatedAsync();
+}
+```
+
+Or add `AuthStackDbContext` to your own migrations. Expired short-lived rows are not deleted for you: sweep the
+`states`, `magic_link_tokens`, `passkey_challenges`, `passkey_email_codes`, `jti_nonces` and `sessions` tables on a
+schedule by their expiry columns, or use Redis for the short-lived records.
+
+## Redis
+
+Redis keeps the short-lived records and lets them expire on their own.
+
+```csharp
+builder.Services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect("localhost:6379"));
+
+builder.Services.AddDbContextFactory<AuthStackDbContext>(o => o.UseNpgsql(connectionString));
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddUserStoreEfCore()
+    .AddEphemeralStoresRedis();
+```
+
+Register `IConnectionMultiplexer` yourself. Redis 6.2 or later is required. It covers sessions, states, magic links and
+passkey challenges, never users, so pair it with a user store.
+
+| Option | Default | What it does |
+|---|---|---|
+| `KeyPrefix` | `authstack:` | In front of every key. Include the separator |
+| `RotationTombstoneTtl` | 60 seconds | How long the marker left by a rotated session is kept |
+
+## Your own store
+
+Each record type has its own interface in `AuthStackId.AuthStack.Storage`. Implement the ones you need and register
+them after the built-in call, so yours is the registration that wins.
+
+| Interface | Holds |
+|---|---|
+| `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync` |
+| `IAuthStackSessionStore` | Sessions: create, get, mark rotated, and delete by session, by user, or by passkey (`DeleteAllForCredentialAsync`) |
+| `IAuthStackStateStore` | The one-time nonce and the single-use state token ids |
+| `IAuthStackMagicLinkStore` | Magic link tokens: `StoreAsync`, and `ConsumeAsync`, which must be atomic so a link works once |
+| `IAuthStackCredentialStore` | Passkey credentials, including `RenameAsync` and `DeleteAsync` |
+| `IAuthStackChallengeStore` | Passkey challenges and email codes |
+| `IAuthStackStatsStore` | The dashboard's counters |
+| `IAuthStackAuditStore` | Admin actions against a user |
+| `IAuthStackUserQuery` | Listing and finding users, for the admin Users page |
+| `IAuthStackSessionQuery` | A user's active sessions, for the admin User page |
+| `IAuthStackUserReindex` | Optional. A store whose newest-first listing depends on an index some rows lack |
+
+Things a store has to get right:
+
+- A session store keeps the optional `credentialId` that `CreateAsync` receives for a passkey session, on rotated
+  markers too, and `DeleteAllForCredentialAsync` deletes every session that passkey signed in, markers included.
+- Consuming a magic link token, a state or a challenge is atomic: two requests with the same value cannot both win.
+- The two query interfaces are needed only for the admin area. Turning it on without them stops the app at startup,
+  with a message that names the missing one.
+- Statistics and audit have default no-op implementations. A store that does not provide them leaves the admin area
+  without counters and activity, and nothing else.

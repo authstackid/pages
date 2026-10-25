@@ -1,12 +1,11 @@
 ---
 title: Frontend setup
-description: Configure @authstackid/authstack-ui, pick a navigation mode, proxy the API in development, and use authManager and authenticated fetch.
+description: "Configure @authstackid/authstack-ui, list the sign-in methods, pick a navigation mode, proxy the API in development, and lock the app when the user leaves."
 ---
 
-`@authstackid/authstack-ui` is the frontend half of AuthStack: three web components and the `authManager` that holds
-the session. It depends on AuthStack's endpoint contract, not on a framework or on .NET. The
-[Quick start](/docs/start/quick-start/#before-you-start) has the registry entry it needs while AuthStack is
-pre-release.
+`@authstackid/authstack-ui` is the frontend half of AuthStack: web components for sign-in, registration and passkeys,
+and the `authManager` that holds the session. It depends on AuthStack's endpoint contract, not on a framework or on
+.NET.
 
 ```bash
 npm install @authstackid/authstack-ui lit
@@ -31,11 +30,14 @@ configure({
         signedOut: '/sign-in',
     },
     signInItems: [
+        { id: 'passkey' },
+        { type: 'divider', label: 'or' },
         { id: 'google', label: 'Continue with Google' },
         { id: 'github', label: 'Continue with GitHub' },
         { type: 'divider', label: 'or' },
         { id: 'magic-link', submitLabel: 'Send sign-in link' },
     ],
+    reauthOnResume: true,
 });
 
 void authManager.refreshTokens().catch(() => {}); // restores the session on every page load
@@ -48,26 +50,39 @@ void authManager.refreshTokens().catch(() => {}); // restores the session on eve
 | `redirects.signedIn` | Where to go after a sign-in |
 | `redirects.register` | The route that mounts `<authstack-register>`. New users arrive with `?state=` added |
 | `redirects.registered` | Where to go after registration |
-| `redirects.signedOut` | Optional. Where to go after sign-out; `/` if you leave it out |
+| `redirects.signedOut` | Optional. Where to go after sign-out, and where a lost session lands; `/` if you leave it out |
 | `signInItems` | What `<authstack-sign-in>` draws, in order; see below |
 | `registerItems` | Optional. Overrides the labels of `<authstack-register>`: items with `id` `email`, `name` or `submit`, each with a `label` |
+| `reauthOnResume` | Optional. Check the session when the app returns to the foreground; see [below](#lock-when-the-user-leaves) |
 
-A **provider** item is `{ id, label }`, where `id` is a provider id from the backend's `Providers`, and `icon`
-is an image URL to use in place of the built-in icon, or `false` for none. A **divider** is `{ type: 'divider', label? }` and only affects how
-the list looks. A **magic link** item, `{ id: 'magic-link' }`, draws an email form instead of a button, and takes
-`label`, `placeholder` and `submitLabel`. It needs the magic link provider on the backend; see
-[Providers](/docs/providers/#magic-link).
+## Sign-in items
 
-Importing the package registers the components. In a page without a bundler, use the package's UMD build (`dist/umd/authstack-ui.umd.js`), which also
-exposes `window.AuthStack`:
+`signInItems` is a list, drawn in order by `<authstack-sign-in>`. There are four kinds of item:
+
+| Item | Draws | Settings |
+|---|---|---|
+| `{ id, label }` | A button for a provider from the backend's `Providers`, such as `google` | `icon`: an image URL to use in place of the built-in icon, or `false` for none |
+| `{ type: 'divider' }` | A divider that affects only how the list looks | `label` |
+| `{ id: 'magic-link' }` | An email form, instead of a button. Needs the magic link provider on the backend | `label`, `placeholder` and `submitLabel`. See [Providers](/docs/providers/#magic-link) |
+| `{ id: 'passkey' }` | The passkey sign-in: an email field whose autofill offers passkeys, a button for the browser's own prompt, and sign-up by emailed code. Needs the passkey provider on the backend | `label`, `emailLabel`, `placeholder`, `continueLabel` and `onPrfOutput`. See [Passkey sign-in](/docs/passkeys/sign-in/) |
+
+## Without a bundler
+
+In a page without a bundler, load the package's browser build. It is a single script that registers the components and
+puts a `window.AuthStack` object on the page:
 
 ```html
-<script src="/path/to/authstack-ui.umd.js"></script>
+<script src="/path/to/node_modules/@authstackid/authstack-ui/dist/umd/authstack-ui.js"></script>
 <script>
     AuthStack.configure({ baseUrl: '/authstack', mode: 'mpa', redirects: { /* … */ }, signInItems: [ /* … */ ] });
 </script>
 <authstack-sign-in></authstack-sign-in>
 ```
+
+`window.AuthStack` has `configure`, `getUser`, `redirectIfSignedIn`, `signOut`, `getConfig` and `authManager`, and the
+three functions of [Unlock with a passkey](/docs/frontend/prf/): `prfSupported`, `createPrfCredential` and
+`getPrfOutput`. `signOut()` ends the session and goes to `redirects.signedOut`. `getUser()` returns the access token's
+claims, for display.
 
 ## Navigation modes
 
@@ -95,51 +110,32 @@ server: {
 },
 ```
 
-## authManager
+## Lock when the user leaves
 
-`authManager` holds the session and tells you when it changes. The components use it, and you can too, for
-anything the components do not cover:
+With `reauthOnResume: true`, AuthStack checks the session each time the page comes back to the foreground, such as a
+phone app reopened or a tab switched back to. For an app that should not stay open for someone who walked away.
 
-```ts
-authManager.addEventListener('change', () => {
-    console.log(authManager.isAuthenticated, authManager.user);
-});
+- A session that is still good is renewed, and nothing shows.
+- A session that has expired is answered with the passkey prompt, if the last sign-in in this browser was by passkey.
+  If the person cancels it or it fails, or if they signed in another way, they go to `redirects.signedOut`, which is
+  where your sign-in screen is.
+- Only a session the backend refuses counts as expired. A phone that is offline, or a backend that is down, says nothing
+  about the session, so it does not send the person to sign in.
 
-await authManager.logout();
-```
+How long a session lasts is the backend's `SessionIdleMinutes` and `SessionAbsoluteMinutes`, for every sign-in method.
+For an app that locks after 5 minutes away, set `SessionIdleMinutes` to 5.
 
-| Property | Type | What it is |
-|---|---|---|
-| `status` | `'idle' \| 'pending' \| 'authenticated' \| 'error'` | `idle` before a session is known, including while a refresh is in flight; `pending` while a sign-in is being redeemed; `error` after a failed refresh, such as no session or a network error |
-| `isAuthenticated` | `boolean` | `true` when `status` is `'authenticated'` |
-| `user` | `AuthUser \| null` | The access token's claims. For display only, never for authorization |
-| `accessToken` | `string \| null` | The raw access token |
-| `error` | `string \| null` | The last error message |
+## The session
 
-| Method | What it does |
-|---|---|
-| `refreshTokens()` | Rotates the session through `POST /refresh` and loads the access token |
-| `logout()` | Revokes the session through `POST /logout` |
-| `clearAuth()` | Clears the local state without calling the server |
-
-`authManager` is an `EventTarget`: it fires `change` whenever the state changes.
-
-## Calling your API
-
-`createAuthenticatedFetch()` returns a `fetch` that adds the access token as a `Bearer` header and, on a `401`,
-refreshes the session once and retries. Use it in place of `fetch` for your own authenticated calls:
-
-```ts
-import { createAuthenticatedFetch } from '@authstackid/authstack-ui';
-
-const apiFetch = createAuthenticatedFetch();
-const res = await apiFetch('/api/me');
-```
-
-If the refresh fails too, you get the original `401` back, so handle it as "send the person to sign in".
+`authManager` holds the session and tells you when it changes. The components use it, and you can too, for anything
+the components do not cover: whether the person is signed in, their claims, signing out, and your own authenticated
+requests. It is documented on [authManager](/docs/frontend/auth-manager/).
 
 ## Where the tokens live
 
 The access token is held in memory only: never in `localStorage` or `sessionStorage`. The refresh token is an
 HttpOnly cookie that script cannot read. With `UseAccessTokenCookie` the access token is a cookie as well, and
 `authManager` has no token to show; set it on both sides or neither.
+
+The one thing AuthStack does keep in `localStorage` is a flag that the last sign-in in this browser was by passkey. It
+only chooses which prompt a lost session opens, and grants no access.

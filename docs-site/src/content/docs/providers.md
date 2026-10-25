@@ -1,6 +1,6 @@
 ---
 title: Providers
-description: Configure Google, GitHub, Microsoft, any OIDC provider and magic link in AuthStack, and how each one proves the person's email address.
+description: "Configure Google, GitHub, Microsoft, any OIDC provider, magic link and passkeys in AuthStack, and how each one proves the person's email address."
 ---
 
 Providers are entries under `AuthStack:Providers`, keyed by id. The key is the id you use in the frontend's
@@ -23,9 +23,16 @@ address that differs.
 | `github` | `oauth` | |
 | `microsoft` | `oidc` | `Tenant` and `EmailTrust` are required; see below |
 | anything else | `oidc` | Any provider with OpenID Connect discovery. `MetadataAddress` is required |
+| `magic-link` | none | Sign in by emailed link; see [Magic link](#magic-link) |
+| `passkey` | none | Sign in with a passkey; see [Passkey sign-in](/docs/passkeys/sign-in/) |
 
 For `google`, `github` and `microsoft` the id selects the provider. For any other id the entry must have `Type` set
 to `oidc`, or it is ignored.
+
+`magic-link` and `passkey` are not OAuth applications: they take the settings below and on their own pages, not a
+client id and secret, and they send nothing to a provider's authorization page.
+
+SAML is in the OpenAPI contract but is not part of the backend yet, so there is nothing to configure for it.
 
 ## Google and GitHub
 
@@ -137,6 +144,6 @@ in `GET /providers`:
 | `Sender.Host`, `Port`, `UseStartTls`, `Username`, `Password` | port `587` | For `smtp`. `UseSsl` (implicit SSL, port 465) exists but the built-in sender does not support it |
 | `Sender.Region` | none | For `ses`. Credentials come from the AWS chain |
 
-The built-in email template can be replaced with `UseMagicLinkTemplate` on the builder. In the frontend, add
+The sender, the built-in messages and how to replace them are on [Email](/docs/backend/email/). In the frontend, add
 `{ id: 'magic-link' }` to `signInItems`. How the flow works, and why you should rate-limit it, is on the
 [Auth flow](/docs/concepts/auth-flow/#magic-link) page.

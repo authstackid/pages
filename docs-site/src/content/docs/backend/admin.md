@@ -1,0 +1,97 @@
+---
+title: Admin area
+description: "Turn on AuthStack's built-in admin page for sign-in statistics, a user list, each user's sessions and a lock button, and choose who may open it."
+---
+
+The admin area is a page AuthStack serves for you, at `{prefix}/admin` (`/authstack/admin` with the default prefix). It
+shows who has signed up and signed in, lists the users and their sessions, and lets an admin lock a user or end their
+sessions. It is built from data AuthStack already keeps, and it is off until you turn it on.
+
+## Turn it on
+
+```csharp
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddDynamoStores(o => o.TablePrefix = "myapp-")
+    .AddAdmin(a => a.AllowAccess(ctx =>
+        ValueTask.FromResult(ctx.User.FindFirst("email")?.Value == "you@example.com")));
+```
+
+`AllowAccess` is the one thing you must supply: a function that gets the request and answers whether this person may
+use the area. AuthStack has already checked the person's access token, with its own key, and put its claims on
+`ctx.User` (`sub`, `email` and `name`) before it asks, so the function does not depend on your own JWT setup. Answer
+from those claims, from a role you look up, or from an allow list.
+
+Without `AllowAccess`, nothing is mapped and the app logs a warning that says so.
+
+For an app with no staff roster of its own, `AccessChecks.LocalRequestsOnly` allows only requests from the machine
+itself, so an operator reaches the page through an SSH tunnel or a development box:
+
+```csharp
+.AddAdmin(a => a.AllowAccess(AccessChecks.LocalRequestsOnly))
+```
+
+### Requirements
+
+- **A store that can list users and sessions.** The Users and User pages need `IAuthStackUserQuery` and
+  `IAuthStackSessionQuery`. DynamoDB, EF Core (`AddAllStoresEfCore`) and the in-memory stores provide both. With a split
+  setup, the user store provides the first (`AddUserStoreEfCore`) and the ephemeral store the second
+  (`AddEphemeralStoresEfCore` or `AddEphemeralStoresRedis`). A custom store that lacks one stops the app at startup with
+  a message naming it.
+- **A store that keeps statistics and the audit log**, for the dashboard's numbers and the User page's activity.
+  `AddDynamoStores`, `AddAllStoresEfCore` and `AddInMemoryStores` do. Without one the pages still open, with no
+  counters and no activity. See [Storage](/docs/backend/storage/).
+- **Bearer tokens.** The page reads the access token from the response to `/refresh`, so `UseAccessTokenCookie`, which
+  keeps the token out of the response body, makes the area unusable.
+
+## Signing in to it
+
+There is no separate login. The page calls `{prefix}/refresh` with the person's own session cookie and uses the access
+token it gets back, so the person has to be signed in to your app first, in the same browser. If they are not, the
+page tells them to sign in to the app and reopen it. If they are signed in and `AllowAccess` says no, the page says
+the account has no access, and the API answers `403`.
+
+The page itself is code with no data, so anyone can load it. Everything it shows comes from the API behind the check.
+Every admin response is sent with security headers.
+
+## What it shows
+
+**Dashboard.** Total users, active users for a period you choose (today, this week, this month, this year or all
+time) and the number of locked users. An active user is one who signed in during the period; a refresh does not count.
+Periods are UTC days, ISO weeks, months and years.
+
+When the area is turned on against users that already exist, the dashboard offers **Rebuild sign-up history**. It
+reads every user once and sets the sign-up counts from their creation dates, the number of locked users from their
+locks, and the active users from their last sign-in. On DynamoDB it also gives older user rows the attribute the
+[created index](/docs/backend/storage/#the-created-index) needs. Running it again changes nothing. It cannot recover
+earlier activity: only a user's latest sign-in is stored, so active-user history starts when the counters do.
+
+**Users.** The newest first, 25 to a page, and a search for an exact email address or user id.
+
+**A user.** The profile, whether they are locked and why, and the provider identities they have signed in with.
+Their active sessions, each with a short fingerprint (the session id itself is never shown), the method it signed in
+with, when it started and when it expires, and a **Revoke** button. Their activity: what admins did to them. Three
+actions:
+
+- **Lock account**, with an optional reason, and **Unlock**. The same lock as `IAuthStackUserAdmin`; see
+  [Hooks and the lock](/docs/backend/hooks/#the-lock).
+- **Sign out everywhere**, which deletes all the user's sessions without locking them.
+- **Revoke**, which ends one session.
+
+Each action is recorded: `lock`, `unlock`, `sign_out_everywhere` and `revoke_session`, with who did it and when.
+The activity list also shows `passkey_removed`, when a person removes one of their own passkeys, and
+`passkey_counter_rejected`, when a passkey's signature counter went backwards.
+
+**Config.** The providers this deployment has set up, with their client ids and whether each is active, a short
+fingerprint of each client secret and never the secret, and the session and token settings. Compare a fingerprint
+across two environments to tell whether they load the same secret, without either showing it. A provider shown as
+*Configured, not active* has credentials but a `Type` AuthStack does not recognise.
+
+## Linking to it
+
+`<authstack-admin-open>` is a small button that opens `{baseUrl}/admin` in a new tab. It styles itself, so it fits in
+a sidebar or settings page without CSS, and takes a `label` (`AuthStack Admin` by default). It draws nothing until
+`configure()` has run. See [Components](/docs/frontend/components/#authstack-admin-open).
+
+```html
+<authstack-admin-open label="Sign-in admin"></authstack-admin-open>
+```

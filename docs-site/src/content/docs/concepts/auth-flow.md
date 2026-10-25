@@ -1,6 +1,6 @@
 ---
 title: Auth flow
-description: What happens between the sign-in button and a session in AuthStack, for OAuth or OIDC providers and for magic link.
+description: "What happens between the sign-in button and a session in AuthStack, for OAuth and OIDC providers, magic link and passkeys, and how sessions last."
 ---
 
 Every sign-in ends the same way: the frontend holds a short-lived access token in memory, and the backend holds a
@@ -32,7 +32,7 @@ creates no account and no session. `<authstack-callback>` draws the failure itse
 [Components](/docs/frontend/components/#failed-sign-ins) page.
 
 Registration is opt-in for OAuth and OIDC: no user record exists until the person confirms. Your
-[`OnSignedInAsync` hook](/docs/backend/setup/#hooks) runs after that, with `isNew` set to `true`.
+[`OnSignedInAsync` hook](/docs/backend/hooks/) runs after that, with `isNew` set to `true`.
 
 ## Magic link
 
@@ -48,11 +48,30 @@ Opening the link proves the address, so a new person is created on the spot, wit
 name starts out as their email address. The backend does not rate-limit `/magic-link/send`. Add that in your own
 middleware.
 
+## Passkeys
+
+A passkey signs in with the device's own check (a fingerprint, a face, a PIN) and no password or email round trip.
+The browser and the backend run a short exchange, and no redirect is involved: the frontend calls the backend
+directly and gets the tokens back in the response.
+
+- **Sign-up.** The person types an email address and the backend emails a 6-digit code. Entering it proves the
+  address, the way a magic link does. The browser then creates the passkey, and the backend creates the account if the
+  address is new and signs the person in.
+- **Sign-in.** No email and no name: the browser offers whichever passkeys it holds for the site, in the email
+  field's autofill or in its own prompt. The backend checks the signature and signs the person in.
+- **Adding one.** A person signed in another way can add a passkey from their account page. From then on they can
+  sign in either way, to the same account.
+
+The same session follows, with the provider recorded as `passkey`. The steps, the settings and the components are on
+[Passkey sign-in](/docs/passkeys/sign-in/).
+
 ## Sessions and tokens
 
 - The **access token** is a JWT, valid for 15 minutes by default (`AccessTokenMinutes`). The frontend holds it in
   memory only, never in `localStorage` or `sessionStorage`, and sends it as `Authorization: Bearer`.
-- The **refresh token** is an HttpOnly cookie, `auth_rt` unless you rename it. Script cannot read it.
+- The **refresh token** is an HttpOnly cookie, `auth_rt` unless you rename it. Script cannot read it. It is
+  `Secure` and `SameSite=Lax`, and its path is the route prefix (`/authstack/`), so the browser sends it only to
+  AuthStack's own routes. Browsers treat `localhost` as secure, so development over plain HTTP still works there.
 - Every call to `/refresh` rotates the session: a new cookie and a fresh access token. On every page load the
   frontend calls `authManager.refreshTokens()` to turn the cookie back into an access token.
 - A session lasts 30 days after its last use by default (`SessionIdleMinutes`), and can have a hard limit from
@@ -60,4 +79,8 @@ middleware.
 - A rotated cookie that is used again after a short grace period (`RotationGraceSeconds`, 10 by default) is
   treated as stolen, and the user's sessions are revoked. The grace period covers two tabs refreshing at once.
 
-The options are in [Backend setup](/docs/backend/setup/#configuration).
+- A **locked** user is refused at every sign-in, and at `/refresh`, where their sessions are deleted; see
+  [Hooks and the lock](/docs/backend/hooks/#the-lock).
+
+The options are in [Backend setup](/docs/backend/setup/#configuration). What each part protects against is on
+[Security](/docs/concepts/security/).
