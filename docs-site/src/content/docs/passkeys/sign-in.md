@@ -25,6 +25,8 @@ The routes exist only when `RelyingPartyId` is set.
 | `RelyingPartyName` | required | The name the browser shows in its passkey prompt |
 | `Origins` | `FrontendUrl`, else `BackendUrl` | The origins (`scheme://host[:port]`) the ceremonies may run on. Each must be on `RelyingPartyId` |
 | `ChallengeTtlMinutes` | `5` | How long a sign-in or sign-up challenge stays valid |
+| `CodeSendLimit.MaxSends` | `3` | How many email codes one address is sent in a window. See [Limits](/docs/backend/email/#limits) |
+| `CodeSendLimit.WindowMinutes` | `60` | How long that window lasts |
 | `EnablePrf` | `false` | Also asks the passkey for its PRF output, for an app that opens a key with it. See [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
 
 The app refuses to start on a configuration no sign-in could pass: an empty `RelyingPartyName`, a `RelyingPartyId`
@@ -78,8 +80,8 @@ email**. AuthStack sends a 6-digit code, and entering it creates a passkey on th
 sign-up: the account is created and the person is signed in. For an address that has an account, it is the way back in
 when their devices are gone: the passkey is added to the account.
 
-The code is single use, valid for 10 minutes, void after 5 wrong tries, and at most 3 are sent per address per 10
-minutes. It goes out through the settings of the `magic-link` provider, so sign-up by email needs those; see
+The code is single use, valid for 10 minutes, void after 5 wrong tries, and at most 3 are sent per address per
+hour by default. It goes out through the settings of the `magic-link` provider, so sign-up by email needs those; see
 [Email](/docs/backend/email/). Without them the code route does not exist, so **Continue with email** fails with the
 generic error, and passkeys can be added only by someone already signed in. Set the email settings up to offer sign-up
 by email.
@@ -112,7 +114,7 @@ choice. `PasskeyError` carries a `code`, and you see the same codes if you call 
 | `security` | Passkeys are not available on this address. | The page's host does not fit the `RelyingPartyId`, or it is not served over HTTPS |
 | `already_registered` | This device already has a passkey for your account. | The authenticator holds one for this account |
 | `invalid_email` | Enter a valid email address. | Not an address |
-| `rate_limited` | Too many codes for this address. Try again in a few minutes. | The 3-codes limit |
+| `rate_limited` | Too many codes for this address. Try again later. | The `CodeSendLimit` |
 | `code_invalid` | That code is wrong or has expired. Check it, or send a new one. | The code |
 | `challenge_invalid` | That took too long. Please try again. | The challenge expired |
 | `passkey_invalid` | That passkey could not be verified. Please try again. | The response did not verify |

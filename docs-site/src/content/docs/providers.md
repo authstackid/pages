@@ -140,10 +140,11 @@ in `GET /providers`:
 |---|---|---|
 | `FromAddress` | none | The sender. Magic link is off until it is set |
 | `TokenTtlMinutes` | `15` | How long a link works |
+| `SendLimit.MaxSends`, `SendLimit.WindowMinutes` | `3`, `10` | How many links one address is sent in a window. See [Limits](/docs/backend/email/#limits) |
 | `Sender.Type` | `smtp` | `smtp` or `ses` |
 | `Sender.Host`, `Port`, `UseStartTls`, `Username`, `Password` | port `587` | For `smtp`. `UseSsl` (implicit SSL, port 465) exists but the built-in sender does not support it |
 | `Sender.Region` | none | For `ses`. Credentials come from the AWS chain |
 
 The sender, the built-in messages and how to replace them are on [Email](/docs/backend/email/). In the frontend, add
-`{ id: 'magic-link' }` to `signInItems`. How the flow works, and why you should rate-limit it, is on the
-[Auth flow](/docs/concepts/auth-flow/#magic-link) page.
+`{ id: 'magic-link' }` to `signInItems`. How the flow works is on the
+[Auth flow](/docs/concepts/auth-flow/#magic-link) page, and the send limit on [Email](/docs/backend/email/#limits).

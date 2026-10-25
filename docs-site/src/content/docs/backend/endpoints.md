@@ -41,7 +41,7 @@ when the address gained an account meanwhile, and `403` with `user_locked`.
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/magic-link/send` | Body `{ "email": "…" }`. Emails a single-use link. Answers `200` the same whether or not the address has an account; `400` with `invalid_email` when it is not an address |
+| POST | `/magic-link/send` | Body `{ "email": "…" }`. Emails a single-use link. Answers `200` the same whether or not the address has an account; `400` with `invalid_email` when it is not an address; `429` `rate_limited` once the address has had its links for the window (3 per 10 minutes by default) |
 | GET | `/magic-link/verify?token=` | Opens a link. Consumes the token and redirects to `/auth/callback?nonce=…`. A token that is missing answers `400` with `token_invalid`; one that is spent or expired redirects with `?error=link_expired`; a locked user with `?error=user_locked` |
 
 ### Sessions
@@ -58,7 +58,7 @@ All of these answer failures with a body, `{ "error": "<code>", "message": "…"
 
 | Method | Path | Takes | Answers |
 |---|---|---|---|
-| POST | `/passkey/register/code` | `{ "email" }` | `200` always, once the address is valid. `429` `rate_limited` after 3 codes in 10 minutes |
+| POST | `/passkey/register/code` | `{ "email" }` | `200` always, once the address is valid. `429` `rate_limited` once the address has had its codes for the window (3 per hour by default) |
 | POST | `/passkey/register/begin` | `{ "email", "code" }` for a sign-up, or nothing for a signed-in user | `{ "challengeId", "options" }`: the options for `navigator.credentials.create()` |
 | POST | `/passkey/register/complete` | `{ "challengeId", "credential" }` | `200` with tokens for a sign-up, `204` when added to a signed-in user |
 | POST | `/passkey/login/begin` | nothing | `{ "challengeId", "options" }` for `navigator.credentials.get()`. The same for everyone |
@@ -92,7 +92,7 @@ frontend turns the code into wording. The `message` is for logs: do not show it.
 | `invalid_email` | 400 | `/magic-link/send`, `/passkey/register/code` | Not an email address |
 | `validation_error` | 400 | `/register` | The name is empty |
 | `registration_conflict` | 409 | `/register`, `/passkey/register/complete` | The address gained another account meanwhile. Start again |
-| `rate_limited` | 429 | `/passkey/register/code` | Too many codes for this address. The same answer for every address |
+| `rate_limited` | 429 | `/magic-link/send`, `/passkey/register/code` | Too many emails for this address in the window. The same answer for every address |
 | `code_invalid` | 400 | `/passkey/register/begin` | The email code was wrong, expired, used, or void after 5 wrong tries. One code for all four |
 | `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
 | `passkey_invalid` | 401 | passkey `complete` | The authenticator's response did not verify, including a signature counter that went backwards |
