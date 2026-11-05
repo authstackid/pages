@@ -1,6 +1,6 @@
 ---
 title: Auth flow
-description: "What happens between the sign-in button and a session in AuthStack, for OAuth and OIDC providers, magic link and passkeys, and how sessions last."
+description: "What happens between the sign-in button and a session in AuthStack, for OAuth and OIDC, magic link, passkeys and browser extensions, and how sessions last."
 ---
 
 Every sign-in ends the same way: the frontend holds a short-lived access token in memory, and the backend holds a
@@ -65,6 +65,36 @@ directly and gets the tokens back in the response.
 
 The same session follows, with the provider recorded as `passkey`. The steps, the settings and the components are on
 [Passkey sign-in](/docs/passkeys/sign-in/).
+
+## Browser extensions
+
+A browser extension signs in with an OAuth or OIDC provider too, but the result goes to the extension rather than
+to your frontend. It needs `Flows` to include `Extension` and the extension's redirect URI in
+`ExtensionRedirectUris` (see [Setup](/docs/backend/setup/#browser-extensions)). There is no component for it: the
+extension makes the calls.
+
+1. The extension makes a PKCE code verifier: 32 random bytes, base64url, as in
+   [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636#section-4.1). Its challenge is the base64url SHA-256 of the
+   verifier.
+2. It opens
+   `{BackendUrl}/{prefix}/oauth/ext-connect?provider=github&state=<challenge>&redirect_uri=<its redirect URI>` with
+   `chrome.identity.launchWebAuthFlow`, or `browser.identity.launchWebAuthFlow` in Firefox. The redirect URI is
+   the one `chrome.identity.getRedirectURL()` gives, such as `https://<extension-id>.chromiumapp.org/`.
+3. The person signs in with the provider, as in steps 2 to 4 above. An extension's sign-in creates the user
+   straight away, with no registration step.
+4. The backend redirects to the extension's redirect URI with `?nonce=…`, or `?error=<code>` when the sign-in
+   failed. `launchWebAuthFlow` hands that URL to the extension. The one failure that can't reach it is
+   `token_invalid`: the redirect URI travels inside the state token, so when that token can't be read, such as
+   after its 5 minutes run out at the provider, the backend can't tell whose sign-in it was and sends the browser to
+   your frontend's `/auth/callback?error=token_invalid`. `launchWebAuthFlow` then rejects once the person closes
+   the window.
+5. The extension redeems the nonce with `GET {BackendUrl}/{prefix}/exchange?state=<nonce>&verifier=<verifier>`, and
+   gets the same answer as the frontend does. The nonce works once, and only with the verifier.
+
+The two together are what make this safe. Anyone can send a signed-in person a link to `ext-connect`, and a
+provider signs a returning user in without asking again, so the link's author must not get the result. They chose
+the challenge, so they hold its verifier. But the nonce goes only to a redirect URI you listed, which is your
+extension's, in the person's own browser, and the link's author never sees it.
 
 ## Sessions and tokens
 
