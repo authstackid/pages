@@ -1,6 +1,6 @@
 ---
 title: Auth flow
-description: "What happens between the sign-in button and a session in AuthStack, for OAuth and OIDC providers, magic link, passkeys and browser extensions, and how sessions last."
+description: "What happens between the sign-in button and a session in AuthStack, for OAuth and OIDC, magic link, passkeys and browser extensions, and how sessions last."
 ---
 
 Every sign-in ends the same way: the frontend holds a short-lived access token in memory, and the backend holds a
@@ -83,7 +83,11 @@ extension makes the calls.
 3. The person signs in with the provider, as in steps 2 to 4 above. An extension's sign-in creates the user
    straight away, with no registration step.
 4. The backend redirects to the extension's redirect URI with `?nonce=…`, or `?error=<code>` when the sign-in
-   failed. `launchWebAuthFlow` hands that URL to the extension.
+   failed. `launchWebAuthFlow` hands that URL to the extension. The one failure that can't reach it is
+   `token_invalid`: the redirect URI travels inside the state token, so when that token can't be read, such as
+   after its 5 minutes run out at the provider, the backend can't tell whose sign-in it was and sends the browser to
+   your frontend's `/auth/callback?error=token_invalid`. `launchWebAuthFlow` then rejects once the person closes
+   the window.
 5. The extension redeems the nonce with `GET {BackendUrl}/{prefix}/exchange?state=<nonce>&verifier=<verifier>`, and
    gets the same answer as the frontend does. The nonce works once, and only with the verifier.
 

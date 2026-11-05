@@ -126,10 +126,11 @@ The sign-in result goes only to a listed URI, and `ext-connect` refuses any othe
 can't send it anywhere they can read. The match is exact, as OAuth's is: a different trailing slash, casing or path
 is another URI. List the URI of each build that signs in, such as a development build with its own extension id.
 
-**Don't enable `Extension` on 0.6 or earlier.** There, `ext-connect` took a `state` the caller chose and `/exchange`
-handed the session to anyone who asked with it. So a link from someone else could sign a person in and give that
-person's session to the link's author. Later versions bind the result to the extension's redirect URI and its PKCE
-verifier, and an extension written for 0.6, which polls `/exchange`, has to move to the steps above.
+**Don't enable `Extension` on a version without `ExtensionRedirectUris`, 0.6 and earlier.** There, `ext-connect`
+took a `state` the caller chose and `/exchange` handed the session to anyone who asked with it. So a link from
+someone else could sign a person in and give that person's session to the link's author. The versions with the
+setting bind the result to the extension's redirect URI and its PKCE verifier, and an extension written for 0.6,
+which polls `/exchange`, has to move to the steps on [Auth flow](/docs/concepts/auth-flow/#browser-extensions).
 
 ### CORS
 

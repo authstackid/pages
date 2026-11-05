@@ -19,8 +19,8 @@ Some routes exist only when what they need is configured: the passkey routes wit
 |---|---|---|
 | GET | `/providers` | Lists the configured providers as `[{ "id": "github", "type": "oauth" }]`. `type` is `oauth`, `oidc`, `magic-link` or `passkey`. Public |
 | GET | `/oauth/login?provider=` | Redirects to the provider. A missing or unknown `provider` answers `400` with a `message` |
-| GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend: `/auth/callback?nonce=…` when it worked, `?error=<code>` when it did not. A sign-in an extension started goes to the extension's redirect URI instead. Never a body |
-| GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, never to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
+| GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend: `/auth/callback?nonce=…` when it worked, `?error=<code>` when it did not. A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
+| GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
 | GET | `/exchange?state=` | Redeems the nonce, once, for the result below. An extension adds `&verifier=`, the PKCE verifier it started with |
 | POST | `/register` | Confirms a new user. Body `{ "state": "…", "name": "…" }`; answers like a sign-in |
 
@@ -75,12 +75,12 @@ The signed-in user for `register/begin` without a code, and for the devices rout
 ## Error codes
 
 A failed passkey call answers `{ "error", "message" }`. A failed callback redirects with `?error=<code>`, to the
-frontend, or to the extension's redirect URI for a sign-in an extension started, and the code is turned into wording
-there. The `message` is for logs: do not show it.
+frontend, or to the extension's redirect URI for a sign-in an extension started (all but `token_invalid`), and the
+code is turned into wording there. The `message` is for logs: do not show it.
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
-| `token_invalid` | 400, 404 | `/exchange`, `/register`, magic link verify | The nonce or state is missing, malformed, expired or not ours, or an extension's nonce came without its verifier. In the callback redirect: the `state` token failed the same way |
+| `token_invalid` | 400, 404 | `/exchange`, `/register`, magic link verify | The nonce or state is missing, malformed, expired or not ours, or an extension's nonce came without its verifier or with a wrong one. In the callback redirect: the `state` token failed the same way |
 | `state_replayed` | redirect | callback | A valid `state` token used twice |
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | 400, redirect | `/oauth/ext-connect`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
