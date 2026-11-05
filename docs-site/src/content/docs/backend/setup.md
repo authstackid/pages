@@ -68,13 +68,13 @@ The app does not start unless these hold:
 | `JwtSecret` | At least 32 characters, from a cryptographically random source |
 | `JwtIssuer` | Not empty |
 | `FrontendUrl` or `BackendUrl` | At least one is set, so the browser is never redirected to an address taken from the request's `Host` header |
-| `BackendUrl`, with magic link or any OAuth provider | Set. The link in a sign-in email and the callback address sent to a provider are built from it, never from the request's `Host` header, which whoever sends the request chooses |
+| `BackendUrl`, with magic link or any OAuth or OIDC provider | Set. The link in a sign-in email and the callback address sent to a provider are built from it, never from the request's `Host` header, which whoever sends the request chooses |
 
 Optional settings, with their defaults:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `BackendUrl` | none | The backend's own origin, such as `https://api.example.com`. The base of the callback address you register with each provider, `{BackendUrl}/{prefix}/oauth/callback`, and of the link in a magic-link email. Required with magic link or any OAuth provider; a passkey-only app can leave it out |
+| `BackendUrl` | none | The backend's own origin, such as `https://api.example.com`. The base of the callback address you register with each provider, `{BackendUrl}/{prefix}/oauth/callback`, and of the link in a magic-link email. Required with magic link or any OAuth or OIDC provider. An app with passkeys alone can leave it out, unless it offers sign-up by email: the code goes out through the `magic-link` settings, and setting them turns magic link on |
 | `FrontendUrl` | `BackendUrl` | Where the browser is sent after a provider. Set it to the frontend's origin exactly (scheme, host and port); for Vite in development that is the Vite port, not the API's |
 | `JwtAudience` | empty | The access token's `aud` claim |
 | `AccessTokenMinutes` | `15` | Access token lifetime |

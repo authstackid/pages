@@ -84,7 +84,8 @@ The code is single use, valid for 10 minutes, void after 5 wrong tries, and at m
 hour by default. It goes out through the settings of the `magic-link` provider, so sign-up by email needs those; see
 [Email](/docs/backend/email/). Without them the code route does not exist, so **Continue with email** fails with the
 generic error, and passkeys can be added only by someone already signed in. Set the email settings up to offer sign-up
-by email.
+by email. They turn magic link on too, so the app then needs `BackendUrl` as well (see
+[Backend setup](/docs/backend/setup/#configuration)).
 
 ### Sign-in takes no identifier
 
