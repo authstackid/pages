@@ -13,8 +13,8 @@ For each provider you register an OAuth application on the provider's side, with
 {BackendUrl}/{prefix}/oauth/callback
 ```
 
-`BackendUrl` is the backend setting, or the request's own scheme and host when it is empty, and `prefix` is the one
-you passed to `MapOAuthRoutes`, `authstack` by default. Register it exactly as it comes out; most providers reject a callback
+`BackendUrl` is the backend setting, which the app does not start without once an OAuth or OIDC provider is
+configured, and `prefix` is the one you passed to `MapOAuthRoutes`, `authstack` by default. Register it exactly as it comes out; most providers reject a callback
 address that differs.
 
 | Id | `Type` | Notes |
@@ -119,7 +119,8 @@ tenant and names no single tenant.
 ## Magic link
 
 Magic link is a provider entry with the id `magic-link`. It is enabled when `FromAddress` is set, and then it appears
-in `GET /providers`:
+in `GET /providers`. The link in each email is `{BackendUrl}/{prefix}/magic-link/verify`, so the app does not start
+with magic link enabled and no `BackendUrl`.
 
 ```json
 "magic-link": {

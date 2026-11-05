@@ -40,8 +40,8 @@ Registration is opt-in for OAuth and OIDC: no user record exists until the perso
    `{baseUrl}/magic-link/send`, which answers `200` with the same message whether or not the address is known, so
    the endpoint cannot be used to find out who has an account.
 2. The backend emails a single-use link, valid for 15 minutes by default.
-3. The person opens the link: `{baseUrl}/magic-link/verify?token=…`. The backend consumes the token, so a second
-   click fails.
+3. The person opens the link: `{BackendUrl}/{prefix}/magic-link/verify?token=…`. The backend consumes the token,
+   so a second click fails.
 4. The backend redirects to `/auth/callback?nonce=…`, and the flow continues at step 6 above.
 
 Opening the link proves the address, so a new person is created on the spot, with no registration step; their
