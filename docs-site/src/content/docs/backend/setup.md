@@ -69,6 +69,7 @@ The app does not start unless these hold:
 | `JwtIssuer` | Not empty |
 | `FrontendUrl` or `BackendUrl` | At least one is set, so the browser is never redirected to an address taken from the request's `Host` header |
 | `BackendUrl`, with magic link or any OAuth or OIDC provider | Set. The link in a sign-in email and the callback address sent to a provider are built from it, never from the request's `Host` header, which whoever sends the request chooses |
+| `ExtensionRedirectUris`, when `Flows` includes `Extension` | At least one entry, each an absolute `https` URI with no fragment. See [Browser extensions](#browser-extensions) |
 
 Optional settings, with their defaults:
 
@@ -87,6 +88,7 @@ Optional settings, with their defaults:
 | `StateCsrfCookieName` | `auth_state_csrf` | The cookie that ties a callback to the sign-in that began in the same browser |
 | `UseHashCallback` | `false` | Send the browser to `/#/auth/callback` instead of `/auth/callback`, for hash-routed apps |
 | `Flows` | `Web` | `Web`, `Extension` or `Web,Extension`; the extension flow is for browser extensions |
+| `ExtensionRedirectUris` | none | The redirect URIs of the browser extensions allowed to sign in, exactly as each extension sends it. Required with `Extension`; see [Browser extensions](#browser-extensions) |
 | `Providers` | none | The providers, by id; see [Providers](/docs/providers/) |
 
 `Providers` is keyed by provider id, so a flat secret key stays stable whatever the order:
@@ -100,8 +102,34 @@ and [Passkey sign-in](/docs/passkeys/sign-in/#backend).
   sign-in method, passkeys included.
 - **The cookie settings** set the cookies' names. Their attributes are fixed: `HttpOnly`, `Secure`, and
   `SameSite=Lax`. The refresh cookie's path is the route prefix and the access-token cookie's is `/`.
-- **`Flows`** decides which routes exist. `Extension` adds `GET /oauth/ext-connect`, which a browser extension uses
-  to start a sign-in and poll `/exchange` for the result.
+- **`Flows`** decides which routes exist. `Extension` adds `GET /oauth/ext-connect`, where a browser extension
+  starts a sign-in.
+
+### Browser extensions
+
+With `Flows` set to `Web,Extension`, a browser extension signs in with your providers, and the result goes to the
+extension instead of your frontend. The steps are on [Auth flow](/docs/concepts/auth-flow/#browser-extensions).
+
+List each extension's redirect URI, the one `chrome.identity.getRedirectURL()` gives, or
+`browser.identity.getRedirectURL()` in Firefox:
+
+```json
+{
+  "AuthStack": {
+    "Flows": "Web,Extension",
+    "ExtensionRedirectUris": [ "https://abcdefghijklmnopabcdefghijklmnop.chromiumapp.org/" ]
+  }
+}
+```
+
+The sign-in result goes only to a listed URI, and `ext-connect` refuses any other, so a link someone else writes
+can't send it anywhere they can read. The match is exact, as OAuth's is: a different trailing slash, casing or path
+is another URI. List the URI of each build that signs in, such as a development build with its own extension id.
+
+**Don't enable `Extension` on 0.6 or earlier.** There, `ext-connect` took a `state` the caller chose and `/exchange`
+handed the session to anyone who asked with it. So a link from someone else could sign a person in and give that
+person's session to the link's author. Later versions bind the result to the extension's redirect URI and its PKCE
+verifier, and an extension written for 0.6, which polls `/exchange`, has to move to the steps above.
 
 ### CORS
 
