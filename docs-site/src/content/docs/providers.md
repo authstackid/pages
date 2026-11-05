@@ -13,8 +13,8 @@ For each provider you register an OAuth application on the provider's side, with
 {BackendUrl}/{prefix}/oauth/callback
 ```
 
-`BackendUrl` is the backend setting, which the app does not start without once a provider is configured, and
-`prefix` is the one you passed to `MapOAuthRoutes`, `authstack` by default. Register it exactly as it comes out; most providers reject a callback
+`BackendUrl` is the backend setting, which the app does not start without once an OAuth or OIDC provider is
+configured, and `prefix` is the one you passed to `MapOAuthRoutes`, `authstack` by default. Register it exactly as it comes out; most providers reject a callback
 address that differs.
 
 | Id | `Type` | Notes |
