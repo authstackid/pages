@@ -67,8 +67,24 @@ It takes the key, the issuer and the audience from the `AuthStack` settings, so 
 token gets through only when it is an access token AuthStack issued: signed with `JwtSecret`, of type `at+jwt`,
 naming a user in `sub`, and not expired. The other tokens AuthStack hands out, such as the one that carries a sign-in
 to the provider and back, are refused. With `UseAccessTokenCookie` it reads the token from its cookie when the
-request has no bearer `Authorization` header. Handlers you add to its `JwtBearerOptions.Events`, such as SignalR's
-read of a token in the query string, run after AuthStack's own.
+request has no bearer `Authorization` header.
+
+To add handlers of your own, such as SignalR's read of a token in the query string, configure the scheme's options.
+Calling `AddJwtBearer` as well would register the scheme a second time, and the app would not start.
+
+```csharp
+builder.Services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, o =>
+    o.Events.OnMessageReceived = context =>
+    {
+        var token = context.Request.Query["access_token"];
+        if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+            context.Token = token;
+        return Task.CompletedTask;
+    });
+```
+
+Your events run after AuthStack's cookie read and user check, whether you set handlers like this one or a subclass
+of `JwtBearerEvents`. Setting `EventsType` instead would replace AuthStack's, so use `Events`.
 
 The claims keep the names AuthStack gives them: `sub`, `email` and `name`, and `User.Identity.Name` is the name. Use
 `sub` to find the user in your own data; the claims are for display, not for deciding what the user may do.
