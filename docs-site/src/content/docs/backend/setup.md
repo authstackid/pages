@@ -67,7 +67,8 @@ It takes the key, the issuer and the audience from the `AuthStack` settings, so 
 token gets through only when it is an access token AuthStack issued: signed with `JwtSecret`, of type `at+jwt`,
 naming a user in `sub`, and not expired. The other tokens AuthStack hands out, such as the one that carries a sign-in
 to the provider and back, are refused. With `UseAccessTokenCookie` it reads the token from its cookie when the
-request has no bearer `Authorization` header.
+request has no bearer `Authorization` header. Handlers you add to its `JwtBearerOptions.Events`, such as SignalR's
+read of a token in the query string, run after AuthStack's own.
 
 The claims keep the names AuthStack gives them: `sub`, `email` and `name`, and `User.Identity.Name` is the name. Use
 `sub` to find the user in your own data; the claims are for display, not for deciding what the user may do.
