@@ -71,7 +71,7 @@ Failures, where the flow broke and starting again usually works:
 | `state_replayed` | A valid state token was used twice |
 | `csrf_missing`, `csrf_invalid` | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | The state token, or `/oauth/login`, named a provider that is not registered |
-| `provider_error` | The code exchange failed, or the provider came back with an error other than a cancel, or with no code |
+| `provider_error` | The code exchange failed, the provider came back with an error other than a cancel or with no code, or the provider could not be reached to start the sign-in |
 | `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says so, and offers every provider again, that one included |
 | `validation_error` | `/oauth/login` was opened without a provider |
 

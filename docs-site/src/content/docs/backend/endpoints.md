@@ -18,9 +18,9 @@ Some routes exist only when what they need is configured: the passkey routes wit
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/providers` | Lists the configured providers as `[{ "id": "github", "type": "oauth" }]`. `type` is `oauth`, `oidc`, `magic-link` or `passkey`. Public |
-| GET | `/oauth/login?provider=` | Redirects to the provider. Reached by a navigation, so a request it can't serve redirects to the frontend's callback route too: `?error=validation_error` without a `provider`, `?error=provider_unknown` for one that isn't configured |
+| GET | `/oauth/login?provider=` | Redirects to the provider. Reached by a navigation, so a request it can't serve redirects to the frontend's callback route too: `?error=validation_error` without a `provider`, `?error=provider_unknown` for one that isn't configured, and `?error=provider_error` when the provider can't be reached to start the sign-in |
 | GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend's callback route (`FrontendCallbackPath`, `/auth/callback` by default): `?nonce=…` when it worked, `?error=<code>` when it did not, a sign-in cancelled at the provider included (`provider_denied`). A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
-| GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
+| GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. A provider that can't be reached to start the sign-in redirects to `redirect_uri` with `?error=provider_error`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
 | GET | `/exchange?state=` | Redeems the nonce, once, for the result below. An extension adds `&verifier=`, the PKCE verifier it started with. Without `state` it answers `400` with `validation_error` |
 | POST | `/register` | Confirms a new user. Body `{ "state": "…", "name": "…" }`; answers like a sign-in |
 
@@ -76,8 +76,8 @@ The signed-in user for `register/begin` without a code, and for the devices rout
 
 Every failure a `fetch` gets from the routes on this page answers `{ "error", "message" }`. The routes a browser
 navigates to, `/oauth/login`, `/oauth/callback` and `/magic-link/verify`, redirect with `?error=<code>` instead: to the
-frontend's callback route, or from the callback to the extension's redirect URI for a sign-in an extension started
-(all but `token_invalid`), and the code is turned into wording there. The `message` is for logs: do not show it.
+frontend's callback route, or for a sign-in an extension started to the extension's redirect URI: from the callback
+(all but `token_invalid`), and from `/oauth/ext-connect` for `provider_error`. The code is turned into wording there. The `message` is for logs: do not show it.
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
@@ -85,7 +85,7 @@ frontend's callback route, or from the callback to the extension's redirect URI 
 | `state_replayed` | redirect | callback | A valid `state` token used twice |
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
-| `provider_error` | redirect | callback | The code exchange failed, or the provider came back with an error other than `access_denied`, or with no code |
+| `provider_error` | redirect | callback, `/oauth/login`, `/oauth/ext-connect` | The code exchange failed, or the provider came back with an error other than `access_denied`, or with no code. From `/oauth/login` and `/oauth/ext-connect`: the provider could not be reached to start the sign-in, such as an OpenID Connect provider whose discovery document could not be fetched |
 | `provider_denied` | redirect | callback | The provider came back with `access_denied`: the person cancelled there, or the provider refused |
 | `email_unverified` | redirect | callback | The provider could not prove the address. Terminal for that provider |
 | `email_unverified_action_required` | redirect | callback | The same, and the person can fix it on their own account |
