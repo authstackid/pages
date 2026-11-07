@@ -123,6 +123,6 @@ app.UseAuthStackLockGate();   // after authentication, before the endpoints it s
 
 It reads the user id from the token's `sub` claim, as [`AddAuthStackJwtBearer()`](/docs/backend/setup/#your-own-routes)
 keeps it, or from `NameIdentifier` where a JWT setup of your own remaps it, and
-answers a locked user with `401` and `{ "error": "user_locked" }`. A "not locked" answer is trusted for 15 seconds per
+answers a locked user with `401` and `{ "error": "user_locked", "message": "…" }`. A "not locked" answer is trusted for 15 seconds per
 process, so a lock takes effect within that time and a request costs one cached lookup. Pass a different
 `TimeSpan` to change it. The gate protects your own routes. AuthStack's routes already refuse a locked user without it.

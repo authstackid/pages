@@ -18,7 +18,8 @@ Here `{baseUrl}` is the `baseUrl` you pass to `configure()` on the frontend, suc
 4. The backend exchanges the code, proves the person's email address (see
    [Email verification](/docs/providers/#email-verification)), and looks the person up by email.
 5. The backend redirects the browser to `{FrontendUrl}/auth/callback?nonce=…`, for a returning user and a new one
-   alike. No token is ever put in a URL: the nonce is a one-time handle.
+   alike (the route is the backend's `FrontendCallbackPath`). No token is ever put in a URL: the nonce is a one-time
+   handle.
 6. `<authstack-callback>`, mounted on that route, redeems the nonce with `GET {baseUrl}/exchange`.
    - A **returning user** gets an access token in the response, and the backend sets the refresh cookie. The
      browser goes to `redirects.signedIn`.

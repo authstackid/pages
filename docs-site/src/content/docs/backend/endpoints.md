@@ -74,14 +74,14 @@ The signed-in user for `register/begin` without a code, and for the devices rout
 
 ## Error codes
 
-Every failure a `fetch` gets answers `{ "error", "message" }`. The routes a browser navigates to, `/oauth/login`,
-`/oauth/callback` and `/magic-link/verify`, redirect with `?error=<code>` instead: to the frontend's callback route,
-or from the callback to the extension's redirect URI for a sign-in an extension started (all but `token_invalid`), and
-the code is turned into wording there. The `message` is for logs: do not show it.
+Every failure a `fetch` gets from the routes on this page answers `{ "error", "message" }`. The routes a browser
+navigates to, `/oauth/login`, `/oauth/callback` and `/magic-link/verify`, redirect with `?error=<code>` instead: to the
+frontend's callback route, or from the callback to the extension's redirect URI for a sign-in an extension started
+(all but `token_invalid`), and the code is turned into wording there. The `message` is for logs: do not show it.
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
-| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is missing, malformed, expired or not ours, or an extension's nonce came without its verifier or with a wrong one. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
+| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing, or an extension's nonce came without its verifier or with a wrong one. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
 | `state_replayed` | redirect | callback | A valid `state` token used twice |
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
