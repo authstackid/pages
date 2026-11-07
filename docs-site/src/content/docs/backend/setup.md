@@ -38,9 +38,56 @@ what you need:
 
 And two on the app: `app.MapOAuthRoutes(prefix)` mounts the [endpoints](/docs/backend/endpoints/), and
 `app.UseAuthStackLockGate()` refuses a locked user on every request, in your own routes too; see
-[Hooks and the lock](/docs/backend/hooks/#the-lock-gate).
+[Hooks and the lock](/docs/backend/hooks/#the-lock-gate). Your own routes check the access token with
+`AddAuthStackJwtBearer()`; see [Your own routes](#your-own-routes).
 
 A store is required: the app has no state without one.
+
+## Your own routes
+
+AuthStack checks the access token on its own routes. For yours, add JWT bearer authentication with
+`AddAuthStackJwtBearer()`, which checks it the same way:
+
+```csharp
+builder.Services.AddAuthStack(builder.Configuration)
+    .AddDynamoStores(o => o.TablePrefix = "myapp-");
+builder.Services.AddAuthentication().AddAuthStackJwtBearer();
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapOAuthRoutes("authstack");
+
+app.MapGet("/api/me", (ClaimsPrincipal user) => user.FindFirst("sub")?.Value)
+    .RequireAuthorization();
+```
+
+It takes the key, the issuer and the audience from the `AuthStack` settings, so there is nothing to configure. A
+token gets through only when it is an access token AuthStack issued: signed with `JwtSecret`, of type `at+jwt`,
+naming a user in `sub`, and not expired. The other tokens AuthStack hands out, such as the one that carries a sign-in
+to the provider and back, are refused. With `UseAccessTokenCookie` it reads the token from its cookie when the
+request has no bearer `Authorization` header.
+
+To add handlers of your own, such as SignalR's read of a token in the query string, configure the scheme's options.
+Calling `AddJwtBearer` as well would register the scheme a second time, and the app would not start.
+
+```csharp
+builder.Services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, o =>
+    o.Events.OnMessageReceived = context =>
+    {
+        var token = context.Request.Query["access_token"];
+        if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+            context.Token = token;
+        return Task.CompletedTask;
+    });
+```
+
+Your events run after AuthStack's cookie read and user check, whether you set handlers like this one or a subclass
+of `JwtBearerEvents`. Setting `EventsType` instead would replace AuthStack's, so use `Events`.
+
+The claims keep the names AuthStack gives them: `sub`, `email` and `name`, and `User.Identity.Name` is the name. Use
+`sub` to find the user in your own data; the claims are for display, not for deciding what the user may do.
 
 ## Configuration
 

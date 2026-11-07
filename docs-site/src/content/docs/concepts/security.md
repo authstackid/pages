@@ -21,6 +21,10 @@ which proof you accept. See [Email verification](/docs/providers/#email-verifica
   frontend keeps it in memory only: never in `localStorage` or `sessionStorage`.
 - **The refresh token is an HttpOnly cookie**: `Secure`, `SameSite=Lax`, and scoped to the route prefix, so the
   browser sends it only to AuthStack's routes and script cannot read it.
+- **Only an access token passes as one.** It is of type `at+jwt` and names a user, and the short-lived token that
+  carries a sign-in to the provider and back is signed with a key of its own, derived from `JwtSecret`. Check the
+  access token on your own routes with [`AddAuthStackJwtBearer()`](/docs/backend/setup/#your-own-routes), which
+  checks it as AuthStack does.
 - **The claims in the token are for display.** Check authorization on the server, from your own data.
 
 See [Sessions and tokens](/docs/concepts/auth-flow/#sessions-and-tokens).
