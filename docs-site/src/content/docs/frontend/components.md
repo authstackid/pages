@@ -41,7 +41,8 @@ Unless the backend reports a valid license, it also draws a "Powered by AuthStac
 
 ## `<authstack-callback>`
 
-Mount it on `/auth/callback`, the route the backend sends the browser to after the provider. It reads the URL
+Mount it on `/auth/callback`, the route the backend sends the browser to after the provider, or on the route set in
+the backend's `FrontendCallbackPath`. It reads the URL
 itself and needs no configuration. It shows a spinner while it works and an error state if the exchange fails.
 
 ```html
@@ -71,6 +72,8 @@ Failures, where the flow broke and starting again usually works:
 | `csrf_missing`, `csrf_invalid` | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | The state token named a provider that is not registered |
 | `provider_error` | The code exchange failed |
+| `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says the sign-in was cancelled |
+| `validation_error` | `/oauth/login` was opened without a provider |
 
 A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal. That includes
 `link_expired`, which a spent or expired magic link brings, so for now a used link reads "Sign-in could not be
