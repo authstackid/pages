@@ -30,6 +30,12 @@ itself, so an operator reaches the page through an SSH tunnel or a development b
 .AddAdmin(a => a.AllowAccess(AccessChecks.LocalRequestsOnly))
 ```
 
+A reverse proxy on the same machine connects from the machine too, so every request it passes on would look local.
+`LocalRequestsOnly` refuses a request that carries `X-Forwarded-For` or `Forwarded`, the headers a proxy adds to say
+who it is forwarding for. Caddy adds `X-Forwarded-For` by default; nginx adds it only when its configuration sets
+`proxy_set_header X-Forwarded-For`. A proxy that adds neither can't be told apart from a local request, so behind
+one, write a check of your own.
+
 ### Requirements
 
 - **A store that can list users and sessions.** The Users and User pages need `IAuthStackUserQuery` and
