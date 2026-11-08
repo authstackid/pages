@@ -134,6 +134,7 @@ Optional settings, with their defaults:
 | `AccessTokenCookieName` | `auth_at` | Name of that cookie |
 | `StateCsrfCookieName` | `auth_state_csrf` | The cookie that ties a callback to the sign-in that began in the same browser |
 | `UseHashCallback` | `false` | Send the browser to `/#/auth/callback` instead of `/auth/callback`, for hash-routed apps |
+| `FrontendCallbackPath` | `/auth/callback` | The frontend route every sign-in ends on, where `<authstack-callback>` is mounted. A path starting with a single `/`, with no query or fragment. With `UseHashCallback` it goes after `/#` |
 | `Flows` | `Web` | `Web`, `Extension` or `Web,Extension`; the extension flow is for browser extensions |
 | `ExtensionRedirectUris` | none | The redirect URIs of the browser extensions allowed to sign in, exactly as each extension sends it. Required with `Extension`; see [Browser extensions](#browser-extensions) |
 | `Providers` | none | The providers, by id; see [Providers](/docs/providers/) |

@@ -87,8 +87,8 @@ Importing the package registers the components. Put one on each of three routes 
 | `/auth/callback` | `<authstack-callback>` |
 | `/register` | `<authstack-register>` |
 
-`/auth/callback` is fixed: it is where the backend sends the browser after the provider. The other two are
-whatever you set in `redirects` and link to.
+`/auth/callback` is where the backend sends the browser after the provider. To use another route, set
+`FrontendCallbackPath` on the backend. The other two are whatever you set in `redirects` and link to.
 
 In `vite.config.ts`, proxy `/authstack` to the backend. Without it the browser never reaches the API and the
 session is not restored on page load:

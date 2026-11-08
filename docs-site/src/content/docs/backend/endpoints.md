@@ -18,10 +18,10 @@ Some routes exist only when what they need is configured: the passkey routes wit
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/providers` | Lists the configured providers as `[{ "id": "github", "type": "oauth" }]`. `type` is `oauth`, `oidc`, `magic-link` or `passkey`. Public |
-| GET | `/oauth/login?provider=` | Redirects to the provider. A missing or unknown `provider` answers `400` with a `message` |
-| GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend: `/auth/callback?nonce=…` when it worked, `?error=<code>` when it did not. A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
-| GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
-| GET | `/exchange?state=` | Redeems the nonce, once, for the result below. An extension adds `&verifier=`, the PKCE verifier it started with |
+| GET | `/oauth/login?provider=` | Redirects to the provider. Reached by a navigation, so a request it can't serve redirects to the frontend's callback route too: `?error=validation_error` without a `provider`, `?error=provider_unknown` for one that isn't configured, and `?error=provider_error` when the provider can't be reached to start the sign-in |
+| GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend's callback route (`FrontendCallbackPath`, `/auth/callback` by default): `?nonce=…` when it worked, `?error=<code>` when it did not, a sign-in cancelled at the provider included (`provider_denied`). A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
+| GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. A provider that can't be reached to start the sign-in redirects to `redirect_uri` with `?error=provider_error`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
+| GET | `/exchange?state=` | Redeems the nonce, once, for the result below. An extension adds `&verifier=`, the PKCE verifier it started with. Without `state` it answers `400` with `validation_error` |
 | POST | `/register` | Confirms a new user. Body `{ "state": "…", "name": "…" }`; answers like a sign-in |
 
 `/exchange` answers `200` with a `status`:
@@ -41,14 +41,14 @@ when the address gained an account meanwhile, and `403` with `user_locked`.
 | Method | Path | What it does |
 |---|---|---|
 | POST | `/magic-link/send` | Body `{ "email": "…" }`. Emails a single-use link. Answers `200` the same whether or not the address has an account; `400` with `invalid_email` when it is not an address; `429` `rate_limited` once the address has had its links for the window (3 per 10 minutes by default) |
-| GET | `/magic-link/verify?token=` | Opens a link. Consumes the token and redirects to `/auth/callback?nonce=…`. A token that is missing answers `400` with `token_invalid`; one that is spent or expired redirects with `?error=link_expired`; a locked user with `?error=user_locked` |
+| GET | `/magic-link/verify?token=` | Opens a link. Consumes the token and redirects to the frontend's callback route with `?nonce=…`. Opened from an email, so every failure redirects there too: `?error=link_expired` for a link that is spent, expired or unknown, `?error=token_invalid` without a token, `?error=user_locked` for a locked user |
 
 ### Sessions
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. A session that is gone, expired, replaced past the grace period, locked or whose passkey was removed answers `401` with no body |
-| POST | `/logout` | Revokes the session and clears the cookie |
+| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. No request body: the cookie is the only credential. When there is no session to refresh it answers `401`, and the code says why: `sign_in_required` for no cookie or a session that is gone or expired, `session_revoked` for one replayed past the grace period or whose passkey was removed, `user_locked` for a locked user |
+| POST | `/logout` | Revokes the session and clears the cookie. No request body. Answers `204` whether or not there was a session |
 
 ### Passkeys
 
@@ -74,32 +74,36 @@ The signed-in user for `register/begin` without a code, and for the devices rout
 
 ## Error codes
 
-A failed passkey call answers `{ "error", "message" }`. A failed callback redirects with `?error=<code>`, to the
-frontend, or to the extension's redirect URI for a sign-in an extension started (all but `token_invalid`), and the
-code is turned into wording there. The `message` is for logs: do not show it.
+Every failure a `fetch` gets from the routes on this page answers `{ "error", "message" }`. The routes a browser
+navigates to, `/oauth/login`, `/oauth/callback` and `/magic-link/verify`, redirect with `?error=<code>` instead: to the
+frontend's callback route, or for a sign-in an extension started to the extension's redirect URI: from the callback
+(all but `token_invalid`), and from `/oauth/ext-connect` for `provider_error`. The code is turned into wording there. The `message` is for logs: do not show it.
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
-| `token_invalid` | 400, 404 | `/exchange`, `/register`, magic link verify | The nonce or state is missing, malformed, expired or not ours, or an extension's nonce came without its verifier or with a wrong one. In the callback redirect: the `state` token failed the same way |
+| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing, or an extension's nonce came without its verifier or with a wrong one. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
 | `state_replayed` | redirect | callback | A valid `state` token used twice |
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
-| `provider_unknown` | 400, redirect | `/oauth/ext-connect`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
-| `provider_error` | redirect | callback | The code exchange failed |
+| `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
+| `provider_error` | redirect | callback, `/oauth/login`, `/oauth/ext-connect` | The code exchange failed, or the provider came back with an error other than `access_denied`, or with no code. From `/oauth/login` and `/oauth/ext-connect`: the provider could not be reached to start the sign-in, such as an OpenID Connect provider whose discovery document could not be fetched |
+| `provider_denied` | redirect | callback | The provider came back with `access_denied`: the person cancelled there, or the provider refused |
 | `email_unverified` | redirect | callback | The provider could not prove the address. Terminal for that provider |
 | `email_unverified_action_required` | redirect | callback | The same, and the person can fix it on their own account |
-| `link_expired` | redirect | magic link verify | The link was spent or has expired |
-| `user_locked` | 403, redirect | every sign-in, the passkey routes, `/register` | The user is locked |
+| `link_expired` | redirect | magic link verify | The link was spent, has expired, or is unknown |
+| `user_locked` | 401, 403, redirect | every sign-in, the passkey routes, `/register`, `/refresh` | The user is locked. `/refresh` answers `401`, and deletes the user's sessions |
 | `invalid_email` | 400 | `/magic-link/send`, `/passkey/register/code` | Not an email address |
-| `validation_error` | 400 | `/register`, `/oauth/ext-connect` | The name is empty; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris` |
+| `validation_error` | 400, redirect | `/register`, `/oauth/ext-connect`, `/exchange`, `/oauth/login` | The name is empty; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris`; or `/exchange` had no `state`, or `/oauth/login` no `provider` |
 | `registration_conflict` | 409 | `/register`, `/passkey/register/complete` | The address gained another account meanwhile. Start again |
 | `rate_limited` | 429 | `/magic-link/send`, `/passkey/register/code` | Too many emails for this address in the window. The same answer for every address |
 | `code_invalid` | 400 | `/passkey/register/begin` | The email code was wrong, expired, used, or void after 5 wrong tries. One code for all four |
 | `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
 | `passkey_invalid` | 401 | passkey `complete` | The authenticator's response did not verify, including a signature counter that went backwards |
 | `passkey_unknown` | 401 | `/passkey/login/complete` | The passkey is not registered here, usually one removed on the server but still on the device |
-| `sign_in_required` | 401 | passkey routes | A route that needs a signed-in user had none |
+| `sign_in_required` | 401 | passkey routes, `/refresh` | A route that needs a signed-in user had none. From `/refresh`: no cookie, or its session is gone or expired |
+| `session_revoked` | 401 | `/refresh` | The session was ended: a rotated cookie used again after the grace period, taken as stolen, or the passkey that signed it in was removed |
 | `passkey_not_found` | 404 | the devices routes | No such passkey, or it belongs to another user. One code for both |
 | `invalid_name` | 400 | rename | The name is empty, over 64 characters or has a control character |
+| `server_error` | 500 | `/magic-link/send`, `/passkey/register/code`, `/exchange` | The backend failed, such as an email it could not build. Nothing is wrong with the request |
 
 `link_expired` has no wording of its own in `<authstack-callback>` yet, so it shows the same message as
 `provider_error`.

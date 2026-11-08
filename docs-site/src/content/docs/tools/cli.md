@@ -54,7 +54,8 @@ For each OAuth or OIDC provider, then:
    `redirect_uri`.
 
 For a magic link provider, `POST /magic-link/send` with no email has to answer `400`, and `GET /magic-link/verify` with no
-token `400` or `401`: the routes exist, and the email sender is set up.
+token a `302` to your frontend's callback route with `error=token_invalid`: the routes exist, and the email sender is set
+up.
 
 Passkeys have no step of their own yet: the command treats every provider that is not magic link as an OAuth one.
 

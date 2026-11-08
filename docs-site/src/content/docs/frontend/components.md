@@ -10,7 +10,7 @@ reaches every element inside them, and every internal class starts with `authsta
 | Element | Mount it on | It does |
 |---|---|---|
 | `<authstack-sign-in>` | Your sign-in route | Draws the buttons, the magic link form and the passkey sign-in from `signInItems` |
-| `<authstack-callback>` | `/auth/callback` | Redeems the one-time nonce, then goes to `redirects.signedIn` or `redirects.register`; draws a failure |
+| `<authstack-callback>` | `/auth/callback`, or the backend's `FrontendCallbackPath` | Redeems the one-time nonce, then goes to `redirects.signedIn` or `redirects.register`; draws a failure |
 | `<authstack-register>` | The route in `redirects.register` | Shows the verified email and the name, and confirms a new user |
 | `<authstack-passkey-sign-in>` | Your sign-in route, or drawn by `<authstack-sign-in>` | Passkey sign-in and sign-up |
 | `<authstack-passkey-register>` | An account page | "Add a passkey" for a signed-in user |
@@ -41,7 +41,8 @@ Unless the backend reports a valid license, it also draws a "Powered by AuthStac
 
 ## `<authstack-callback>`
 
-Mount it on `/auth/callback`, the route the backend sends the browser to after the provider. It reads the URL
+Mount it on `/auth/callback`, the route the backend sends the browser to after the provider, or on the route set in
+the backend's `FrontendCallbackPath`. It reads the URL
 itself and needs no configuration. It shows a spinner while it works and an error state if the exchange fails.
 
 ```html
@@ -66,15 +67,17 @@ Failures, where the flow broke and starting again usually works:
 
 | Code | Meaning |
 |---|---|
-| `token_invalid` | The state token was missing, malformed, expired, or not signed by your backend |
+| `token_invalid` | The state token was missing, malformed, expired, or not signed by your backend; or a magic link had no token |
 | `state_replayed` | A valid state token was used twice |
 | `csrf_missing`, `csrf_invalid` | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
-| `provider_unknown` | The state token named a provider that is not registered |
-| `provider_error` | The code exchange failed |
+| `provider_unknown` | The state token, or `/oauth/login`, named a provider that is not registered |
+| `provider_error` | The code exchange failed, the provider came back with an error other than a cancel or with no code, or the provider could not be reached to start the sign-in |
+| `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says so, and offers every provider again, that one included |
+| `validation_error` | `/oauth/login` was opened without a provider |
 
 A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal. That includes
-`link_expired`, which a spent or expired magic link brings, so for now a used link reads "Sign-in could not be
-completed. Please try again."
+`validation_error`, and `link_expired`, which a spent or expired magic link brings, so for now a used link reads
+"Sign-in could not be completed. Please try again."
 
 ## `<authstack-register>`
 
