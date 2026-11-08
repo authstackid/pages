@@ -75,9 +75,10 @@ The signed-in user for `register/begin` without a code, and for the devices rout
 ## Error codes
 
 Every failure a `fetch` gets from the routes on this page answers `{ "error", "message" }`. The routes a browser
-navigates to, `/oauth/login`, `/oauth/callback` and `/magic-link/verify`, redirect with `?error=<code>` instead: to the
-frontend's callback route, or for a sign-in an extension started to the extension's redirect URI: from the callback
-(all but `token_invalid`), and from `/oauth/ext-connect` for `provider_error`. The code is turned into wording there. The `message` is for logs: do not show it.
+navigates to, `/oauth/login`, `/oauth/callback` and `/magic-link/verify`, redirect with `?error=<code>` instead, to the
+frontend's callback route, where the code is turned into wording. A sign-in an extension started is sent to the
+extension's redirect URI instead: by the callback for every code but `token_invalid`, and by `/oauth/ext-connect` for
+`provider_error`. The `message` is for logs: do not show it.
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
