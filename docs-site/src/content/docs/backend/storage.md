@@ -197,7 +197,7 @@ them after the built-in call, so yours is the registration that wins.
 | `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync` |
 | `IAuthStackSessionStore` | Sessions: create, get, mark rotated, and delete by session, by user, or by passkey (`DeleteAllForCredentialAsync`) |
 | `IAuthStackStateStore` | The one-time nonce and the single-use state token ids |
-| `IAuthStackMagicLinkStore` | Magic link tokens: `StoreAsync`, and `ConsumeAsync`, which must be atomic so a link works once |
+| `IAuthStackMagicLinkStore` | Magic link tokens and sends: `StoreAsync`; `ConsumeAsync`, which must be atomic so a link works once; and `TryCountSendAsync`, which must be atomic too, counts one send per address and says no once the limit is reached |
 | `IAuthStackCredentialStore` | Passkey credentials, including `RenameAsync` and `DeleteAsync` |
 | `IAuthStackChallengeStore` | Passkey challenges and email codes |
 | `IAuthStackStatsStore` | The dashboard's counters |
@@ -223,6 +223,9 @@ Things a store has to get right:
 - A session store keeps the optional `credentialId` that `CreateAsync` receives for a passkey session, on rotated
   markers too, and `DeleteAllForCredentialAsync` deletes every session that passkey signed in, markers included.
 - Consuming a magic link token, a state or a challenge is atomic: two requests with the same value cannot both win.
+- Counting a magic link send is atomic too. `TryCountSendAsync` counts one send for the address and returns `false`,
+  counting nothing, once the address has had `MaxSends` within the window, which starts at the first send in it. Two
+  requests at the limit cannot both get a `true`. The address is counted whether or not it has an account.
 - The two query interfaces are needed only for the admin area. Turning it on without them stops the app at startup,
   with a message that names the missing one.
 - Statistics and audit have default no-op implementations. A store that does not provide them leaves the admin area
