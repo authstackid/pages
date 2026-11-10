@@ -45,7 +45,7 @@ void authManager.refreshTokens().catch(() => {}); // restores the session on eve
 
 | Option | What it is |
 |---|---|
-| `baseUrl` | Required. Where the backend's AuthStack endpoints are, such as `/authstack`: the prefix you gave `MapOAuthRoutes` |
+| `baseUrl` | Required: `configure()` throws a `TypeError` that names it when it is missing. Where the backend's AuthStack endpoints are, such as `/authstack`: the prefix you gave `MapOAuthRoutes` |
 | `mode` | How the app navigates; see below. `'spa'` if you leave it out |
 | `redirects.signedIn` | Where to go after a sign-in |
 | `redirects.register` | The route that mounts `<authstack-register>`. New users arrive with `?state=` added |
@@ -79,10 +79,12 @@ puts a `window.AuthStack` object on the page:
 <authstack-sign-in></authstack-sign-in>
 ```
 
-`window.AuthStack` has `configure`, `getUser`, `redirectIfSignedIn`, `signOut`, `getConfig` and `authManager`, and the
-three functions of [Unlock with a passkey](/docs/frontend/prf/): `prfSupported`, `createPrfCredential` and
-`getPrfOutput`. `signOut()` ends the session and goes to `redirects.signedOut`. `getUser()` returns the access token's
-claims, for display.
+`window.AuthStack` has every function and class the package exports by name, so what the other pages import, a page
+without a bundler reads from it: `configure`, `getConfig`, `getUser`, `redirectIfSignedIn`, `signOut`, `authManager`,
+`AuthManager`, `createAuthenticatedFetch`, `RefreshError`, `PasskeyError`, `passkeysSupported`,
+`conditionalMediationSupported`, and the three functions of [Unlock with a passkey](/docs/frontend/prf/):
+`prfSupported`, `createPrfCredential` and `getPrfOutput`. `signOut()` ends the session and goes to
+`redirects.signedOut`. `getUser()` returns the access token's claims, for display.
 
 ## Navigation modes
 
