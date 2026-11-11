@@ -45,8 +45,8 @@ if (!authManager.isAuthenticated) location.assign('/sign-in');
 
 | Method | What it does |
 |---|---|
-| `refreshTokens()` | Rotates the session through `POST /refresh` and loads the new access token. Rejects with a `RefreshError` when the backend refuses it, or with the browser's own error when the request never arrived. Call it once when the app loads |
-| `logout()` | Revokes the session through `POST /logout`, and clears the local state whatever the server answers |
+| `refreshTokens()` | Rotates the session through `POST /refresh` and loads the new access token. Rejects with a `RefreshError` when the backend refuses it, or with the browser's own error when the request never arrived. Call it once when the app loads. One refresh runs at a time: a call made while one is in flight gets its result, so four requests that all get a `401` cost one `POST /refresh`. A call made after the state has changed, by a sign-out or a sign-in, starts a refresh of its own instead. A refresh whose answer arrives after such a change is dropped, and its call resolves without changing the state |
+| `logout()` | Revokes the session through `POST /logout`, and clears the local state whatever the server answers. A refresh in flight settles first, and is aborted if it takes more than 5 seconds, so the sign-out carries the cookie that refresh set and ends the session it made. Its answer is dropped, so it cannot sign the person in again |
 | `clearAuth()` | Clears the local state without calling the server |
 | `setTokens({ accessToken })` | Sets the access token yourself, for an app that gets one some other way |
 | `restoreSession({ accessToken })` | Restores an access token you kept, such as one held in `sessionStorage` by a multi-page app |

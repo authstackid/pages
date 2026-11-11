@@ -196,7 +196,7 @@ them after the built-in call, so yours is the registration that wins.
 |---|---|
 | `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync` |
 | `IAuthStackSessionStore` | Sessions: create, get, mark rotated, and delete by session, by user, or by passkey (`DeleteAllForCredentialAsync`) |
-| `IAuthStackStateStore` | The one-time nonce and the single-use state token ids |
+| `IAuthStackStateStore` | The one-time nonce and the single-use state token ids: `ConsumeAsync` reads a state and deletes it in one step, and must be atomic so a nonce is redeemed once and a registration confirmed once |
 | `IAuthStackMagicLinkStore` | Magic link tokens and sends: `StoreAsync`; `ConsumeAsync`, which must be atomic so a link works once; and `TryCountSendAsync`, which must be atomic too, counts one send per address and says no once the limit is reached |
 | `IAuthStackCredentialStore` | Passkey credentials, including `RenameAsync` and `DeleteAsync` |
 | `IAuthStackChallengeStore` | Passkey challenges and email codes |
@@ -223,6 +223,11 @@ Things a store has to get right:
 - A session store keeps the optional `credentialId` that `CreateAsync` receives for a passkey session, on rotated
   markers too, and `DeleteAllForCredentialAsync` deletes every session that passkey signed in, markers included.
 - Consuming a magic link token, a state or a challenge is atomic: two requests with the same value cannot both win.
+  For a state that is `ConsumeAsync`: of two calls for one token, only the one that removes it gets the state back,
+  and the other gets `null`, as does a token that is unknown or past its expiry. A `GetAsync` followed by a
+  `DeleteAsync` is not that, since two requests can both read the state before either deletes it. Redis does it with
+  `GETDEL`, DynamoDB with a conditional `DeleteItem` that returns the old item, and a SQL store with a delete whose
+  row count says who won.
 - Counting a magic link send is atomic too. `TryCountSendAsync` counts one send for the address and returns `false`,
   counting nothing, once the address has had `MaxSends` within the window, which starts at the first send in it. Two
   requests at the limit cannot both get a `true`. The address is counted whether or not it has an account.
