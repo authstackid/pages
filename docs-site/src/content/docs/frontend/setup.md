@@ -90,9 +90,9 @@ ends the session and goes to `redirects.signedOut`. `getUser()` returns the acce
 
 | Mode | The components navigate with |
 |---|---|
-| `'spa'` | `history.pushState`, with no page reload |
-| `'hash'` | Hash routes. Set `UseHashCallback` on the backend too |
-| `'mpa'` | `window.location`, a full page load on every route |
+| `'spa'` | `history.pushState`, with no page reload. A step that hands over to the next (the callback after a sign-in, registering, a passkey sign-in, redirecting a signed-in person) uses `history.replaceState` instead, so Back does not return to a callback URL that is already spent |
+| `'hash'` | Hash routes. Set `UseHashCallback` on the backend too. A step that hands over to the next uses `location.replace` |
+| `'mpa'` | `window.location`, a full page load on every route. A step that hands over to the next uses `location.replace` |
 
 In `mpa` mode the in-memory access token is lost on every page load. Either call `authManager.refreshTokens()` on
 each page, which turns the refresh cookie back into a token, or set `UseAccessTokenCookie` on the backend so the
@@ -122,6 +122,9 @@ phone app reopened or a tab switched back to. For an app that should not stay op
   The prompt offers that passkey only, so on a shared device another person's passkey cannot unlock a page that is
   still showing the first person's data. If the person cancels it or it fails, or if they signed in another way, they
   go to `redirects.signedOut`, which is where your sign-in screen is.
+- The unlock is a passkey sign-in like the one on the page, so the passkey item's `onPrfOutput` is called with its
+  output too, and an app that seals a key with PRF gets the key back. If that handler throws after the unlock
+  completed, the page keeps its session.
 - Only a session the backend refuses counts as expired. A phone that is offline, or a backend that is down, says nothing
   about the session, so it does not send the person to sign in.
 

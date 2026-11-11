@@ -104,7 +104,12 @@ passed to the hook.
 
 Locking:
 
-- Sets `LockedAt`, `LockedBy` and `LockReason` on the user, and deletes every session they have.
+- Sets `LockedAt`, `LockedBy` and `LockReason` on the user, and deletes every session they have. A reason longer than
+  500 characters is cut.
+- Locking an account that is already locked changes nothing that is recorded: it is not counted again, and
+  `LockedBy` and `LockedAt` keep the first lock, and it sends no hook call or audit entry. It does delete the sessions
+  again, so one made by a sign-in that finished after the first lock is ended. `UnlockAsync` on an account that is
+  not locked does nothing.
 - Refuses the user at every sign-in: the OAuth callback, a magic link, registration and passkeys. The frontend shows
   its locked message. The magic link request still answers `200`, so an address cannot be probed, but sends nothing.
 - Refuses `/refresh`, which deletes any session that slipped through and clears the cookie.

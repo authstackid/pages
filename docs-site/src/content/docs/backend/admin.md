@@ -53,8 +53,9 @@ local request, so behind one, write a check of your own.
 
 There is no separate login. The page calls `{prefix}/refresh` with the person's own session cookie and uses the access
 token it gets back, so the person has to be signed in to your app first, in the same browser. If they are not, the
-page tells them to sign in to the app and reopen it. If they are signed in and `AllowAccess` says no, the page says
-the account has no access, and the API answers `403`.
+page tells them to sign in to the app and reopen it, and links to your app's address (`FrontendUrl`, or `BackendUrl`
+when that is empty). If they are signed in and `AllowAccess` says no, the page says the account has no access, and the
+API answers `403`.
 
 The page itself is code with no data, so anyone can load it. Everything it shows comes from the API behind the check.
 Every admin response is sent with security headers.
@@ -66,10 +67,11 @@ time) and the number of locked users. An active user is one who signed in during
 Periods are UTC days, ISO weeks, months and years.
 
 When the area is turned on against users that already exist, the dashboard offers **Rebuild sign-up history**. It
-reads every user once and sets the sign-up counts from their creation dates, the number of locked users from their
-locks, and the active users from their last sign-in. On DynamoDB it also gives older user rows the attribute the
-[created index](/docs/backend/storage/#the-created-index) needs. Running it again changes nothing. It cannot recover
-earlier activity: only a user's latest sign-in is stored, so active-user history starts when the counters do.
+reads every user once and sets the sign-up counts from their creation dates and the number of locked users from
+their locks. On DynamoDB it also gives older user rows the attribute the
+[created index](/docs/backend/storage/#the-created-index) needs. Running it again changes nothing. It does not rebuild
+the active users: only a user's latest sign-in is stored, so no scan can recover the periods they were active in, and
+active-user history starts when the counters do.
 
 **Users.** The newest first, 25 to a page, and a search for an exact email address or user id.
 
@@ -79,9 +81,12 @@ with, when it started and when it expires, and a **Revoke** button. Their activi
 actions:
 
 - **Lock account**, with an optional reason, and **Unlock**. The same lock as `IAuthStackUserAdmin`; see
-  [Hooks and the lock](/docs/backend/hooks/#the-lock).
-- **Sign out everywhere**, which deletes all the user's sessions without locking them.
-- **Revoke**, which ends one session.
+  [Hooks and the lock](/docs/backend/hooks/#the-lock). Cancelling the reason prompt locks nothing. A reason longer
+  than 500 characters is cut. Locking an account that is locked, or unlocking one that is not, changes nothing that is
+  recorded: the count of locked users, and who locked the account and when, stay as they were. Locking again does end
+  the account's sessions again.
+- **Sign out everywhere**, which deletes all the user's sessions without locking them. It asks for confirmation first.
+- **Revoke**, which ends one session. It asks for confirmation first.
 
 Each action is recorded: `lock`, `unlock`, `sign_out_everywhere` and `revoke_session`, with who did it and when.
 The activity list also shows `passkey_removed`, when a person removes one of their own passkeys, and

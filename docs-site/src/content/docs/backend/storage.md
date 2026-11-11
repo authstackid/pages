@@ -85,6 +85,12 @@ Turn on DynamoDB's time to live on `ttl` for the six tables marked above, or exp
 passkey credentials and audit entries have no TTL and are permanent, and so are the statistics counters: only the
 day and week per-user items expire.
 
+The users, sessions, states and passkey credentials are read by key with a consistent read, so a read right after a
+write to the same item sees the write. The `email-index` on the users table is a global secondary index, which is
+always eventually consistent. Each address has an item of its own in the users table, under a key that starts `uhash#`,
+which `CreateAsync` writes with the user to keep two sign-ins from making one address two users. When the index lists
+no user for an address, `GetByEmailAsync` reads that item and finds a user created a moment ago.
+
 The AWS CLI creates them like this (shown for the users and sessions tables; the others follow the same shape from the
 table above):
 
@@ -144,7 +150,7 @@ Each takes an optional `Action<EfCoreOptions>`:
 | Option | Default | What it does |
 |---|---|---|
 | `TablePrefix` | `authstack_` | In front of every table name. Include the separator |
-| `RotationTombstoneTtl` | 60 seconds | How long the marker left by a rotated session is kept |
+| `RotationTombstoneTtl` | 60 seconds | How long the marker left by a rotated session is kept. Not shorter than `RotationGraceSeconds`: startup refuses it |
 
 The tables are `users`, `sessions`, `states`, `magic_link_tokens`, `jti_nonces`, `stats`, `stats_active_users`,
 `audit_entries`, `passkey_credentials`, `passkey_challenges` and `passkey_email_codes`, each with the prefix, and
@@ -165,6 +171,12 @@ await using (var db = await app.Services
 Or add `AuthStackDbContext` to your own migrations. Expired short-lived rows are not deleted for you: sweep the
 `states`, `magic_link_tokens`, `magic_link_sends`, `passkey_challenges`, `passkey_email_codes`, `jti_nonces` and `sessions` tables on a
 schedule by their expiry columns, or use Redis for the short-lived records.
+
+`stats_active_users` has one row for each user and each period they sign in during, and no expiry column. A row for a
+day (`Period` like `2026-11-09`) or a week (`2026-W45`) matters only while that period is current, so delete the ones
+more than a week old. DynamoDB's time to live expires them a day after the period ends. Keep the rows for a month, a
+year and `all-time`: they are what those periods count. A period's active-user figure is a count of its rows, so
+sweeping an old day or week lowers that period's figure, which the dashboard does not show: it reads the current period.
 
 ## Redis
 
@@ -190,7 +202,7 @@ them, where the store reads them back.
 | Option | Default | What it does |
 |---|---|---|
 | `KeyPrefix` | `authstack:` | In front of every key. Include the separator |
-| `RotationTombstoneTtl` | 60 seconds | How long the marker left by a rotated session is kept |
+| `RotationTombstoneTtl` | 60 seconds | How long the marker left by a rotated session is kept. Not shorter than `RotationGraceSeconds`: startup refuses it |
 
 ## Your own store
 
@@ -199,7 +211,7 @@ them after the built-in call, so yours is the registration that wins.
 
 | Interface | Holds |
 |---|---|
-| `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync` |
+| `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync`, and `RecordSignInAsync` |
 | `IAuthStackSessionStore` | Sessions: create, get, mark rotated, and delete by session, by user, or by passkey (`DeleteAllForCredentialAsync`) |
 | `IAuthStackStateStore` | The one-time nonce and the single-use state token ids: `ConsumeAsync` reads a state and deletes it in one step, and must be atomic so a nonce is redeemed once and a registration confirmed once |
 | `IAuthStackMagicLinkStore` | Magic link tokens and sends: `StoreAsync`; `ConsumeAsync`, which must be atomic so a link works once; and `TryCountSendAsync`, which must be atomic too, counts one send per address and says no once the limit is reached |
@@ -236,6 +248,9 @@ Things a store has to get right:
 - Counting a magic link send is atomic too. `TryCountSendAsync` counts one send for the address and returns `false`,
   counting nothing, once the address has had `MaxSends` within the window, which starts at the first send in it. Two
   requests at the limit cannot both get a `true`. The address is counted whether or not it has an account.
+- A sign-in is recorded with `RecordSignInAsync`, which writes the user's last login and provider identities and nothing
+  else, and does nothing for an id that is not stored. `SaveAsync` writes the whole record, so a sign-in that used it
+  would put back a lock that an admin set while the sign-in waited on its provider.
 - The two query interfaces are needed only for the admin area. Turning it on without them stops the app at startup,
   with a message that names the missing one.
 - Statistics and audit have default no-op implementations. A store that does not provide them leaves the admin area

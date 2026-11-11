@@ -112,6 +112,10 @@ can produce, so you only set it to narrow that:
 | Any other OIDC | `VerifiedClaim` | `["VerifiedClaim"]` |
 | `microsoft` | `DomainOwnerVerified`, `TenantRestricted` | none: it must be stated |
 
+A generic OIDC provider's `id_token` has to carry the `email` claim, which is what `email_verified` vouches for; a
+username is not taken for an address. Microsoft alone falls back to `preferred_username` when the token has no
+`email`, as personal and federated accounts can.
+
 The app refuses to start on a policy that cannot work: a basis the provider cannot produce, an empty set, Microsoft
 without `EmailTrust` or `Tenant`, or `TenantRestricted` with `Tenant: "organizations"`, which excludes the consumer
 tenant and names no single tenant.
