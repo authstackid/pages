@@ -40,9 +40,10 @@ same `404`, and the nonce is spent.
 
 `/register` takes its `state` once as well. Two confirmations of one state at the same moment, such as a double click,
 get one sign-in and one `400` with `token_invalid`. It answers `400` with `token_invalid` when the state is missing,
-gone or already used, `400` with `validation_error` when `name` is empty, `409` with `registration_conflict` when the
-address gained an account meanwhile, and `403` with `user_locked`. Once the name is accepted the state is spent
-whatever the answer, so after a `409` or a `403` the person signs in again.
+gone or already used, `400` with `validation_error` when `name` is empty, and `403` with `user_locked` for a locked
+user. When the address gained an account since the callback, the person is signed in to that one, and `409` with
+`registration_conflict` is for another sign-up making the account at the same moment. Once the name is accepted the
+state is spent whatever the answer, so after a `409` or a `403` the person starts again from the sign-in.
 
 ### Magic link
 
@@ -102,7 +103,7 @@ extension's redirect URI instead: by the callback for every code but `token_inva
 | `user_locked` | 401, 403, redirect | every sign-in, the passkey routes, `/register`, `/refresh` | The user is locked. `/refresh` answers `401`, and deletes the user's sessions |
 | `invalid_email` | 400 | `/magic-link/send`, `/passkey/register/code` | Not an email address |
 | `validation_error` | 400, redirect | `/register`, `/oauth/ext-connect`, `/exchange`, `/oauth/login` | The name is empty; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris`; or `/exchange` had no `state`, or `/oauth/login` no `provider` |
-| `registration_conflict` | 409 | `/register`, `/passkey/register/complete` | The address gained another account meanwhile. Start again |
+| `registration_conflict` | 409 | `/register`, `/passkey/register/complete` | At `/register`, another sign-up made the account for the address at the same moment. At a passkey sign-up, the address gained another account since the options were issued. Start again |
 | `rate_limited` | 429 | `/magic-link/send`, `/passkey/register/code` | Too many emails for this address in the window. The same answer for every address |
 | `code_invalid` | 400 | `/passkey/register/begin` | The email code was wrong, expired, used, or void after 5 wrong tries. One code for all four |
 | `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
