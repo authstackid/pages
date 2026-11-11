@@ -24,11 +24,17 @@ Here `{baseUrl}` is the `baseUrl` you pass to `configure()` on the frontend, suc
 6. `<authstack-callback>`, mounted on that route, redeems the nonce with `POST {baseUrl}/exchange`, the nonce in the
    body.
    - A **returning user** gets an access token in the response, and the backend sets the refresh cookie. The
-     browser goes to `redirects.signedIn`.
+     browser goes to `redirects.signedIn`, or to the `redirectUrl` your `OnSignedInAsync` hook chose, when that is a
+     path on your app or a URL on its own origin.
    - A **new user** gets a registration step instead: the browser goes to `redirects.register` with the state in the fragment, `#state=`.
 7. `<authstack-register>` shows the verified email and the name the provider gave, and the person confirms. The
    frontend posts to `/register`, which creates the user and issues the tokens, then the browser goes to
-   `redirects.registered`.
+   `redirects.registered`, or to the hook's `redirectUrl`.
+
+   A new user's registration belongs to the browser that signed in. In step 5 the backend also set a registration
+   cookie, and `/exchange` and `/register` find the registration only with it, so a copy of the URL, from a log or a
+   screen share, cannot finish the registration or read the address from another browser. The page keeps the state
+   in memory only, never in storage, so a refresh of the register page starts the sign-in again.
 
 A sign-in that fails arrives at the same `/auth/callback` route with `?error=<code>` in place of the nonce, and
 creates no account and no session. `<authstack-callback>` draws the failure itself; the codes are on the

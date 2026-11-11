@@ -23,6 +23,13 @@ which proof you accept. See [Email verification](/docs/providers/#email-verifica
   frontend keeps it in memory only: never in `localStorage` or `sessionStorage`.
 - **The refresh token is an HttpOnly cookie**: `Secure`, `SameSite=Lax`, and scoped to the route prefix, so the
   browser sends it only to AuthStack's routes and script cannot read it.
+- **A new person's registration belongs to the browser that signed in.** The backend sets a registration cookie, with
+  the same attributes, and finds the pending registration only with it, so the state in a URL that leaked is of no
+  use in another browser. See [Exchange](/docs/backend/endpoints/).
+- **Where a hook sends the person is checked.** A `redirectUrl` from `OnSignedInAsync` is followed only when it is a
+  path on your app or a URL on its own origin, by the backend and again by the components, so a `returnTo` parameter
+  cannot become an open redirect. An email address is taken only on its own: a display name around it, or more
+  than 254 characters, is refused.
 - **Only an access token passes as one.** It is of type `at+jwt` and names a user, and the short-lived token that
   carries a sign-in to the provider and back is signed with a key of its own, derived from `JwtSecret`. Check the
   access token on your own routes with [`AddAuthStackJwtBearer()`](/docs/backend/setup/#your-own-routes), which
