@@ -99,7 +99,9 @@ it yet. It never rejects: an unreachable backend resolves `undefined`.
 `createAuthenticatedFetch()` returns a `fetch` that adds the access token as a `Bearer` header and, on a `401`,
 refreshes the session once and retries. Use it in place of `fetch` for your own authenticated calls. It takes a
 `Request` as well as a URL: the request's headers are kept and its body is replayed on the retry. In cookie mode it
-sends `credentials: 'include'` unless you or the `Request` chose otherwise:
+sends `credentials: 'include'` unless you pass `credentials` in the second argument, or the `Request` was built with
+a mode other than the default `same-origin` (a `Request` cannot say whether `same-origin` was chosen or just not
+set):
 
 ```ts
 import { createAuthenticatedFetch } from '@authstackid/authstack-ui';

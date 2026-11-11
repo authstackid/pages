@@ -54,8 +54,8 @@ local request, so behind one, write a check of your own.
 There is no separate login. The page calls `{prefix}/refresh` with the person's own session cookie and uses the access
 token it gets back, so the person has to be signed in to your app first, in the same browser. If they are not, the
 page tells them to sign in to the app and reopen it, and links to your app's address (`FrontendUrl`, or `BackendUrl`
-when that is empty). If they are signed in and `AllowAccess` says no, the page says
-the account has no access, and the API answers `403`.
+when that is empty). If they are signed in and `AllowAccess` says no, the page says the account has no access, and the
+API answers `403`.
 
 The page itself is code with no data, so anyone can load it. Everything it shows comes from the API behind the check.
 Every admin response is sent with security headers.
@@ -82,8 +82,9 @@ actions:
 
 - **Lock account**, with an optional reason, and **Unlock**. The same lock as `IAuthStackUserAdmin`; see
   [Hooks and the lock](/docs/backend/hooks/#the-lock). Cancelling the reason prompt locks nothing. A reason longer
-  than 500 characters is cut. Locking an account that is locked, or unlocking one that is not, changes nothing: the
-  count of locked users, and who locked the account and when, stay as they were.
+  than 500 characters is cut. Locking an account that is locked, or unlocking one that is not, changes nothing that is
+  recorded: the count of locked users, and who locked the account and when, stay as they were. Locking again does end
+  the account's sessions again.
 - **Sign out everywhere**, which deletes all the user's sessions without locking them. It asks for confirmation first.
 - **Revoke**, which ends one session. It asks for confirmation first.
 
