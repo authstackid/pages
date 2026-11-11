@@ -77,7 +77,7 @@ that expired while the page sat open (`challenge_invalid`), a response that did 
 passkey the server no longer knows (`passkey_unknown`). The wait before each restart grows, 1, 2 and then 4 seconds,
 and after the third restart in a row it stays off until the person uses the button or comes back to the email step.
 After any other failure it stays off too, so a page whose backend cannot be reached makes one call and stops: a network
-error, an error answer from the backend, or a page address the browser refuses.
+error, any other error answer from the backend, such as a 5xx, or a page address the browser refuses.
 
 **The button.** **Sign in with a passkey** opens the browser's own prompt, for when autofill does not appear. It can
 also use a passkey on a phone, by QR code.
@@ -121,7 +121,7 @@ choice. `PasskeyError` carries a `code`, and you see the same codes if you call 
 | `not_supported` | This browser cannot use passkeys. | No WebAuthn in this browser |
 | `security` | Passkeys are not available on this address. | The page's host does not fit the `RelyingPartyId`, or it is not served over HTTPS |
 | `already_registered` | This device already has a passkey for your account. | The authenticator holds one for this account |
-| `request_pending` | Another passkey prompt is already open. Close it, then try again. | The browser runs one passkey prompt at a time, and another on the page is still open |
+| `request_pending` | Another passkey prompt is already open. Close it, then try again. | Chromium says another passkey prompt on the page is still open ("A request is already pending.") |
 | `invalid_email` | Enter a valid email address. | Not an address |
 | `rate_limited` | Too many codes for this address. Try again later. | The `CodeSendLimit` |
 | `code_invalid` | That code is wrong or has expired. Check it, or send a new one. | The code |
