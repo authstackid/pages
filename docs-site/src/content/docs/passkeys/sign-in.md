@@ -130,6 +130,7 @@ choice. `PasskeyError` carries a `code`, and you see the same codes if you call 
 | `passkey_unknown` | That passkey is not registered here. Sign in another way, then add a new one. | One removed on the server, still on the device |
 | `registration_conflict` | Something changed while you were signing up. Please start again. | A concurrent sign-up |
 | `user_locked` | This account has been locked. Contact support for help. | The user is locked |
+| `wrong_passkey` | That is not the passkey this page was signed in with. Use the same one, or sign in again. | Only by `signInWithPasskey({ credentialId })`, as locking on resume calls it: another passkey answered |
 
 Anything else shows "Something went wrong. Please try again." The full list of backend codes is on
 [Endpoints](/docs/backend/endpoints/#error-codes).

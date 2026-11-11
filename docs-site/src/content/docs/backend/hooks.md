@@ -53,8 +53,8 @@ leaves the destination to the frontend's `redirects.signedIn`. `AuthStackResult.
 
 The destination is a path on your app (`/onboarding`) or a URL on its own origin, `FrontendUrl`'s. AuthStack drops
 any other, so a `url` built from something the person supplied, such as a `returnTo` parameter, cannot send them to
-another site: they land on `redirects.signedIn` instead, and your log has a warning that names the origin it
-ignored. The components check again before they navigate, and follow a URL on the page's own origin as its path.
+another site: they land on `redirects.signedIn` instead (`redirects.registered` after a registration), and your
+log has a warning that names the origin it ignored. The components check again before they navigate, and follow a URL on the page's own origin as its path.
 
 **When a hook throws.** For magic link, passkey sign-in, sign-out and the lock hooks, the exception is logged and the
 flow carries on as if the hook had returned the default. For an OAuth or OIDC sign-in and for registration it is not

@@ -39,7 +39,7 @@ A new person's registration is tied to the browser that signed in. `/oauth/callb
 (`RegistrationCookieName`, HttpOnly, as long as the registration lasts, 10 minutes), and `/exchange` and `/register`
 find the registration only with that cookie. The nonce travels in a URL fragment, which can leak: an analytics script
 on the callback page, a screen share, a link pasted into a chat. From any other browser the nonce gets the same `404`
-as an unknown one, and it does not use the registration up, so the person it belongs to can still finish. The
+at `/exchange` as an unknown one, and `/register` answers `400` with `token_invalid`. Neither uses the registration up, so the person it belongs to can still finish. The
 frontend sends the cookie with `credentials: 'include'`, as it does for the refresh cookie. Two registrations
 started in one browser within the 10 minutes share the cookie, so the second replaces the first.
 
