@@ -15,7 +15,7 @@ which proof you accept. See [Email verification](/docs/providers/#email-verifica
 
 ## Tokens and cookies
 
-- **Tokens never appear in a URL.** After a provider, the browser arrives with a one-time nonce that the frontend
+- **Access and refresh tokens never appear in a URL.** After a provider, the browser arrives with a one-time nonce that the frontend
   redeems with a request of its own. The nonce lives 10 minutes and works once. A magic link's token and the
   nonce travel in the URL fragment, which a browser never sends to a server, and in request bodies, so no request
   log holds them. See [Your logs](#your-logs).
@@ -86,14 +86,17 @@ See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passk
 AuthStack's own log lines carry no token, nonce or session id. What your app's logging writes is your setting:
 
 - **Request logging.** At `Information`, ASP.NET Core writes each request's full URL, query string included, and the
-  destination of each redirect. The nonce, a magic link's token and the registration state are in no query string, and
-  the redirects that carry a nonce are written to log nothing. The default app template sets `Microsoft.AspNetCore` to
+  destination of each redirect. The nonce, a magic link's token and the registration state are in no query string that reaches
+  your server (an extension's redirect goes to the extension's own page, with `?nonce=`), and the redirects that carry
+  a nonce are written to log nothing. The default app template sets `Microsoft.AspNetCore` to
   `Warning`, which writes none of this: leave it there.
-- **`/oauth/callback`.** The provider builds this URL, so its `state` and `code` are in its query string. The `state`
-  is a signed token that the first request to carry it spends, and the `code` is bound to a PKCE verifier that only
-  the backend holds, so a copy of either is worth nothing.
-- **HTTP logging.** `AddHttpLogging` logs the `Location` header of a redirect, which carries the nonce in its
-  fragment. It redacts cookies and logs no query string by default. Take `Location` out:
+- **`/oauth/callback`.** The provider builds this URL, so its `state` and `code` are in its query string, and the
+  `state` is also in the redirect that sends the browser to the provider. The `state` is a signed token that the
+  first request to carry it spends, and it is bound to a cookie in the browser that began the sign-in, so a copy from
+  a log can't complete a callback. The `code` is bound to a PKCE verifier that only the backend holds. A copy of
+  either is worth nothing.
+- **HTTP logging.** `AddHttpLogging` logs the `Location` header of a redirect, which carries the nonce, in its
+  fragment or, for an extension's redirect, its query. It redacts cookies and logs no query string by default. Take `Location` out:
 
   ```csharp
   builder.Services.AddHttpLogging(o => o.ResponseHeaders.Remove("Location"));

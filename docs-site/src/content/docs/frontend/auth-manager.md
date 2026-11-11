@@ -112,6 +112,7 @@ optional `AuthManager` to use instead of the shared one.
 | Error | Thrown when | Carries |
 |---|---|---|
 | `RefreshError` | `refreshTokens()` is refused by the backend | `status`, the HTTP status. `401` means the session is gone (expired, revoked, locked, or its passkey was removed); anything else is a fault that says nothing about the session |
+| `MagicLinkError` | `verifyMagicLink()` is refused by the backend | `code`, the backend's error code (`link_expired`, `user_locked`), when the answer had one |
 | `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `request_pending`, `prf_unavailable` |
 
 ```ts

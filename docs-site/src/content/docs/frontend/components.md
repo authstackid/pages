@@ -73,7 +73,7 @@ Failures, where the flow broke and starting again usually works:
 
 | Code | Meaning |
 |---|---|
-| `token_invalid` | The state token was missing, malformed, expired, or not signed by your backend; or a magic link had no token |
+| `token_invalid` | The state token was missing, malformed, expired, or not signed by your backend |
 | `state_replayed` | A valid state token was used twice |
 | `csrf_missing`, `csrf_invalid` | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | The state token, or `/oauth/login`, named a provider that is not registered |
@@ -87,7 +87,7 @@ A code the package does not know is shown with the neutral `provider_error` word
 
 ## `<authstack-register>`
 
-Mount it on the route in `redirects.register`. It reads the pending registration from `?state=`, shows the email the
+Mount it on the route in `redirects.register`. It reads the pending registration from the `state` in the URL fragment, shows the email the
 provider verified (read-only) and the name it gave (editable), and on submit confirms the new user and goes to
 `redirects.registered`. Change its labels with `registerItems`.
 
