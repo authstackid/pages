@@ -116,7 +116,7 @@ draws it for a `{ id: 'passkey' }` item, so you mount it yourself only to place 
 |---|---|
 | `no-redirect` | Does not navigate after a sign-in, to `redirects.signedIn` or to the `redirectUrl` your `OnSignedInAsync` hook chose |
 | `config` | The item's settings: `label`, `emailLabel`, `placeholder` and `continueLabel`, which set the button, the field label, the placeholder and the sign-up button |
-| `onPrfOutput` | A function called with the passkey's PRF output after a sign-in or sign-up, and after an unlock on resume (`reauthOnResume`); see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
+| `onPrfOutput` | A function called with the passkey's PRF output after a sign-in or sign-up. The `passkey` item of `signInItems` also calls it after an unlock on resume (`reauthOnResume`); see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
 
 The steps and the backend settings are on [Passkey sign-in](/docs/passkeys/sign-in/).
 

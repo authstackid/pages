@@ -114,8 +114,9 @@ What to expect:
 
 - **When it runs.** After the backend has verified the passkey and the user is signed in, and before the page moves on.
   AuthStack waits for the handler to finish, so a handler that is still sealing a key isn't cut off by the redirect.
-  With `reauthOnResume`, it also runs when the passkey prompt unlocks the page after an expired session, so an app that
-  seals a key with PRF gets the key back then too.
+  With `reauthOnResume`, the `onPrfOutput` of the `passkey` item in `signInItems` also runs when the passkey prompt
+  unlocks the page after an expired session, so an app that seals a key with PRF gets the key back then too. A handler
+  set only as a property on a standalone `<authstack-passkey-sign-in>` is not called at an unlock.
 - **The backend never sees the output.** AuthStack takes it out of what it sends the backend, which gets at most
   `prf.enabled`.
 - **One salt per app.** AuthStack uses the SHA-256 of `authstack-prf-v1:` followed by the RP ID, for sign-up and sign-in
