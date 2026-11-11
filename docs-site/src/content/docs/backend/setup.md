@@ -143,9 +143,9 @@ Optional settings, with their defaults:
 
 `Providers` is keyed by provider id, so a flat secret key stays stable whatever the order:
 `AuthStack:Providers:github:ClientSecret` never shifts index. Ids are matched without regard to case, as
-configuration keys are: `GitHub` configures the same provider as `github`. An entry without a `ClientId` and a `ClientSecret` is
-skipped. The `magic-link` and `passkey` entries take their own settings; see [Providers](/docs/providers/#magic-link)
-and [Passkey sign-in](/docs/passkeys/sign-in/#backend).
+configuration keys are: `GitHub` configures the same provider as `github`. An entry without a `ClientId` and a
+`ClientSecret` is skipped. The `magic-link` and `passkey` entries take their own settings; see
+[Providers](/docs/providers/#magic-link) and [Passkey sign-in](/docs/passkeys/sign-in/#backend).
 
 ### Where the settings take effect
 

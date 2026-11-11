@@ -85,8 +85,8 @@ Turn on DynamoDB's time to live on `ttl` for the six tables marked above, or exp
 passkey credentials and audit entries have no TTL and are permanent, and so are the statistics counters: only the
 day and week per-user items expire.
 
-The stores read an item by its key with a consistent read, so a read right after a write to the same item sees the
-write. The `email-index` on the users table is a global secondary index, which is always eventually consistent, so
+The users, sessions, states and passkey credentials are read by key with a consistent read, so a read right after a
+write to the same item sees the write. The `email-index` on the users table is a global secondary index, which is always eventually consistent, so
 when it lists no user for an address `GetByEmailAsync` reads the item that reserves the address, and finds a user
 created a moment ago.
 
@@ -171,7 +171,7 @@ Or add `AuthStackDbContext` to your own migrations. Expired short-lived rows are
 `states`, `magic_link_tokens`, `magic_link_sends`, `passkey_challenges`, `passkey_email_codes`, `jti_nonces` and `sessions` tables on a
 schedule by their expiry columns, or use Redis for the short-lived records.
 
-`stats_active_users` grows with every user who signs in, and has no expiry column. A row for a day (`Period` like
+`stats_active_users` has one row for each user and each period they sign in during, and no expiry column. A row for a day (`Period` like
 `2026-11-09`) or a week (`2026-W45`) matters only while that period is current, so delete the ones more than a week
 old, as DynamoDB's time to live does. Keep the rows for a month, a year and `all-time`: they are what those periods
 count.
