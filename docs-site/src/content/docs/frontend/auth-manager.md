@@ -22,7 +22,7 @@ On a page loaded without a bundler it is `AuthStack.authManager`.
 
 | Property | Type | What it is |
 |---|---|---|
-| `status` | `'idle' \| 'pending' \| 'authenticated' \| 'error'` | `idle` before a session is known, including while a refresh is in flight; `pending` while a sign-in is being redeemed; `error` after a failed refresh, such as no session or a network error |
+| `status` | `'idle' \| 'pending' \| 'authenticated' \| 'error'` | `idle` before a session is known, including while a refresh is in flight; `pending` while a sign-in is being redeemed; `error` after a refresh the backend refused (no session, and the token is cleared) or a sign-in step that failed (`exchangeNonce`, `verifyMagicLink`), a network error included. A refresh that never reaches the backend, or whose answer is not a session, leaves `status` and the token as they were |
 | `isAuthenticated` | `boolean` | `true` when `status` is `'authenticated'` |
 | `user` | `AuthUser \| null` | The access token's claims: `sub`, `email`, `name`, and the token's own such as `exp`. `null` with no token or an expired one. For display only, never for authorization |
 | `accessToken` | `string \| null` | The raw access token. `null` in cookie mode |
@@ -46,11 +46,11 @@ if (!authManager.isAuthenticated) location.assign('/sign-in');
 
 | Method | What it does |
 |---|---|
-| `refreshTokens()` | Rotates the session through `POST /refresh` and loads the new access token. Rejects with a `RefreshError` when the backend refuses it, or with the browser's own error when the request never arrived. Call it once when the app loads. One refresh runs at a time: a call made while one is in flight gets its result, so four requests that all get a `401` cost one `POST /refresh`. A call made after the state has changed, by a sign-out or a sign-in, starts a refresh of its own instead. A refresh whose answer arrives after such a change is dropped, and its call resolves without changing the state |
+| `refreshTokens()` | Rotates the session through `POST /refresh` and loads the new access token. Rejects with a `RefreshError` when the backend refuses it, or with the browser's own error when the request never arrived, or with an `Error` when the answer is not a session (not JSON, or no token). In the last two cases the state and the token stay as they were, so a phone that went offline stays signed in. Call it once when the app loads. One refresh runs at a time: a call made while one is in flight gets its result, so four requests that all get a `401` cost one `POST /refresh`. A call made after the state has changed, by a sign-out or a sign-in, starts a refresh of its own instead. A refresh whose answer arrives after such a change is dropped, and its call resolves without changing the state |
 | `logout()` | Revokes the session through `POST /logout`, and clears the local state whatever the server answers. A refresh in flight settles first, and is aborted if it takes more than 5 seconds, so the sign-out carries the cookie that refresh set and ends the session it made. Its answer is dropped, so it cannot sign the person in again |
 | `clearAuth()` | Clears the local state without calling the server |
 | `setTokens({ accessToken })` | Sets the access token yourself, for an app that gets one some other way |
-| `restoreSession({ accessToken })` | Restores an access token you kept, such as one held in `sessionStorage` by a multi-page app |
+| `restoreSession({ accessToken })` | Restores an access token you kept. Keep the token in memory only, never in storage a script can read; a multi-page app calls `refreshTokens()` on each page instead |
 | `configure(baseUrl)` | Sets the base URL. `configure()` from the package does it for you |
 
 ### Sign-in steps the components perform
@@ -59,7 +59,7 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 
 | Method | What it does |
 |---|---|
-| `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL's fragment through `POST /exchange`, with the nonce in the body. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure |
+| `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL's fragment through `POST /exchange`, with the nonce in the body. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure, and `status` is then `error`, never left at `pending`. An answer that is not a completed sign-in, such as a `200` with no token, is a failure too |
 | `takeRedirectUrl()` | The `redirectUrl` a sign-in hook chose for the sign-in that just completed, or `undefined`. It is read once. The components use it to navigate after a sign-in, but only a path on the app or a URL on the page's own origin; an app that navigates itself should check it the same way |
 | `verifyMagicLink(token)` | Signs in with the token from a magic link's URL fragment through `POST /magic-link/verify`, with the token in the body. Throws a `MagicLinkError`, whose `code` is the backend's (`link_expired`, `user_locked`), when the link is refused |
 | `getRegistrationInfo(state)` | The email and name for a pending registration. They are given only once, so a reloaded registration page throws and asks the person to sign in again |
@@ -97,7 +97,9 @@ it yet. It never rejects: an unreachable backend resolves `undefined`.
 ## Calling your API
 
 `createAuthenticatedFetch()` returns a `fetch` that adds the access token as a `Bearer` header and, on a `401`,
-refreshes the session once and retries. Use it in place of `fetch` for your own authenticated calls:
+refreshes the session once and retries. Use it in place of `fetch` for your own authenticated calls. It takes a
+`Request` as well as a URL: the request's headers are kept and its body is replayed on the retry. In cookie mode it
+sends `credentials: 'include'` unless you or the `Request` chose otherwise:
 
 ```ts
 import { createAuthenticatedFetch } from '@authstackid/authstack-ui';

@@ -90,9 +90,9 @@ ends the session and goes to `redirects.signedOut`. `getUser()` returns the acce
 
 | Mode | The components navigate with |
 |---|---|
-| `'spa'` | `history.pushState`, with no page reload |
+| `'spa'` | `history.pushState`, with no page reload. A step that hands over to the next (the callback after a sign-in, registering, a passkey sign-in, redirecting a signed-in person) uses `history.replaceState` instead, so Back does not return to a callback URL that is already spent |
 | `'hash'` | Hash routes. Set `UseHashCallback` on the backend too |
-| `'mpa'` | `window.location`, a full page load on every route |
+| `'mpa'` | `window.location`, a full page load on every route. A step that hands over to the next uses `location.replace` |
 
 In `mpa` mode the in-memory access token is lost on every page load. Either call `authManager.refreshTokens()` on
 each page, which turns the refresh cookie back into a token, or set `UseAccessTokenCookie` on the backend so the

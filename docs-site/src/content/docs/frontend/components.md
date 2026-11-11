@@ -162,6 +162,17 @@ draws nothing until `configure()` has run.
 |---|---|
 | `label` | The button text. `AuthStack Admin` by default |
 
+## Focus and announcements
+
+The components move focus and announce changes, so a keyboard or screen reader user is not left on a control that has
+gone. After a magic link is sent, the confirmation takes focus and is announced; **Send again** returns focus to the
+email field. The passkey code step moves focus to the code field, and **Use a different email** returns it to the
+email field. The device manager announces a rename or a removal, and keeps focus on a control of the row, or on the
+list, afterwards.
+
+Field ids are generated for each instance, so two components on one page never share an id and each label stays
+with its own input. Style by class, never by id.
+
 ## Styling
 
 Target the classes with ordinary CSS. There is no `::part()` and there are no custom properties to set. The exception
@@ -190,7 +201,7 @@ is `<authstack-admin-open>`, which keeps its styles inside itself.
 | `authstack-register__input--email`, `authstack-register__input--name` | The two inputs; the email is always read-only |
 | `authstack-register__error` | An inline error |
 | `authstack-register__submit` | The submit button |
-| `authstack-register__back` | The "back to sign in" link, in the error state only |
+| `authstack-register__back` | The "back to sign in" link, in the error state only. It leads to `redirects.signedOut`, `/` by default |
 
 ### `<authstack-callback>`
 
@@ -237,4 +248,5 @@ is `<authstack-admin-open>`, which keeps its styles inside itself.
 | `authstack-device-manager__edit`, `authstack-device-manager__input` | The rename row and its field |
 | `authstack-device-manager__confirm`, `authstack-device-manager__warning` | The confirmation before a removal, and its warning text |
 | `authstack-device-manager__loading`, `authstack-device-manager__empty` | The loading line, and the line for no passkeys |
+| `authstack-device-manager__status` | A live region that announces "Renamed to …" and "Removed …" |
 | `authstack-passkey__error` | An inline error |
