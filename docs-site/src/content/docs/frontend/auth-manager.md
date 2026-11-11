@@ -61,7 +61,7 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 |---|---|
 | `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL's fragment through `POST /exchange`, with the nonce in the body. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure, and `status` is then `error`, never left at `pending`. An answer that is not a completed sign-in, such as a `200` with no token, is a failure too |
 | `takeRedirectUrl()` | The `redirectUrl` a sign-in hook chose for the sign-in that just completed, or `undefined`. It is read once. The components use it to navigate after a sign-in, but only a path on the app or a URL on the page's own origin; an app that navigates itself should check it the same way |
-| `verifyMagicLink(token)` | Signs in with the token from a magic link's URL fragment through `POST /magic-link/verify`, with the token in the body. Throws a `MagicLinkError`, whose `code` is the backend's (`link_expired`, `user_locked`), when the link is refused |
+| `verifyMagicLink(token)` | Signs in with the token from a magic link's URL fragment through `POST /magic-link/verify`, with the token in the body. Throws a `MagicLinkError`, whose `code` is the backend's (`link_expired`, `user_locked`), when the link is refused, and a plain `Error` for a `2xx` answer that is not a completed sign-in (not JSON, or no token); `status` is `error` either way |
 | `getRegistrationInfo(state)` | The email and name for a pending registration. They are given only once, so a reloaded registration page throws and asks the person to sign in again |
 | `register(state, name)` | Confirms a new user through `POST /register` and signs them in |
 
@@ -100,8 +100,8 @@ it yet. It never rejects: an unreachable backend resolves `undefined`.
 refreshes the session once and retries. Use it in place of `fetch` for your own authenticated calls. It takes a
 `Request` as well as a URL: the request's headers are kept and its body is replayed on the retry. In cookie mode it
 sends `credentials: 'include'` unless you pass `credentials` in the second argument, or the `Request` was built with
-a mode other than the default `same-origin` (a `Request` cannot say whether `same-origin` was chosen or just not
-set):
+a `credentials` value other than the default `same-origin` (a `Request` cannot say whether `same-origin` was chosen
+or just not set):
 
 ```ts
 import { createAuthenticatedFetch } from '@authstackid/authstack-ui';
@@ -118,7 +118,7 @@ optional `AuthManager` to use instead of the shared one.
 | Error | Thrown when | Carries |
 |---|---|---|
 | `RefreshError` | `refreshTokens()` is refused by the backend | `status`, the HTTP status. `401` means the session is gone (expired, revoked, locked, or its passkey was removed); anything else is a fault that says nothing about the session |
-| `MagicLinkError` | `verifyMagicLink()` is refused by the backend | `code`, the backend's error code (`link_expired`, `user_locked`), when the answer had one |
+| `MagicLinkError` | `verifyMagicLink()` is refused by the backend. A `2xx` answer that is not a sign-in throws a plain `Error` instead | `code`, the backend's error code (`link_expired`, `user_locked`), when the answer had one |
 | `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `request_pending`, `prf_unavailable`, `wrong_passkey` (a sign-in limited to one passkey with `credentialId` was answered by another) |
 
 ```ts
