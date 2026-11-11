@@ -22,7 +22,7 @@ Some routes exist only when what they need is configured: the passkey routes wit
 | GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend's callback route (`FrontendCallbackPath`, `/auth/callback` by default): `?nonce=…` when it worked, `?error=<code>` when it did not, a sign-in cancelled at the provider included (`provider_denied`). A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
 | GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. A provider that can't be reached to start the sign-in redirects to `redirect_uri` with `?error=provider_error`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
 | GET | `/exchange?state=` | Redeems the nonce, once, for the result below. An extension adds `&verifier=`, the PKCE verifier it started with. Without `state` it answers `400` with `validation_error` |
-| POST | `/register` | Confirms a new user. Body `{ "state": "…", "name": "…" }`; answers like a sign-in |
+| POST | `/register` | Confirms a new user, once. Body `{ "state": "…", "name": "…" }`; answers like a sign-in |
 
 `/exchange` answers `200` with a `status`:
 
@@ -36,9 +36,13 @@ without its verifier or with a wrong one. That leaves the nonce for the extensio
 the same moment get one sign-in and one `404`.
 
 A nonce whose user was locked or removed, or whose session ended, after the callback and before the exchange gets the
-same `404`, and the nonce is spent. `/register` answers `400` with `token_invalid` when
-the state is missing or gone, `400` with `validation_error` when `name` is empty, `409` with `registration_conflict`
-when the address gained an account meanwhile, and `403` with `user_locked`.
+same `404`, and the nonce is spent.
+
+`/register` takes its `state` once as well. Two confirmations of one state at the same moment, such as a double click,
+get one sign-in and one `400` with `token_invalid`. It answers `400` with `token_invalid` when the state is missing,
+gone or already used, `400` with `validation_error` when `name` is empty, `409` with `registration_conflict` when the
+address gained an account meanwhile, and `403` with `user_locked`. Once the name is accepted the state is spent
+whatever the answer, so after a `409` or a `403` the person signs in again.
 
 ### Magic link
 
@@ -86,7 +90,7 @@ extension's redirect URI instead: by the callback for every code but `token_inva
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
-| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing, or an extension's nonce came without its verifier or with a wrong one, or the nonce was already redeemed, or its user was locked or removed, or its session ended, between the callback and `/exchange`. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
+| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing or already used, or an extension's nonce came without its verifier or with a wrong one, or the nonce was already redeemed, or its user was locked or removed, or its session ended, between the callback and `/exchange`. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
 | `state_replayed` | redirect | callback | A valid `state` token used twice |
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |

@@ -196,7 +196,7 @@ them after the built-in call, so yours is the registration that wins.
 |---|---|
 | `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync` |
 | `IAuthStackSessionStore` | Sessions: create, get, mark rotated, and delete by session, by user, or by passkey (`DeleteAllForCredentialAsync`) |
-| `IAuthStackStateStore` | The one-time nonce and the single-use state token ids: `ConsumeAsync` reads a state and deletes it in one step, and must be atomic so a nonce is redeemed once |
+| `IAuthStackStateStore` | The one-time nonce and the single-use state token ids: `ConsumeAsync` reads a state and deletes it in one step, and must be atomic so a nonce is redeemed once and a registration confirmed once |
 | `IAuthStackMagicLinkStore` | Magic link tokens and sends: `StoreAsync`; `ConsumeAsync`, which must be atomic so a link works once; and `TryCountSendAsync`, which must be atomic too, counts one send per address and says no once the limit is reached |
 | `IAuthStackCredentialStore` | Passkey credentials, including `RenameAsync` and `DeleteAsync` |
 | `IAuthStackChallengeStore` | Passkey challenges and email codes |
