@@ -119,8 +119,9 @@ phone app reopened or a tab switched back to. For an app that should not stay op
 
 - A session that is still good is renewed, and nothing shows.
 - A session that has expired is answered with the passkey prompt, if the last sign-in in this browser was by passkey.
-  If the person cancels it or it fails, or if they signed in another way, they go to `redirects.signedOut`, which is
-  where your sign-in screen is.
+  The prompt offers that passkey only, so on a shared device another person's passkey cannot unlock a page that is
+  still showing the first person's data. If the person cancels it or it fails, or if they signed in another way, they
+  go to `redirects.signedOut`, which is where your sign-in screen is.
 - Only a session the backend refuses counts as expired. A phone that is offline, or a backend that is down, says nothing
   about the session, so it does not send the person to sign in.
 

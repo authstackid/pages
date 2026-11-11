@@ -134,6 +134,7 @@ Optional settings, with their defaults:
 | `UseAccessTokenCookie` | `false` | Issue the access token as an HttpOnly cookie, not in the response body. The frontend has to expect the same; nothing detects it. The [admin area](/docs/backend/admin/#requirements) does not work with it |
 | `AccessTokenCookieName` | `auth_at` | Name of that cookie |
 | `StateCsrfCookieName` | `auth_state_csrf` | The cookie that ties a callback to the sign-in that began in the same browser |
+| `RegistrationCookieName` | `auth_registration` | The cookie that ties a new person's pending registration to the browser that signed in, so the state in the URL is of no use in another. It lasts 10 minutes |
 | `UseHashCallback` | `false` | Send the browser to `/#/auth/callback` instead of `/auth/callback`, and put the nonce or token after its `?`, for hash-routed apps |
 | `FrontendCallbackPath` | `/auth/callback` | The frontend route every sign-in ends on, where `<authstack-callback>` is mounted. A path starting with a single `/`, with no query or fragment. With `UseHashCallback` it goes after `/#` |
 | `Flows` | `Web` | `Web`, `Extension` or `Web,Extension`; the extension flow is for browser extensions |

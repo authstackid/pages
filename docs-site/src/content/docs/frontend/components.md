@@ -10,7 +10,7 @@ reaches every element inside them, and every internal class starts with `authsta
 | Element | Mount it on | It does |
 |---|---|---|
 | `<authstack-sign-in>` | Your sign-in route | Draws the buttons, the magic link form and the passkey sign-in from `signInItems` |
-| `<authstack-callback>` | `/auth/callback`, or the backend's `FrontendCallbackPath` | Redeems the one-time nonce, or signs in with a magic link's token, then goes to `redirects.signedIn` or `redirects.register`; draws a failure |
+| `<authstack-callback>` | `/auth/callback`, or the backend's `FrontendCallbackPath` | Redeems the one-time nonce, or signs in with a magic link's token, then goes to `redirects.signedIn`, or to the `redirectUrl` your `OnSignedInAsync` hook chose, or to `redirects.register`; draws a failure |
 | `<authstack-register>` | The route in `redirects.register` | Shows the verified email and the name, and confirms a new user |
 | `<authstack-passkey-sign-in>` | Your sign-in route, or drawn by `<authstack-sign-in>` | Passkey sign-in and sign-up |
 | `<authstack-passkey-register>` | An account page | "Add a passkey" for a signed-in user |
@@ -89,7 +89,10 @@ A code the package does not know is shown with the neutral `provider_error` word
 
 Mount it on the route in `redirects.register`. It reads the pending registration from the `state` in the URL fragment, shows the email the
 provider verified (read-only) and the name it gave (editable), and on submit confirms the new user and goes to
-`redirects.registered`. Change its labels with `registerItems`.
+`redirects.registered`, or to the `redirectUrl` your `OnSignedInAsync` hook chose. Change its labels with `registerItems`.
+
+The state finishes the registration, so the page keeps it in memory only, and takes it out of the address bar at once.
+A refresh of this page loses it, and the person goes to `redirects.signedOut` to sign in again.
 
 ```html
 <authstack-register></authstack-register>
