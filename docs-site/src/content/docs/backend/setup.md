@@ -115,15 +115,15 @@ The app does not start unless these hold:
 | `JwtSecret` | At least 32 characters, from a cryptographically random source |
 | `JwtIssuer` | Not empty |
 | `FrontendUrl` or `BackendUrl` | At least one is set, so the browser is never redirected to an address taken from the request's `Host` header |
-| `BackendUrl`, with magic link or any OAuth or OIDC provider | Set. The link in a sign-in email and the callback address sent to a provider are built from it, never from the request's `Host` header, which whoever sends the request chooses |
+| `BackendUrl`, with any OAuth or OIDC provider | Set. The callback address sent to a provider is built from it, never from the request's `Host` header, which whoever sends the request chooses |
 | `ExtensionRedirectUris`, when `Flows` includes `Extension` | At least one entry, each an absolute `https` URI with no fragment. See [Browser extensions](#browser-extensions) |
 
 Optional settings, with their defaults:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `BackendUrl` | none | The backend's own origin, such as `https://api.example.com`. The base of the callback address you register with each provider, `{BackendUrl}/{prefix}/oauth/callback`, and of the link in a magic-link email. Required with magic link or any OAuth or OIDC provider. An app with passkeys alone can leave it out, unless it offers sign-up by email: the code goes out through the `magic-link` settings, and setting them turns magic link on |
-| `FrontendUrl` | `BackendUrl` | Where the browser is sent after a provider. Set it to the frontend's origin exactly (scheme, host and port); for Vite in development that is the Vite port, not the API's |
+| `BackendUrl` | none | The backend's own origin, such as `https://api.example.com`. The base of the callback address you register with each provider, `{BackendUrl}/{prefix}/oauth/callback`, and of the sign-in redirect and the link in a magic-link email when `FrontendUrl` is empty. Required with any OAuth or OIDC provider. An app with passkeys or magic link alone can leave it out when `FrontendUrl` is set |
+| `FrontendUrl` | `BackendUrl` | Where the browser is sent after a provider, and where the link in a magic-link email goes. Set it to the frontend's origin exactly (scheme, host and port); for Vite in development that is the Vite port, not the API's |
 | `JwtAudience` | empty | The access token's `aud` claim |
 | `AccessTokenMinutes` | `15` | Access token lifetime |
 | `SessionIdleMinutes` | `43200` (30 days) | How long a session lasts after its last use. Each `/refresh` extends it |
@@ -133,7 +133,7 @@ Optional settings, with their defaults:
 | `UseAccessTokenCookie` | `false` | Issue the access token as an HttpOnly cookie, not in the response body. The frontend has to expect the same; nothing detects it. The [admin area](/docs/backend/admin/#requirements) does not work with it |
 | `AccessTokenCookieName` | `auth_at` | Name of that cookie |
 | `StateCsrfCookieName` | `auth_state_csrf` | The cookie that ties a callback to the sign-in that began in the same browser |
-| `UseHashCallback` | `false` | Send the browser to `/#/auth/callback` instead of `/auth/callback`, for hash-routed apps |
+| `UseHashCallback` | `false` | Send the browser to `/#/auth/callback` instead of `/auth/callback`, and put the nonce or token after its `?`, for hash-routed apps |
 | `FrontendCallbackPath` | `/auth/callback` | The frontend route every sign-in ends on, where `<authstack-callback>` is mounted. A path starting with a single `/`, with no query or fragment. With `UseHashCallback` it goes after `/#` |
 | `Flows` | `Web` | `Web`, `Extension` or `Web,Extension`; the extension flow is for browser extensions |
 | `ExtensionRedirectUris` | none | The redirect URIs of the browser extensions allowed to sign in, exactly as each extension sends it. Required with `Extension`; see [Browser extensions](#browser-extensions) |

@@ -17,18 +17,20 @@ Here `{baseUrl}` is the `baseUrl` you pass to `configure()` on the frontend, suc
    register with the provider.
 4. The backend exchanges the code, proves the person's email address (see
    [Email verification](/docs/providers/#email-verification)), and looks the person up by email.
-5. The backend redirects the browser to `{FrontendUrl}/auth/callback?nonce=…`, for a returning user and a new one
-   alike (the route is the backend's `FrontendCallbackPath`). No token is ever put in a URL: the nonce is a one-time
-   handle.
-6. `<authstack-callback>`, mounted on that route, redeems the nonce with `GET {baseUrl}/exchange`.
+5. The backend redirects the browser to `{FrontendUrl}/auth/callback#nonce=…`, for a returning user and a new one
+   alike (the route is the backend's `FrontendCallbackPath`; with `UseHashCallback` it is
+   `{FrontendUrl}/#/auth/callback?nonce=…`). No token is ever put in a URL: the nonce is a one-time handle, and it
+   sits in the fragment, which a browser never sends to a server.
+6. `<authstack-callback>`, mounted on that route, redeems the nonce with `POST {baseUrl}/exchange`, the nonce in the
+   body.
    - A **returning user** gets an access token in the response, and the backend sets the refresh cookie. The
      browser goes to `redirects.signedIn`.
-   - A **new user** gets a registration step instead: the browser goes to `redirects.register` with `?state=`.
+   - A **new user** gets a registration step instead: the browser goes to `redirects.register` with the state in the fragment, `#state=`.
 7. `<authstack-register>` shows the verified email and the name the provider gave, and the person confirms. The
    frontend posts to `/register`, which creates the user and issues the tokens, then the browser goes to
    `redirects.registered`.
 
-A sign-in that fails arrives at the same `/auth/callback` route with `?error=<code>` in place of `?nonce=`, and
+A sign-in that fails arrives at the same `/auth/callback` route with `?error=<code>` in place of the nonce, and
 creates no account and no session. `<authstack-callback>` draws the failure itself; the codes are on the
 [Components](/docs/frontend/components/#failed-sign-ins) page.
 
@@ -41,9 +43,11 @@ Registration is opt-in for OAuth and OIDC: no user record exists until the perso
    `{baseUrl}/magic-link/send`, which answers `200` with the same message whether or not the address is known, so
    the endpoint cannot be used to find out who has an account.
 2. The backend emails a single-use link, valid for 15 minutes by default.
-3. The person opens the link: `{BackendUrl}/{prefix}/magic-link/verify?token=…`. The backend consumes the token,
+3. The person opens the link: `{FrontendUrl}/auth/callback#token=…`. The token is in the fragment, so no server
+   receives it, and `<authstack-callback>` posts it to `{baseUrl}/magic-link/verify`. The backend consumes the token,
    so a second click fails.
-4. The backend redirects to `/auth/callback?nonce=…`, and the flow continues at step 6 above.
+4. The backend answers as a completed exchange does: it sets the refresh cookie and returns the access token, and the
+   browser goes to `redirects.signedIn`. There is no nonce to redeem.
 
 Opening the link proves the address, so a new person is created on the spot, with no registration step; their
 name starts out as their email address. The backend limits how many links one address is sent: 3 per 10 minutes by
@@ -84,13 +88,13 @@ extension makes the calls.
 3. The person signs in with the provider, as in steps 2 to 4 above. An extension's sign-in creates the user
    straight away, with no registration step.
 4. The backend redirects to the extension's redirect URI with `?nonce=…`, or `?error=<code>` when the sign-in
-   failed. `launchWebAuthFlow` hands that URL to the extension. The one failure that can't reach it is
+   failed. `launchWebAuthFlow` hands that URL to the extension, and no server receives it. The one failure that can't reach it is
    `token_invalid`: the redirect URI travels inside the state token, so when that token can't be read, such as
    after its 5 minutes run out at the provider, the backend can't tell whose sign-in it was and sends the browser to
    your frontend's `/auth/callback?error=token_invalid`. `launchWebAuthFlow` then rejects once the person closes
    the window.
-5. The extension redeems the nonce with `GET {BackendUrl}/{prefix}/exchange?state=<nonce>&verifier=<verifier>`, and
-   gets the same answer as the frontend does. The nonce works once, and only with the verifier.
+5. The extension redeems the nonce with `POST {BackendUrl}/{prefix}/exchange`, the body
+   `{ "state": "<nonce>", "verifier": "<verifier>" }`, and gets the same answer as the frontend does. The nonce works once, and only with the verifier.
 
 The two together are what make this safe. Anyone can send a signed-in person a link to `ext-connect`, and a
 provider signs a returning user in without asking again, so the link's author must not get the result. They chose

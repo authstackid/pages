@@ -58,7 +58,8 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 
 | Method | What it does |
 |---|---|
-| `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL through `GET /exchange`. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure |
+| `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL's fragment through `POST /exchange`, with the nonce in the body. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure |
+| `verifyMagicLink(token)` | Signs in with the token from a magic link's URL fragment through `POST /magic-link/verify`, with the token in the body. Throws a `MagicLinkError`, whose `code` is the backend's (`link_expired`, `user_locked`), when the link is refused |
 | `getRegistrationInfo(state)` | The email and name for a pending registration. They are given only once, so a reloaded registration page throws and asks the person to sign in again |
 | `register(state, name)` | Confirms a new user through `POST /register` and signs them in |
 

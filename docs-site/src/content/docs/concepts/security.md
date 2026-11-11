@@ -15,8 +15,10 @@ which proof you accept. See [Email verification](/docs/providers/#email-verifica
 
 ## Tokens and cookies
 
-- **Tokens never appear in a URL.** After a provider or a magic link, the browser arrives with a one-time nonce
-  that the frontend redeems with a request of its own. The nonce lives 10 minutes and works once.
+- **Tokens never appear in a URL.** After a provider, the browser arrives with a one-time nonce that the frontend
+  redeems with a request of its own. The nonce lives 10 minutes and works once. A magic link's token and the
+  nonce travel in the URL fragment, which a browser never sends to a server, and in request bodies, so no request
+  log holds them. See [Your logs](#your-logs).
 - **The access token is a short-lived JWT**, 15 minutes by default, with `sub`, `email` and `name` claims. The
   frontend keeps it in memory only: never in `localStorage` or `sessionStorage`.
 - **The refresh token is an HttpOnly cookie**: `Secure`, `SameSite=Lax`, and scoped to the route prefix, so the
@@ -47,8 +49,10 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
 
 - The link carries 32 random bytes. Only a hash of the token is stored, so a copy of the table cannot sign anyone in.
 - A token works once and expires after 15 minutes by default.
-- The link is built on `BackendUrl`, which the app does not start without, never on the request's `Host` header. A
+- The link is built on `FrontendUrl`, or `BackendUrl` when that is empty, never on the request's `Host` header. A
   request with a forged `Host` cannot have a genuine email carry someone's token to another site.
+- The token is in the link's URL fragment, and the page posts it to the backend. No request log holds it, and a mail
+  scanner that opens the link without running script does not use it up.
 - The send endpoint answers the same whether or not the address has an account, so it cannot be used to find out
   who does.
 - **Sends are limited per address**: 3 links per 10 minutes by default, so one address cannot be flooded with email.
@@ -77,6 +81,31 @@ See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passk
   Access tokens already issued last until they expire, unless you turn on the lock gate. See
   [Hooks and the lock](/docs/backend/hooks/#the-lock).
 
+## Your logs
+
+AuthStack's own log lines carry no token, nonce or session id. What your app's logging writes is your setting:
+
+- **Request logging.** At `Information`, ASP.NET Core writes each request's full URL, query string included, and the
+  destination of each redirect. The nonce, a magic link's token and the registration state are in no query string, and
+  the redirects that carry a nonce are written to log nothing. The default app template sets `Microsoft.AspNetCore` to
+  `Warning`, which writes none of this: leave it there.
+- **`/oauth/callback`.** The provider builds this URL, so its `state` and `code` are in its query string. The `state`
+  is a signed token that the first request to carry it spends, and the `code` is bound to a PKCE verifier that only
+  the backend holds, so a copy of either is worth nothing.
+- **HTTP logging.** `AddHttpLogging` logs the `Location` header of a redirect, which carries the nonce in its
+  fragment. It redacts cookies and logs no query string by default. Take `Location` out:
+
+  ```csharp
+  builder.Services.AddHttpLogging(o => o.ResponseHeaders.Remove("Location"));
+  ```
+
+- **Sensitive data.** `EnableSensitiveDataLogging()` on the EF Core stores writes the values of every query, session
+  ids included, and `IdentityModelEventSource.ShowPII` makes the token libraries write token text into their errors.
+  Both are for development: leave them off in production.
+- **Redis.** A session and a state are stored under the SHA-256 of their id and nonce, so a Redis exception that carries
+  a key carries no secret. The key of a send count or an email code names an address, and a passkey challenge's key its
+  challenge id. DynamoDB's error messages do not carry an item's key.
+
 ## What AuthStack leaves to you
 
 - **Authorization.** AuthStack says who the person is, not what they may do.
@@ -85,3 +114,4 @@ See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passk
 - **CORS**, when the frontend is on another origin than the API. See [Backend setup](/docs/backend/setup/#cors).
 - **HTTPS.** The cookies are `Secure`, so the app has to be served over it. Browsers treat `localhost` as secure.
 - **Your secrets.** Keep `JwtSecret` and every `ClientSecret` out of the files you commit.
+- **Your logging settings.** See [Your logs](#your-logs).
