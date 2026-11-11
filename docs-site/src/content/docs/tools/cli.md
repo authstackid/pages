@@ -53,8 +53,8 @@ For each OAuth or OIDC provider, then:
 3. Unless `--no-follow` is set, it follows the redirect, to confirm the provider accepts the `client_id` and the
    `redirect_uri`.
 
-For a magic link provider, `POST /magic-link/send` with no email has to answer `400`, and `GET /magic-link/verify` with no
-token a `302` to your frontend's callback route with `error=token_invalid`: the routes exist, and the email sender is set
+For a magic link provider, `POST /magic-link/send` with no email has to answer `400`, and `POST /magic-link/verify` with no
+token `400` with `error=validation_error`: the routes exist, and the email sender is set
 up.
 
 Passkeys have no step of their own yet: the command treats every provider that is not magic link as an OAuth one.

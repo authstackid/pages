@@ -182,6 +182,11 @@ builder.Services.AddAuthStack(builder.Configuration)
 Register `IConnectionMultiplexer` yourself. Redis 6.2 or later is required. It covers sessions, states, magic links and
 passkey challenges, never users, so pair it with a user store.
 
+A session is stored under a key with the SHA-256 of its id, and a state under one with the SHA-256 of its nonce, and the
+user's index of sessions lists the same hashes. The id is the refresh cookie and the nonce stands in for a sign-in, and
+StackExchange.Redis keeps the key of a failed command in `Exception.Data`, so neither is in a key. The records still hold
+them, where the store reads them back.
+
 | Option | Default | What it does |
 |---|---|---|
 | `KeyPrefix` | `authstack:` | In front of every key. Include the separator |

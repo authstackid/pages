@@ -119,8 +119,8 @@ tenant and names no single tenant.
 ## Magic link
 
 Magic link is a provider entry with the id `magic-link`. It is enabled when `FromAddress` is set, and then it appears
-in `GET /providers`. The link in each email is `{BackendUrl}/{prefix}/magic-link/verify`, so the app does not start
-with magic link enabled and no `BackendUrl`.
+in `GET /providers`. The link in each email opens `{FrontendUrl}/auth/callback#token=…` (`BackendUrl` when `FrontendUrl` is empty), with the
+token in the fragment, so the app does not start with neither set.
 
 ```json
 "magic-link": {

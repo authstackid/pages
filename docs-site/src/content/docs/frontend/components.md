@@ -10,7 +10,7 @@ reaches every element inside them, and every internal class starts with `authsta
 | Element | Mount it on | It does |
 |---|---|---|
 | `<authstack-sign-in>` | Your sign-in route | Draws the buttons, the magic link form and the passkey sign-in from `signInItems` |
-| `<authstack-callback>` | `/auth/callback`, or the backend's `FrontendCallbackPath` | Redeems the one-time nonce, then goes to `redirects.signedIn` or `redirects.register`; draws a failure |
+| `<authstack-callback>` | `/auth/callback`, or the backend's `FrontendCallbackPath` | Redeems the one-time nonce, or signs in with a magic link's token, then goes to `redirects.signedIn` or `redirects.register`; draws a failure |
 | `<authstack-register>` | The route in `redirects.register` | Shows the verified email and the name, and confirms a new user |
 | `<authstack-passkey-sign-in>` | Your sign-in route, or drawn by `<authstack-sign-in>` | Passkey sign-in and sign-up |
 | `<authstack-passkey-register>` | An account page | "Add a passkey" for a signed-in user |
@@ -42,8 +42,13 @@ Unless the backend reports a valid license, it also draws a "Powered by AuthStac
 ## `<authstack-callback>`
 
 Mount it on `/auth/callback`, the route the backend sends the browser to after the provider, or on the route set in
-the backend's `FrontendCallbackPath`. It reads the URL
+the backend's `FrontendCallbackPath`. It is also the page a magic link in an email opens. It reads the URL
 itself and needs no configuration. It shows a spinner while it works and an error state if the exchange fails.
+
+The nonce, or the magic link's token, is in the URL fragment (`/auth/callback#nonce=…`, or after the `?` of the route
+when you route in the hash: `/#/auth/callback?nonce=…`), which a browser never sends to a server. The component
+reads it, removes it from the address bar at once, and posts it in a request body, so no request log of your app,
+proxy or analytics holds it. The registration route gets its `state` in the fragment the same way.
 
 ```html
 <authstack-callback></authstack-callback>
@@ -53,7 +58,8 @@ itself and needs no configuration. It shows a spinner while it works and an erro
 
 When a sign-in fails, the backend sends the browser to this same route with `?error=<code>` in place of the
 nonce, and creates no account or session. The component draws that as its own state, with wording that lives in
-the package. No message text travels in the URL, so nobody can put their own words on your domain.
+the package. No message text travels in the URL, so nobody can put their own words on your domain. A magic link the backend
+refuses is drawn the same way, from its code.
 
 Refusals, where the identity could not be proven or the account may not sign in. Trying again fails the same way:
 
@@ -67,7 +73,7 @@ Failures, where the flow broke and starting again usually works:
 
 | Code | Meaning |
 |---|---|
-| `token_invalid` | The state token was missing, malformed, expired, or not signed by your backend; or a magic link had no token |
+| `token_invalid` | The state token was missing, malformed, expired, or not signed by your backend |
 | `state_replayed` | A valid state token was used twice |
 | `csrf_missing`, `csrf_invalid` | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | The state token, or `/oauth/login`, named a provider that is not registered |
@@ -81,7 +87,7 @@ A code the package does not know is shown with the neutral `provider_error` word
 
 ## `<authstack-register>`
 
-Mount it on the route in `redirects.register`. It reads the pending registration from `?state=`, shows the email the
+Mount it on the route in `redirects.register`. It reads the pending registration from the `state` in the URL fragment, shows the email the
 provider verified (read-only) and the name it gave (editable), and on submit confirms the new user and goes to
 `redirects.registered`. Change its labels with `registerItems`.
 

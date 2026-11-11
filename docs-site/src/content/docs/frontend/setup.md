@@ -48,7 +48,7 @@ void authManager.refreshTokens().catch(() => {}); // restores the session on eve
 | `baseUrl` | Required. Where the backend's AuthStack endpoints are, such as `/authstack`: the prefix you gave `MapOAuthRoutes`. `configure()` throws a `TypeError` that names it when it is missing |
 | `mode` | How the app navigates; see below. `'spa'` if you leave it out |
 | `redirects.signedIn` | Where to go after a sign-in |
-| `redirects.register` | The route that mounts `<authstack-register>`. New users arrive with `?state=` added |
+| `redirects.register` | The route that mounts `<authstack-register>`. New users arrive with `#state=` added, or with `?state=` after the route in hash mode |
 | `redirects.registered` | Where to go after registration |
 | `redirects.signedOut` | Optional. Where to go after sign-out, and where a lost session lands; `/` if you leave it out |
 | `signInItems` | What `<authstack-sign-in>` draws, in order; see below |
@@ -82,7 +82,7 @@ puts a `window.AuthStack` object on the page:
 `window.AuthStack` has the package's functions and classes, so a page without a bundler reads from it what the other
 pages import. The components are not on it: the script registers them as elements. It has `configure`, `getConfig`,
 `getUser`, `redirectIfSignedIn`, `signOut`, `authManager`, `AuthManager`, `createAuthenticatedFetch`, `RefreshError`,
-`PasskeyError`, `passkeysSupported`, `conditionalMediationSupported`, and the three functions of
+`MagicLinkError`, `PasskeyError`, `passkeysSupported`, `conditionalMediationSupported`, and the three functions of
 [Unlock with a passkey](/docs/frontend/prf/): `prfSupported`, `createPrfCredential` and `getPrfOutput`. `signOut()`
 ends the session and goes to `redirects.signedOut`. `getUser()` returns the access token's claims, for display.
 

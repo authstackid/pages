@@ -58,7 +58,8 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 
 | Method | What it does |
 |---|---|
-| `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL through `GET /exchange`. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure |
+| `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL's fragment through `POST /exchange`, with the nonce in the body. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure |
+| `verifyMagicLink(token)` | Signs in with the token from a magic link's URL fragment through `POST /magic-link/verify`, with the token in the body. Throws a `MagicLinkError`, whose `code` is the backend's (`link_expired`, `user_locked`), when the link is refused |
 | `getRegistrationInfo(state)` | The email and name for a pending registration. They are given only once, so a reloaded registration page throws and asks the person to sign in again |
 | `register(state, name)` | Confirms a new user through `POST /register` and signs them in |
 
@@ -111,6 +112,7 @@ optional `AuthManager` to use instead of the shared one.
 | Error | Thrown when | Carries |
 |---|---|---|
 | `RefreshError` | `refreshTokens()` is refused by the backend | `status`, the HTTP status. `401` means the session is gone (expired, revoked, locked, or its passkey was removed); anything else is a fault that says nothing about the session |
+| `MagicLinkError` | `verifyMagicLink()` is refused by the backend | `code`, the backend's error code (`link_expired`, `user_locked`), when the answer had one |
 | `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `request_pending`, `prf_unavailable` |
 
 ```ts
