@@ -176,6 +176,7 @@ The functions throw `PasskeyError`, whose `code` is one of:
 | `not_supported` | The browser has no passkeys, or doesn't support what was asked |
 | `cancelled` | The person dismissed the prompt, it timed out, or the passkey wasn't found |
 | `security` | Passkeys aren't available on this address, or the RP ID doesn't fit it |
+| `request_pending` | Chromium says another passkey prompt on the page is still open ("A request is already pending.") |
 | `passkey_invalid` | The browser failed the ceremony for another reason |
 | `prf_unavailable` | The authenticator gave no PRF output on this device |
 
