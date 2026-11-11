@@ -17,19 +17,19 @@ Some routes exist only when what they need is configured: the passkey routes wit
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/providers` | Lists the configured providers as `[{ "id": "github", "type": "oauth" }]`. `type` is `oauth`, `oidc`, `magic-link` or `passkey`. Public |
+| GET | `/providers` | Lists the providers a sign-in can use as `[{ "id": "github", "type": "oauth" }]`: the ones the app registered, so an entry the library could not build a provider for is not listed, and one the app registered itself is. `type` is `oauth`, `oidc`, `magic-link` or `passkey`. Public |
 | GET | `/oauth/login?provider=` | Redirects to the provider. Reached by a navigation, so a request it can't serve redirects to the frontend's callback route too: `?error=validation_error` without a `provider`, `?error=provider_unknown` for one that isn't configured, and `?error=provider_error` when the provider can't be reached to start the sign-in |
 | GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend's callback route (`FrontendCallbackPath`, `/auth/callback` by default): the nonce in the URL fragment (`#nonce=…`) when it worked, `?error=<code>` when it did not, a sign-in cancelled at the provider included (`provider_denied`). A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
 | GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. A provider that can't be reached to start the sign-in redirects to `redirect_uri` with `?error=provider_error`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
 | POST | `/exchange` | Redeems the nonce, once, for the result below. Body `{ "state": "…", "verifier": "…" }`: `verifier` is for an extension, the PKCE verifier it started with. Without `state` it answers `400` with `validation_error`. The nonce is in the body, never a query string |
-| POST | `/register` | Confirms a new user, once, from the browser that signed in: the request carries the registration cookie `/oauth/callback` set. Body `{ "state": "…", "name": "…" }`; answers like a sign-in |
+| POST | `/register` | Confirms a new user, once, from the browser that signed in: the request carries the registration cookie `/oauth/callback` set. Body `{ "state": "…", "name": "…" }`, with a name of at most 256 characters: a longer one answers `400` `validation_error` and leaves the registration open; answers like a sign-in |
 
 `/exchange` answers `200` with a `status`:
 
 | `status` | Meaning | Also in the body |
 |---|---|---|
 | `ok` | Signed in. The refresh cookie is set, and the nonce is spent | `accessToken`, or `accessTokenInCookie: true` when the token is a cookie; `redirectUrl` when a hook chose one |
-| `registration_required` | A new user | `email` and `name` to prefill the form, on the first call only; later calls carry the status alone. The nonce stays valid until `/register`, for the browser that signed in |
+| `registration_required` | A new user | `email` and `name` to prefill the form, on the first call only; later calls carry the status alone. The nonce stays valid until `/register`, for the browser that signed in. Both answers are sent with `Cache-Control: no-store` |
 
 An unknown, expired or already redeemed nonce answers `404` with `token_invalid`, and so does an extension's nonce
 without its verifier or with a wrong one. That leaves the nonce for the extension. Two requests with the same nonce at

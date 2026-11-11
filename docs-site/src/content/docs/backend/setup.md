@@ -129,11 +129,11 @@ Optional settings, with their defaults:
 | `AccessTokenMinutes` | `15` | Access token lifetime |
 | `SessionIdleMinutes` | `43200` (30 days) | How long a session lasts after its last use. Each `/refresh` extends it |
 | `SessionAbsoluteMinutes` | none | A hard limit from the first sign-in, whatever the activity. Not less than `SessionIdleMinutes` |
-| `RotationGraceSeconds` | `10` | How long after a rotation the old refresh cookie is still accepted, for two tabs refreshing at once. Past it, reuse is treated as theft |
+| `RotationGraceSeconds` | `10` | How long after a rotation the old refresh cookie is still accepted, for two tabs refreshing at once. At most 60. Past it, reuse is treated as theft |
 | `RefreshCookieName` | `auth_rt` | The HttpOnly refresh cookie |
 | `UseAccessTokenCookie` | `false` | Issue the access token as an HttpOnly cookie, not in the response body. The frontend has to expect the same; nothing detects it. The [admin area](/docs/backend/admin/#requirements) does not work with it |
 | `AccessTokenCookieName` | `auth_at` | Name of that cookie |
-| `StateCsrfCookieName` | `auth_state_csrf` | The cookie that ties a callback to the sign-in that began in the same browser |
+| `StateCsrfCookieName` | `auth_state_csrf` | The start of the name of the cookie that ties a callback to the sign-in that began in the same browser. Each sign-in has a cookie of its own, named with this and a short hash of its state, so two tabs signing in at once do not overwrite each other. It lasts 10 minutes |
 | `RegistrationCookieName` | `auth_registration` | The cookie that ties a new person's pending registration to the browser that signed in, so the state in the URL is of no use in another. It lasts 10 minutes |
 | `UseHashCallback` | `false` | Send the browser to `/#/auth/callback` instead of `/auth/callback`, and put the nonce or token after its `?`, for hash-routed apps |
 | `FrontendCallbackPath` | `/auth/callback` | The frontend route every sign-in ends on, where `<authstack-callback>` is mounted. A path starting with a single `/`, with no query or fragment. With `UseHashCallback` it goes after `/#` |
@@ -142,7 +142,8 @@ Optional settings, with their defaults:
 | `Providers` | none | The providers, by id; see [Providers](/docs/providers/) |
 
 `Providers` is keyed by provider id, so a flat secret key stays stable whatever the order:
-`AuthStack:Providers:github:ClientSecret` never shifts index. An entry without a `ClientId` and a `ClientSecret` is
+`AuthStack:Providers:github:ClientSecret` never shifts index. Ids are matched without regard to case, as
+configuration keys are: `GitHub` configures the same provider as `github`. An entry without a `ClientId` and a `ClientSecret` is
 skipped. The `magic-link` and `passkey` entries take their own settings; see [Providers](/docs/providers/#magic-link)
 and [Passkey sign-in](/docs/passkeys/sign-in/#backend).
 
