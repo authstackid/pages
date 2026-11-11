@@ -31,8 +31,10 @@ Some routes exist only when what they need is configured: the passkey routes wit
 | `ok` | Signed in. The refresh cookie is set, and the nonce is spent | `accessToken`, or `accessTokenInCookie: true` when the token is a cookie; `redirectUrl` when a hook chose one |
 | `registration_required` | A new user | `email` and `name` to prefill the form, on the first call only; later calls carry the status alone. The nonce stays valid until `/register` |
 
-An unknown or expired nonce answers `404` with `token_invalid`, and so does an extension's nonce without its verifier
-or with a wrong one. That leaves the nonce for the extension. `/register` answers `400` with `token_invalid` when
+An unknown, expired or already redeemed nonce answers `404` with `token_invalid`, and so does an extension's nonce
+without its verifier or with a wrong one. That leaves the nonce for the extension. Two requests with the same nonce at
+the same moment get one sign-in and one `404`. So does a sign-in whose user was locked, or whose session ended, after
+the callback and before the exchange, and its nonce is spent. `/register` answers `400` with `token_invalid` when
 the state is missing or gone, `400` with `validation_error` when `name` is empty, `409` with `registration_conflict`
 when the address gained an account meanwhile, and `403` with `user_locked`.
 
@@ -47,8 +49,8 @@ when the address gained an account meanwhile, and `403` with `user_locked`.
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. No request body: the cookie is the only credential. When there is no session to refresh it answers `401`, and the code says why: `sign_in_required` for no cookie or a session that is gone or expired, `session_revoked` for one replayed past the grace period or whose passkey was removed, `user_locked` for a locked user |
-| POST | `/logout` | Revokes the session and clears the cookie. No request body. Answers `204` whether or not there was a session |
+| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. No request body: the cookie is the only credential. When there is no session to refresh it answers `401`, and the code says why: `sign_in_required` for no cookie or a session that is gone or expired, `session_revoked` for one replayed past the grace period or whose passkey was removed, `user_locked` for a locked user. Two requests with the same cookie at the same moment, two tabs, both succeed and end on the same new session |
+| POST | `/logout` | Revokes the session and clears the cookie. No request body. A cookie from before a rotation ends the session that replaced it too, so a tab that never received its refresh still signs the person out. Answers `204` whether or not there was a session |
 
 ### Passkeys
 
@@ -82,7 +84,7 @@ extension's redirect URI instead: by the callback for every code but `token_inva
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
-| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing, or an extension's nonce came without its verifier or with a wrong one. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
+| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing, or an extension's nonce came without its verifier or with a wrong one, or the nonce was already redeemed, or its user was locked, or its session ended, between the callback and `/exchange`. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
 | `state_replayed` | redirect | callback | A valid `state` token used twice |
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
