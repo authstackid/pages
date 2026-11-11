@@ -33,8 +33,10 @@ Some routes exist only when what they need is configured: the passkey routes wit
 
 An unknown, expired or already redeemed nonce answers `404` with `token_invalid`, and so does an extension's nonce
 without its verifier or with a wrong one. That leaves the nonce for the extension. Two requests with the same nonce at
-the same moment get one sign-in and one `404`. So does a sign-in whose user was locked, or whose session ended, after
-the callback and before the exchange, and its nonce is spent. `/register` answers `400` with `token_invalid` when
+the same moment get one sign-in and one `404`.
+
+A nonce whose user was locked or removed, or whose session ended, after the callback and before the exchange gets the
+same `404`, and the nonce is spent. `/register` answers `400` with `token_invalid` when
 the state is missing or gone, `400` with `validation_error` when `name` is empty, `409` with `registration_conflict`
 when the address gained an account meanwhile, and `403` with `user_locked`.
 
@@ -49,7 +51,7 @@ when the address gained an account meanwhile, and `403` with `user_locked`.
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. No request body: the cookie is the only credential. When there is no session to refresh it answers `401`, and the code says why: `sign_in_required` for no cookie or a session that is gone or expired, `session_revoked` for one replayed past the grace period or whose passkey was removed, `user_locked` for a locked user. Two requests with the same cookie at the same moment, two tabs, both succeed and end on the same new session |
+| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. No request body: the cookie is the only credential. When there is no session to refresh it answers `401`, and the code says why: `sign_in_required` for no cookie or a session that is gone or expired, `session_revoked` for one replayed past the grace period or whose passkey was removed, `user_locked` for a locked user. Two requests with the same cookie within the grace period, such as two tabs, both succeed and end on the same new session |
 | POST | `/logout` | Revokes the session and clears the cookie. No request body. A cookie from before a rotation ends the session that replaced it too, so a tab that never received its refresh still signs the person out. Answers `204` whether or not there was a session |
 
 ### Passkeys
@@ -84,7 +86,7 @@ extension's redirect URI instead: by the callback for every code but `token_inva
 
 | Code | Status | Where | Meaning |
 |---|---|---|---|
-| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing, or an extension's nonce came without its verifier or with a wrong one, or the nonce was already redeemed, or its user was locked, or its session ended, between the callback and `/exchange`. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
+| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback, magic link verify | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing, or an extension's nonce came without its verifier or with a wrong one, or the nonce was already redeemed, or its user was locked or removed, or its session ended, between the callback and `/exchange`. In the callback redirect: the `state` token failed the same way. From magic link verify: the link had no token |
 | `state_replayed` | redirect | callback | A valid `state` token used twice |
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
@@ -106,7 +108,7 @@ extension's redirect URI instead: by the callback for every code but `token_inva
 | `session_revoked` | 401 | `/refresh` | The session was ended: a rotated cookie used again after the grace period, taken as stolen, or the passkey that signed it in was removed |
 | `passkey_not_found` | 404 | the devices routes | No such passkey, or it belongs to another user. One code for both |
 | `invalid_name` | 400 | rename | The name is empty, over 64 characters or has a control character |
-| `server_error` | 500 | `/magic-link/send`, `/passkey/register/code`, `/exchange` | The backend failed, such as an email it could not build. Nothing is wrong with the request |
+| `server_error` | 500 | `/magic-link/send`, `/passkey/register/code` | The backend failed, such as an email it could not build. Nothing is wrong with the request |
 
 `link_expired` has no wording of its own in `<authstack-callback>` yet, so it shows the same message as
 `provider_error`.
