@@ -196,8 +196,8 @@ passkey challenges, never users, so pair it with a user store.
 
 A session is stored under a key with the SHA-256 of its id, and a state under one with the SHA-256 of its kind and nonce, and the
 user's index of sessions lists the same hashes. The id is the refresh cookie and the nonce stands in for a sign-in, and
-StackExchange.Redis keeps the key of a failed command in `Exception.Data`, so neither is in a key. The records still hold
-them, where the store reads them back.
+StackExchange.Redis keeps the key of a failed command in `Exception.Data`, so neither is in a key. The session record
+still holds its id, where the store reads it back; a state's record holds no nonce.
 
 | Option | Default | What it does |
 |---|---|---|
