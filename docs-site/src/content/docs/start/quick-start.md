@@ -79,7 +79,15 @@ configure({
 });
 ```
 
-Importing the package registers the components. Put one on each of three routes of your app:
+Import the three components a sign-in needs. Each import registers its element:
+
+```ts
+import '@authstackid/authstack-ui/sign-in';
+import '@authstackid/authstack-ui/callback';
+import '@authstackid/authstack-ui/register';
+```
+
+Put one on each of three routes of your app:
 
 | Route | Element |
 |---|---|

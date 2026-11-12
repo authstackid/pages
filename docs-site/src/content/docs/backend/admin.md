@@ -103,6 +103,10 @@ across two environments to tell whether they load the same secret, without eithe
 a sidebar or settings page without CSS, and takes a `label` (`AuthStack Admin` by default). It draws nothing until
 `configure()` has run. See [Components](/docs/frontend/components/#authstack-admin-open).
 
+```ts
+import '@authstackid/authstack-ui/admin-open';
+```
+
 ```html
 <authstack-admin-open label="Sign-in admin"></authstack-admin-open>
 ```

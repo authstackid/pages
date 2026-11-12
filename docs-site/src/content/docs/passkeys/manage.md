@@ -7,6 +7,11 @@ A person who signed in another way can add a passkey, and anyone with passkeys c
 components do it, and you place them on an account page. Both need passkeys set up first; see
 [Passkey sign-in](/docs/passkeys/sign-in/).
 
+```ts
+import '@authstackid/authstack-ui/passkey-register';
+import '@authstackid/authstack-ui/device-manager';
+```
+
 ```html
 <authstack-passkey-register></authstack-passkey-register>
 <authstack-device-manager></authstack-device-manager>
