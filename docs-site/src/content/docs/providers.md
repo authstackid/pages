@@ -84,9 +84,12 @@ The id (`okta` here) is what you use in `signInItems`. Optional settings on an O
 |---|---|---|
 | `Scopes` | `openid email profile` | The scopes sent to the provider; change it for providers that need others |
 | `IssuerOverride` | none | The issuer to accept in place of the one in the discovery document, for providers whose tokens do not match their own metadata |
-| `MetadataCacheHours` | `24` | How long the discovery document is cached |
-| `MetadataRefreshIntervalHours` | `12` | How often it is refreshed in the background |
+| `MetadataRefreshIntervalHours` | `12` | How often the discovery document and the signing keys are fetched again in the background |
 | `HttpTimeoutSeconds` | `60` | Timeout for calls to the provider |
+
+An `id_token` signed with a key AuthStack doesn't have yet makes it fetch the provider's keys again before the
+sign-in fails, at most once every 5 minutes. A provider's new keys work at once, without waiting for the background
+refresh.
 
 ## Email verification
 
