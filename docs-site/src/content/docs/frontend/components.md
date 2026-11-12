@@ -17,11 +17,22 @@ reaches every element inside them, and every internal class starts with `authsta
 | `<authstack-device-manager>` | An account page | A signed-in user's passkeys, with rename and remove |
 | `<authstack-admin-open>` | Your own admin chrome | A button that opens the [admin area](/docs/backend/admin/) |
 
+Each element has an import of its own, which registers it:
+
 ```ts
-import { AuthStackSignIn, AuthStackCallback, AuthStackRegister } from '@authstackid/authstack-ui';
+import '@authstackid/authstack-ui/sign-in';           // <authstack-sign-in>, and the <authstack-passkey-sign-in> it draws
+import '@authstackid/authstack-ui/callback';          // <authstack-callback>
+import '@authstackid/authstack-ui/register';          // <authstack-register>
+import '@authstackid/authstack-ui/passkey-sign-in';   // <authstack-passkey-sign-in>
+import '@authstackid/authstack-ui/passkey-register';  // <authstack-passkey-register>
+import '@authstackid/authstack-ui/device-manager';    // <authstack-device-manager>
+import '@authstackid/authstack-ui/admin-open';        // <authstack-admin-open>
 ```
 
-Importing the package registers every element. Import them by name only to keep the ones you use in the bundle.
+Import the ones you use, and the bundle holds only those. `@authstackid/authstack-ui` itself registers no element: it
+has `configure()` and the other functions. Each path also exports the element's class, such as `AuthStackSignIn`
+from `@authstackid/authstack-ui/sign-in`. Keep the import for its effect, as above: TypeScript can drop an import whose
+names are used only as types, and the element is then never registered.
 
 ## `<authstack-sign-in>`
 

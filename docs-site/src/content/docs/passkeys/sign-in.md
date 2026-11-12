@@ -63,7 +63,8 @@ configure({
 { id: 'passkey', label: 'Sign in with a passkey', emailLabel: 'Email', placeholder: 'you@example.com', continueLabel: 'Continue with email' }
 ```
 
-Or place `<authstack-passkey-sign-in>` on its own page. See [Components](/docs/frontend/components/#authstack-passkey-sign-in).
+Or place `<authstack-passkey-sign-in>` on its own page, imported from `@authstackid/authstack-ui/passkey-sign-in`. See
+[Components](/docs/frontend/components/#authstack-passkey-sign-in).
 
 ### The three ways in
 
