@@ -31,7 +31,7 @@ import '@authstackid/authstack-ui/admin-open';        // <authstack-admin-open>
 
 Import the ones you use, and the bundle holds only those. `@authstackid/authstack-ui` itself registers no element: it
 has `configure()` and the other functions. Each path also exports the element's class, such as `AuthStackSignIn`
-from `@authstackid/authstack-ui/sign-in`. Keep the import for its effect, as above: TypeScript drops an import whose
+from `@authstackid/authstack-ui/sign-in`. Keep the import for its effect, as above: TypeScript can drop an import whose
 names are used only as types, and the element is then never registered.
 
 ## `<authstack-sign-in>`
