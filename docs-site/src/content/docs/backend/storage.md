@@ -213,7 +213,7 @@ them after the built-in call, so yours is the registration that wins.
 |---|---|
 | `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync`, and `RecordSignInAsync` |
 | `IAuthStackSessionStore` | Sessions: create, get, mark rotated, and delete by session, by user, or by passkey (`DeleteAllForCredentialAsync`) |
-| `IAuthStackStateStore` | A sign-in through a provider, in three kinds with operations of their own: the PKCE verifier (`SaveCodeVerifierAsync`, `TakeCodeVerifierAsync`), the finished sign-in (`SaveSignInAsync`, `TakeSignInAsync`) and the new person's registration (`SaveRegistrationAsync`, `GetRegistrationAsync`, `MarkEmailRevealedAsync`, `TakeRegistrationAsync`). Also the spent state token ids (`TryMarkStateJtiConsumedAsync`) |
+| `IAuthStackStateStore` | A sign-in through a provider, in four kinds with operations of their own: the PKCE verifier (`SaveCodeVerifierAsync`, `TakeCodeVerifierAsync`), the finished sign-in (`SaveSignInAsync`, `TakeSignInAsync`), the same for a browser extension (`SaveExtensionSignInAsync`, `TakeExtensionSignInAsync`) and the new person's registration (`SaveRegistrationAsync`, `GetRegistrationAsync`, `MarkEmailRevealedAsync`, `TakeRegistrationAsync`). Also the spent state token ids (`TryMarkStateJtiConsumedAsync`) |
 | `IAuthStackMagicLinkStore` | Magic link tokens and sends: `StoreAsync`; `ConsumeAsync`, which must be atomic so a link works once; and `TryCountSendAsync`, which must be atomic too, counts one send per address and says no once the limit is reached |
 | `IAuthStackCredentialStore` | Passkey credentials, including `RenameAsync` and `DeleteAsync` |
 | `IAuthStackChallengeStore` | Passkey challenges and email codes |
@@ -239,7 +239,7 @@ A state store keeps two records, beside the PKCE verifier, which is a string:
 
 | Record | Properties |
 |---|---|
-| `CompletedSignIn` | `UserId`; `SessionId`, the session the refresh cookie gets; `RedirectUrl`, the hook's destination or `null` |
+| `CompletedSignIn` | A finished sign-in, the web flow's or an extension's: `UserId`; `SessionId`, the session the refresh cookie gets; `RedirectUrl`, the hook's destination or `null` |
 | `PendingRegistration` | `Provider`; `Identity`, the `AuthStackUserInfo` the provider returned (`Email`, `Name`, `VerifiedBy`, `Subject`); `IsEmailRevealed`, set once `/exchange` has answered with the address |
 
 Things a store has to get right:
@@ -251,8 +251,9 @@ Things a store has to get right:
   value back, and the other gets `null`, as does a key that is unknown or past its expiry. A read followed by a delete
   is not that, since two requests can both read before either deletes. Redis does it with `GETDEL`, DynamoDB with a
   conditional `DeleteItem` that returns the old item, and a SQL store with a delete whose row count says who won.
-- A state store keeps its three kinds apart: a key saved as a verifier, a sign-in or a registration is found only as
-  that kind. The built-in stores put each kind under a key prefix of its own. A state lives 10 minutes, and one past
+- A state store keeps its four kinds apart: a key saved as a verifier, a sign-in, an extension's sign-in or a
+  registration is found only as that kind. An extension's key can be worked out from its nonce, so a store that took
+  it for a web sign-in would hand the sign-in to anyone with the nonce, without the extension's verifier. The built-in stores put each kind under a key prefix of its own. A state lives 10 minutes, and one past
   that is not handed out, however late the store deletes it.
 - Counting a magic link send is atomic too. `TryCountSendAsync` counts one send for the address and returns `false`,
   counting nothing, once the address has had `MaxSends` within the window, which starts at the first send in it. Two
