@@ -11,7 +11,7 @@ package ships four implementations of them.
 | Users | Permanent | Who has an account |
 | Passkey credentials | Permanent | The public key of each passkey |
 | Sessions | Until idle or absolute expiry | One per signed-in device, and a short marker after each rotation |
-| States | 10 minutes | The one-time nonce between a provider and the frontend |
+| States | 10 minutes | A sign-in through a provider: its PKCE verifier, then the finished sign-in or the new person's registration until the frontend takes it |
 | Magic link tokens | The token's lifetime | The hash of each link sent, and a count of links per address for the send limit |
 | Passkey challenges and email codes | 5 and 10 minutes | A sign-in or sign-up in progress, and the count of codes per address |
 | Statistics | Permanent | Counters for the admin dashboard |
@@ -194,10 +194,10 @@ builder.Services.AddAuthStack(builder.Configuration)
 Register `IConnectionMultiplexer` yourself. Redis 6.2 or later is required. It covers sessions, states, magic links and
 passkey challenges, never users, so pair it with a user store.
 
-A session is stored under a key with the SHA-256 of its id, and a state under one with the SHA-256 of its nonce, and the
+A session is stored under a key with the SHA-256 of its id, and a state under one with the SHA-256 of its kind and nonce, and the
 user's index of sessions lists the same hashes. The id is the refresh cookie and the nonce stands in for a sign-in, and
-StackExchange.Redis keeps the key of a failed command in `Exception.Data`, so neither is in a key. The records still hold
-them, where the store reads them back.
+StackExchange.Redis keeps the key of a failed command in `Exception.Data`, so neither is in a key. The session record
+still holds its id, where the store reads it back; a state's record holds no nonce.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -213,7 +213,7 @@ them after the built-in call, so yours is the registration that wins.
 |---|---|
 | `IAuthStackUserStore` | Users: `GetAsync`, `GetByEmailAsync`, `CreateAsync`, `SaveAsync`, and `RecordSignInAsync` |
 | `IAuthStackSessionStore` | Sessions: create, get, mark rotated, and delete by session, by user, or by passkey (`DeleteAllForCredentialAsync`) |
-| `IAuthStackStateStore` | The one-time nonce and the single-use state token ids: `ConsumeAsync` reads a state and deletes it in one step, and must be atomic so a nonce is redeemed once and a registration confirmed once |
+| `IAuthStackStateStore` | A sign-in through a provider, in four kinds with operations of their own: the PKCE verifier (`SaveCodeVerifierAsync`, `TakeCodeVerifierAsync`), the finished sign-in (`SaveSignInAsync`, `TakeSignInAsync`), the same for a browser extension (`SaveExtensionSignInAsync`, `TakeExtensionSignInAsync`) and the new person's registration (`SaveRegistrationAsync`, `GetRegistrationAsync`, `MarkEmailRevealedAsync`, `TakeRegistrationAsync`). Also the spent state token ids (`TryMarkStateJtiConsumedAsync`) |
 | `IAuthStackMagicLinkStore` | Magic link tokens and sends: `StoreAsync`; `ConsumeAsync`, which must be atomic so a link works once; and `TryCountSendAsync`, which must be atomic too, counts one send per address and says no once the limit is reached |
 | `IAuthStackCredentialStore` | Passkey credentials, including `RenameAsync` and `DeleteAsync` |
 | `IAuthStackChallengeStore` | Passkey challenges and email codes |
@@ -235,16 +235,26 @@ A session is an `AuthStackSession`, which a store reads and writes:
 | `IsRotated` | `true` for the marker a rotation leaves behind, kept briefly so reuse of the old cookie can be told from a replay |
 | `SuccessorSessionId`, `RotatedAt` | On a marker: the session that replaced it and when, so a replay inside the grace period is forwarded to it |
 
+A state store keeps two records, beside the PKCE verifier, which is a string:
+
+| Record | Properties |
+|---|---|
+| `CompletedSignIn` | A finished sign-in, the web flow's or an extension's: `UserId`; `SessionId`, the session the refresh cookie gets; `RedirectUrl`, the hook's destination or `null` |
+| `PendingRegistration` | `Provider`; `Identity`, the `AuthStackUserInfo` the provider returned (`Email`, `Name`, `VerifiedBy`, `Subject`); `IsEmailRevealed`, set once `/exchange` has answered with the address |
+
 Things a store has to get right:
 
 - A session store keeps the optional `credentialId` that `CreateAsync` receives for a passkey session, on rotated
   markers too, and `DeleteAllForCredentialAsync` deletes every session that passkey signed in, markers included.
-- Consuming a magic link token, a state or a challenge is atomic: two requests with the same value cannot both win.
-  For a state that is `ConsumeAsync`: of two calls for one token, only the one that removes it gets the state back,
-  and the other gets `null`, as does a token that is unknown or past its expiry. A `GetAsync` followed by a
-  `DeleteAsync` is not that, since two requests can both read the state before either deletes it. Redis does it with
-  `GETDEL`, DynamoDB with a conditional `DeleteItem` that returns the old item, and a SQL store with a delete whose
-  row count says who won.
+- Consuming a magic link token or a challenge, and taking a state, is atomic: two requests with the same value cannot
+  both win. For a state that is each `Take` operation: of two calls for one key, only the one that removes it gets the
+  value back, and the other gets `null`, as does a key that is unknown or past its expiry. A read followed by a delete
+  is not that, since two requests can both read before either deletes. Redis does it with `GETDEL`, DynamoDB with a
+  conditional `DeleteItem` that returns the old item, and a SQL store with a delete whose row count says who won.
+- A state store keeps its four kinds apart: a key saved as a verifier, a sign-in, an extension's sign-in or a
+  registration is found only as that kind. An extension's key can be worked out from its nonce, so a store that took
+  it for a web sign-in would hand the sign-in to anyone with the nonce, without the extension's verifier. The built-in stores put each kind under a key prefix of its own. A state lives 10 minutes, and one past
+  that is not handed out, however late the store deletes it.
 - Counting a magic link send is atomic too. `TryCountSendAsync` counts one send for the address and returns `false`,
   counting nothing, once the address has had `MaxSends` within the window, which starts at the first send in it. Two
   requests at the limit cannot both get a `true`. The address is counted whether or not it has an account.

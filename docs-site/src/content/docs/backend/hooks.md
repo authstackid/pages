@@ -56,9 +56,10 @@ any other, so a `url` built from something the person supplied, such as a `retur
 another site: they land on `redirects.signedIn` instead (`redirects.registered` after a registration), and your
 log has a warning that names the origin it ignored. The components check again before they navigate, and follow a URL on the page's own origin as its path.
 
-**When a hook throws.** For magic link, passkey sign-in, sign-out and the lock hooks, the exception is logged and the
-flow carries on as if the hook had returned the default. For an OAuth or OIDC sign-in and for registration it is not
-caught: the request fails and the person is not signed in. Catch your own errors in a hook that can fail.
+**When a hook throws.** The exception is logged, and the flow carries on as if the hook had returned the default, for
+every hook and every sign-in method: the person is signed in and lands where the frontend's `redirects` send them, or
+is signed out, or the user is locked or unlocked. A hook whose work the app relies on, such as making its own record for a new user,
+catches and handles its own errors.
 
 ## Users
 
