@@ -252,8 +252,9 @@ Things a store has to get right:
   is not that, since two requests can both read before either deletes. Redis does it with `GETDEL`, DynamoDB with a
   conditional `DeleteItem` that returns the old item, and a SQL store with a delete whose row count says who won.
 - A state store keeps its four kinds apart: a key saved as a verifier, a sign-in, an extension's sign-in or a
-  registration is found only as that kind. An extension's key can be worked out from its nonce, so a store that took
-  it for a web sign-in would hand the sign-in to anyone with the nonce, without the extension's verifier. The built-in stores put each kind under a key prefix of its own. A state lives 10 minutes, and one past
+  registration is found only as that kind. An extension's key can be worked out from its nonce and its PKCE challenge,
+  neither of them secret, so a store that took it for a web sign-in would hand the sign-in to anyone with both,
+  without the extension's verifier. The built-in stores put each kind under a key prefix of its own. A state lives 10 minutes, and one past
   that is not handed out, however late the store deletes it.
 - Counting a magic link send is atomic too. `TryCountSendAsync` counts one send for the address and returns `false`,
   counting nothing, once the address has had `MaxSends` within the window, which starts at the first send in it. Two
