@@ -114,7 +114,8 @@ is accepted.
 ## When it fails
 
 The components show wording for each failure, and a dismissed prompt shows nothing, since it is the person's own
-choice. `PasskeyError` carries a `code`, and you see the same codes if you call `authManager` yourself:
+choice. You can replace the wording with [`messages`](/docs/frontend/components/#change-the-wording), under the code
+shown here. `PasskeyError` carries a `code`, and you see the same codes if you call `authManager` yourself:
 
 | Code | Shown as | Cause |
 |---|---|---|

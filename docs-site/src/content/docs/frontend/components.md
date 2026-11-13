@@ -93,8 +93,8 @@ Failures, where the flow broke and starting again usually works:
 | `validation_error` | `/oauth/login` was opened without a provider |
 | `link_expired` | The magic link was already used, has expired, or is unknown. The screen says "This sign-in link has expired or was already used. Please request a new one." |
 
-A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal. That includes
-`validation_error`.
+A code the package does not know is shown with the neutral `callback.failed` wording, never as a refusal. That includes
+`validation_error`. Both are keys you can [replace](#change-the-wording).
 
 The providers the screen offers are the provider items in `signInItems`, OAuth and OIDC alike. It offers no magic-link
 or passkey item, since each needs a form of its own, which this screen does not host: the way back to sign in leads to
@@ -285,7 +285,7 @@ screen and the passkey steps. `invalid_email` is also the text of the magic link
 
 ### The text of each component
 
-#### `<authstack-callback>`
+#### Text of `<authstack-callback>`
 
 | Key | English | Placeholders |
 |---|---|---|
@@ -296,7 +296,7 @@ screen and the passkey steps. `invalid_email` is also the text of the magic link
 | `callback.no_token` | No authentication nonce or link token found in URL. |  |
 | `callback.error` | Authentication failed. Please try again. |  |
 
-#### `<authstack-sign-in>`
+#### Text of `<authstack-sign-in>`
 
 | Key | English | Placeholders |
 |---|---|---|
@@ -314,7 +314,7 @@ screen and the passkey steps. `invalid_email` is also the text of the magic link
 other texts are `invalid_email` and `magic_link.rate_limited`, from the tables above; `magic_link.failed` is the text
 for any other failure to send a link.
 
-#### `<authstack-passkey-sign-in>`
+#### Text of `<authstack-passkey-sign-in>`
 
 | Key | English | Placeholders |
 |---|---|---|
@@ -329,7 +329,7 @@ for any other failure to send a link.
 | `passkey.change_email` | Use a different email |  |
 | `passkey.failed` | Something went wrong. Please try again. |  |
 
-#### `<authstack-register>`
+#### Text of `<authstack-register>`
 
 | Key | English | Placeholders |
 |---|---|---|
@@ -347,14 +347,14 @@ for any other failure to send a link.
 `register.not_found` and `register.refreshed` are the texts of the errors `authManager.getRegistrationInfo()` throws
 when the registration is gone, which the page shows.
 
-#### `<authstack-passkey-register>`
+#### Text of `<authstack-passkey-register>`
 
 | Key | English | Placeholders |
 |---|---|---|
 | `passkey_register.label` | Add a passkey |  |
 | `passkey_register.added` | Passkey added. Next time, sign in with it. |  |
 
-#### `<authstack-device-manager>`
+#### Text of `<authstack-device-manager>`
 
 | Key | English | Placeholders |
 |---|---|---|
@@ -381,7 +381,7 @@ The `{added}` and `{lastUsed}` dates are written by the browser in the person's 
 `.rename_label`, `.remove_label`, `.name_label` and `.confirm_label` are the names a screen reader reads for a control,
 not text on the screen.
 
-#### `<authstack-admin-open>`
+#### Text of `<authstack-admin-open>`
 
 | Key | English | Placeholders |
 |---|---|---|
