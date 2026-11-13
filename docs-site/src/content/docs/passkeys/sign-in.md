@@ -111,6 +111,25 @@ is accepted.
   ends; see [Manage passkeys](/docs/passkeys/manage/).
 - A locked user is refused with `user_locked`. See [Hooks and the lock](/docs/backend/hooks/#the-lock).
 
+## Browser support
+
+Passkeys need a browser with WebAuthn, and the autofill needs one that offers passkeys there. `passkeysSupported()` and
+`conditionalMediationSupported()` say whether this browser has each; see
+[authManager](/docs/frontend/auth-manager/#passkeys).
+
+Checked in November 2026, on a Mac: sign-up by email code, the button, the autofill, and a second sign-in with the same
+passkey.
+
+| Browser | Passkey stored in | Sign-up, button, autofill, second sign-in | PRF output at sign-in |
+|---|---|---|---|
+| Safari 27 | Apple Passwords (iCloud Keychain) | Work | Yes, the same at every sign-in |
+| Chrome 157 | Apple Passwords (iCloud Keychain) | Work | Yes, the same at every sign-in |
+| Chrome 157 | Chrome's own store ("Your Chrome profile") | Work | None |
+
+Chrome offers the passkeys of both stores in the same prompt and autofill, each with its store's name. Safari offers
+only those in Apple Passwords, so a passkey saved in Chrome's own store does not show there. See
+[Unlock with a passkey](/docs/frontend/prf/#browser-support) for PRF.
+
 ## When it fails
 
 The components show wording for each failure, and a dismissed prompt shows nothing, since it is the person's own
