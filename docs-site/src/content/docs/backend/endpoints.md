@@ -81,7 +81,7 @@ All of these answer failures with a body, `{ "error": "<code>", "message": "…"
 | POST | `/passkey/register/complete` | `{ "challengeId", "credential" }` | `200` with tokens for a sign-up, `204` when added to a signed-in user |
 | POST | `/passkey/login/begin` | nothing | `{ "challengeId", "options" }` for `navigator.credentials.get()`. The same for everyone |
 | POST | `/passkey/login/complete` | `{ "challengeId", "credential" }` | `200` with tokens |
-| GET | `/passkey/devices` | the signed-in user | `{ "devices": [{ "credentialId", "name", "createdAt", "lastUsedAt" }] }`, oldest first |
+| GET | `/passkey/devices` | the signed-in user | `{ "devices": [{ "credentialId", "name", "createdAt", "lastUsedAt" }], "rpId", "userId" }`, oldest first |
 | PATCH | `/passkey/devices/{credentialId}` | `{ "name" }`, 1 to 64 characters | The renamed device |
 | DELETE | `/passkey/devices/{credentialId}` | nothing | `204`. Also deletes the sessions that passkey signed in |
 
@@ -90,6 +90,11 @@ strings. The options are valid for 5 minutes by default (`ChallengeTtlMinutes`).
 
 The signed-in user for `register/begin` without a code, and for the devices routes, is named by the access token: the
 `Authorization: Bearer` header, or the access-token cookie in cookie mode.
+
+`rpId` and `userId`, next to the list, are what a browser needs to be told which passkeys the server still holds
+(`PublicKeyCredential.signalAllAcceptedCredentials()`). `rpId` is the configured relying party ID. `userId` is the user
+handle, base64url: the exact bytes `register/begin` sends as `user.id`. It is the same for every passkey of the user, and
+both come with an empty list too. authstack-ui skips the signal when a backend from before sends neither.
 
 ## Error codes
 

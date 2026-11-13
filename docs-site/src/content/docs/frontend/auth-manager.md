@@ -71,10 +71,10 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 |---|---|
 | `requestPasskeyCode(email)` | Emails the 6-digit code that proves an address for passkey sign-up |
 | `registerPasskey(proof?, options?)` | Registers a passkey on this device. With `{ email, code }` it signs the person in; with nothing it adds the passkey to the signed-in user. Returns `'signed-in'` or `'added'`. `options.onPrfOutput` receives the passkey's PRF output |
-| `signInWithPasskey(options?)` | Signs in with a passkey. `options.conditional` waits in the background for the autofill, and `options.signal` aborts it. `options.onPrfOutput` receives the PRF output. `options.credentialId` offers that passkey only and refuses another before the sign-in completes, with a `PasskeyError` whose code is `wrong_passkey` |
-| `listPasskeys()` | The signed-in person's passkeys, as `{ credentialId, name, createdAt, lastUsedAt }`, oldest first |
+| `signInWithPasskey(options?)` | Signs in with a passkey. `options.conditional` waits in the background for the autofill, and `options.signal` aborts it. `options.onPrfOutput` receives the PRF output. `options.credentialId` offers that passkey only and refuses another before the sign-in completes, with a `PasskeyError` whose code is `wrong_passkey`. A `passkey_unknown` answer also tells the browser that passkey is unknown, so it stops offering it |
+| `listPasskeys()` | The signed-in person's passkeys, as `{ credentialId, name, createdAt, lastUsedAt }`, oldest first. Where the browser has the WebAuthn signal API, it also tells the browser which passkeys the backend holds, so one that was removed stops being offered |
 | `renamePasskey(credentialId, name)` | Renames one. 1 to 64 characters. Returns the passkey |
-| `removePasskey(credentialId)` | Removes one, and the sessions it signed in |
+| `removePasskey(credentialId)` | Removes one, and the sessions it signed in. Tells the browser again, from a fresh read of the list |
 
 These throw `PasskeyError`. See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passkeys/manage/).
 `passkeysSupported()` and `conditionalMediationSupported()`, both exported, say whether this browser can use passkeys
