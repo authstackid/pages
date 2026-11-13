@@ -1,11 +1,12 @@
 ---
 title: The CLI
-description: "Check an AuthStack backend from the command line with authstack check, to confirm it answers and each provider redirects as set up, and print appsettings hints."
+description: "Check an AuthStack backend from the command line with authstack check, to confirm it answers and each provider is set up, and print appsettings hints."
 ---
 
 `@authstackid/authstack-cli` checks a running AuthStack backend from the outside. It asks the backend what it has
-configured, then confirms each provider sends the browser where you meant. It is for the minute after you have
-changed a client id, a callback address or a tenant, and the sign-in button does something odd.
+configured, then checks each provider: that an OAuth or OIDC provider sends the browser where you meant, and that the
+magic link and passkey routes answer as they should. It is for the minute after you have changed a client id, a callback
+address or a tenant, and the sign-in button does something odd.
 
 ## Install
 
@@ -57,7 +58,10 @@ For a magic link provider, `POST /magic-link/send` with no email has to answer `
 token `400` with `error=validation_error`: the routes exist, and the email sender is set
 up.
 
-Passkeys have no step of their own yet: the command treats every provider that is not magic link as an OAuth one.
+For a passkey provider, `POST /passkey/login/begin` with no body has to answer `200` with a `challengeId` and
+`options.challenge`, and the command prints the `options.rpId` it got. It needs no sign-in, and the answer shows that
+the routes, the FIDO configuration and the challenge store work. It leaves one unused challenge in the store, which
+expires after `ChallengeTtlMinutes`, 5 minutes by default.
 
 ## authstack hint
 
