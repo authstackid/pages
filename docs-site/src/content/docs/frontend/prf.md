@@ -195,15 +195,17 @@ A dismissed prompt is the person's own choice, not a fault to report.
 
 ## Browser support
 
-Checked October 2026. The table holds for both ways of getting the output.
+Checked October 2026. Checked again in November 2026 at passkey sign-in, on a Mac in Chrome 157 and Safari 27. The table
+holds for both ways of getting the output.
 
 | Platform | PRF |
 |---|---|
-| Chrome and Edge 116+ | Yes, with security keys that support it, and on a Mac with passkeys saved to iCloud Keychain. A passkey Chrome keeps in its own store on a Mac ("this device") gives no output: `prf_unavailable` |
-| Safari 18+ | Platform authenticators only (iCloud Keychain). Not with external security keys |
+| Chrome and Edge 116+ | Yes, with security keys that support it, and on a Mac with passkeys saved to Apple Passwords (iCloud Keychain). A passkey Chrome keeps in its own store on a Mac ("this device"; "Your Chrome profile" in Chrome 157) gives no output: `prf_unavailable` |
+| Safari 18+ | Platform authenticators only (Apple Passwords, iCloud Keychain). Not with external security keys |
 | Firefox 135+ | In part, depending on the platform and the authenticator. Ask `prfSupported()` |
 
 Support depends on the browser, the operating system and the authenticator together, so a yes in one browser can
-still be a `prf_unavailable` on a device whose authenticator can't do it. In Chrome on a Mac, the default "this
-device" store is one: the person gets PRF by choosing iCloud Keychain under **Save another way**. Treat
+still be a `prf_unavailable` on a device whose authenticator can't do it. In Chrome 157 on a Mac, the first prompt saves
+the passkey to Apple Passwords, which gives PRF. A person who cancels it gets Chrome's **Choose where to save your
+passkey** list, where **Your Chrome profile** gives no PRF output and Apple Passwords is listed beside it. Treat
 `prf_unavailable` as no PRF, and let them try again.
