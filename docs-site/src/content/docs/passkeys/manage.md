@@ -84,9 +84,29 @@ Removing a passkey is how a lost or stolen device loses access:
 Another person's passkey answers like one that does not exist (`passkey_not_found`), so a credential id reveals nothing
 about whose it is.
 
+## A removed passkey stops being offered
+
+A device can still hold a passkey the server has removed, and offer it in the autofill and in the browser's prompt,
+where choosing it fails with `passkey_unknown`. Where the browser supports the WebAuthn signal API, AuthStack tells it
+which passkeys the server no longer has, and the browser stops offering them:
+
+- A sign-in that fails with `passkey_unknown` tells the browser that passkey is unknown
+  (`PublicKeyCredential.signalUnknownCredential()`). That covers the button, the autofill and an unlock after a session
+  expired.
+- When the list loads, and again after a removal, the browser is told which passkeys the server holds
+  (`PublicKeyCredential.signalAllAcceptedCredentials()`). After a removal the list is read from the server again, so a
+  passkey added meanwhile from another tab or device is not left out. A person's last passkey going is told as an empty
+  list.
+
+What a signal does is up to the browser and the passkey store behind it. A browser without the API changes nothing, and
+a store may ignore a signal. Nothing in AuthStack waits for a signal or depends on it, and an error from one is
+ignored. The backend sends what the list needs, `rpId` and `userId`, with `GET /passkey/devices`; see
+[Endpoints](/docs/backend/endpoints/#passkeys).
+
 ## Without the components
 
 `authManager` has the calls: `listPasskeys()`, `renamePasskey(credentialId, name)`, `removePasskey(credentialId)` and
 `registerPasskey()`. They need a signed-in user, and throw `PasskeyError` with `sign_in_required` when there is none.
+`listPasskeys()` and `removePasskey()` send the signals above too, so an app with its own list needs nothing more.
 The routes behind them are `GET`, `PATCH` and `DELETE` on `/passkey/devices`. See
 [authManager](/docs/frontend/auth-manager/#passkeys) and [Endpoints](/docs/backend/endpoints/#passkeys).
