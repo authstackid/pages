@@ -53,6 +53,7 @@ void authManager.refreshTokens().catch(() => {}); // restores the session on eve
 | `redirects.signedOut` | Optional. Where to go after sign-out, and where a lost session lands; `/` if you leave it out |
 | `signInItems` | What `<authstack-sign-in>` draws, in order; see below |
 | `registerItems` | Optional. Overrides the labels of `<authstack-register>`: items with `id` `email`, `name` or `submit`, each with a `label` |
+| `messages` | Optional. Replaces the text the components write, in your own language or tone: one flat map from a key, such as `link_expired` or `callback.back`, to the text. A key left out keeps its English; see [Change the wording](/docs/frontend/components/#change-the-wording) |
 | `reauthOnResume` | Optional. Check the session when the app returns to the foreground; see [below](#lock-when-the-user-leaves) |
 
 ## Sign-in items

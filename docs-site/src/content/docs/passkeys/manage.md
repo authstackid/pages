@@ -51,6 +51,9 @@ and when it was last used.
   list shows "Passkey" until then.
 - **Remove** asks first. The prompt reads "Remove it? Every device it signed in is signed out."
 
+The text of the list, its buttons and the prompt can be replaced with
+[`messages`](/docs/frontend/components/#change-the-wording).
+
 After a removal the element fires `authstack-passkey-removed`, with the passkey's credential id as `event.detail`.
 It reloads its list on its own when an `<authstack-passkey-register>` on the page adds one, so the two work together
 with no wiring.

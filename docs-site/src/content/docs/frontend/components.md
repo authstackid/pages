@@ -69,8 +69,8 @@ proxy or analytics holds it. The registration route gets its `state` in the frag
 
 When a sign-in fails, the backend sends the browser to this same route with `?error=<code>` in place of the
 nonce, and creates no account or session. The component draws that as its own state, with wording that lives in
-the package. No message text travels in the URL, so nobody can put their own words on your domain. A magic link the backend
-refuses is drawn the same way, from its code.
+the package, which you can [replace](#change-the-wording). No message text travels in the URL, so nobody can put
+their own words on your domain. A magic link the backend refuses is drawn the same way, from its code.
 
 Refusals, where the identity could not be proven or the account may not sign in. Trying again fails the same way:
 
@@ -93,8 +93,8 @@ Failures, where the flow broke and starting again usually works:
 | `validation_error` | `/oauth/login` was opened without a provider |
 | `link_expired` | The magic link was already used, has expired, or is unknown. The screen says "This sign-in link has expired or was already used. Please request a new one." |
 
-A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal. That includes
-`validation_error`.
+A code the package does not know is shown with the neutral wording of the key `callback.failed`, never as a refusal.
+That includes `validation_error`, which is not a key of its own. You can [replace](#change-the-wording) `callback.failed`.
 
 The providers the screen offers are the provider items in `signInItems`, OAuth and OIDC alike. It offers no magic-link
 or passkey item, since each needs a form of its own, which this screen does not host: the way back to sign in leads to
@@ -104,7 +104,8 @@ them.
 
 Mount it on the route in `redirects.register`. It reads the pending registration from the `state` in the URL fragment, shows the email the
 provider verified (read-only) and the name it gave (editable), and on submit confirms the new user and goes to
-`redirects.registered`, or to the `redirectUrl` your `OnSignedInAsync` hook chose. Change its labels with `registerItems`.
+`redirects.registered`, or to the `redirectUrl` your `OnSignedInAsync` hook chose. Change its labels with `registerItems`,
+or all its text with [`messages`](#change-the-wording).
 
 The state finishes the registration, so the page keeps it in memory only, and takes it out of the address bar at once.
 A refresh of this page loses it, and the person goes to `redirects.signedOut` to sign in again.
@@ -130,7 +131,7 @@ draws it for a `{ id: 'passkey' }` item, so you mount it yourself only to place 
 | Attribute or property | What it does |
 |---|---|
 | `no-redirect` | Does not navigate after a sign-in, to `redirects.signedIn` or to the `redirectUrl` your `OnSignedInAsync` hook chose |
-| `config` | The item's settings: `label`, `emailLabel`, `placeholder` and `continueLabel`, which set the button, the field label, the placeholder and the sign-up button |
+| `config` | The item's settings: `label`, `emailLabel`, `placeholder` and `continueLabel`, which set the button, the field label, the placeholder and the sign-up button. One you leave out reads its text from [`messages`](#change-the-wording) |
 | `onPrfOutput` | A function called with the passkey's PRF output after a sign-in or sign-up. The `passkey` item of `signInItems` also calls it after an unlock on resume (`reauthOnResume`); see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
 
 The steps and the backend settings are on [Passkey sign-in](/docs/passkeys/sign-in/).
@@ -146,7 +147,7 @@ cannot use passkeys.
 
 | Attribute or property | What it does |
 |---|---|
-| `label` | The button text. `Add a passkey` by default |
+| `label` | The button text. Without it, the text of the `passkey_register.label` [key](#change-the-wording): `Add a passkey` |
 | `onPrfOutput` | A function called with the new passkey's PRF output once it is added |
 
 It fires `authstack-passkey-added`, bubbling, when the passkey is added. See [Manage passkeys](/docs/passkeys/manage/).
@@ -175,7 +176,7 @@ draws nothing until `configure()` has run.
 
 | Attribute | What it does |
 |---|---|
-| `label` | The button text. `AuthStack Admin` by default |
+| `label` | The button text. Without it, the text of the `admin_open.label` [key](#change-the-wording): `AuthStack Admin` |
 
 ## Focus and announcements
 
@@ -187,6 +188,222 @@ list, afterwards.
 
 Field ids are generated for each instance, so two components on one page never share an id and each label stays
 with its own input. Style by class, never by id.
+
+## Change the wording
+
+The components write their text in English. To use another language, or another tone, pass `messages` to
+`configure()`: one flat map from a key to the text that replaces it.
+
+```ts
+configure({
+    baseUrl: '/authstack',
+    // …
+    messages: {
+        link_expired: 'Dieser Anmeldelink ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.',
+        code_invalid: 'Der Code ist falsch oder abgelaufen. Prüfe ihn, oder sende einen neuen.',
+        'callback.back': 'Zurück zur Anmeldung',
+        'magic_link.sent_body': 'Wir haben einen Anmeldelink an {email} geschickt.',
+    },
+});
+```
+
+An app in several languages keeps one such object per language and passes the one it needs when it starts.
+
+- **A key you leave out keeps its English.** So does a text whose key is misspelled: a key the package does not have
+  is ignored.
+- **There are two kinds of key.** A failure code, such as `link_expired`, is the wording for that failure. The text of
+  everything else has a key of its own, `<component>.<what>`, such as `callback.back`. The map is flat: a nested object
+  makes `configure()` throw a `TypeError` that names the key.
+- **A `{name}` in a text stands for a value the component knows**, such as the address a link was sent to. Put it
+  where your language wants it. A placeholder you leave out leaves that value out, and one the component doesn't know
+  shows as written. The tables below list each key's placeholders.
+- **A text is plain text.** HTML in it shows as typed. The address in the "link sent" and "code sent" lines is set in
+  bold by the component, wherever your text puts it.
+- **A label you set wins over its key.** That covers `label`, `placeholder`, `submitLabel`, `emailLabel` and
+  `continueLabel` on a `signInItems` item, the labels in `registerItems`, and the `label` attribute of
+  `<authstack-passkey-register>` and `<authstack-admin-open>`. The key is what the component says when you set none.
+- **The components read `messages` when they draw**, so pass it in the `configure()` call at start-up. Components already
+  on the page don't redraw when `configure()` runs again.
+- **In TypeScript**, `Messages` is the type of the map and `MessageKey` the type of its keys, so a misspelled key is a
+  compile error. Both are exported by `@authstackid/authstack-ui`.
+
+These are not keys, and stay as they are:
+
+- The admin pages, which stay English. The `<authstack-admin-open>` button that opens them is a key, `admin_open.label`.
+- The "Powered by AuthStack" credit under the sign-in controls; see [License](/docs/license/).
+- What the page says before `configure()` has run: "AuthStack.configure() has not been called."
+- The error text the backend sends with a refused exchange, magic link or registration, which the callback's error
+  state and the register page show as the backend worded it.
+- The package's note on a wrong `baseUrl`, and the browser's own error for a request that never reached the backend.
+- The text of a failed refresh, `Refresh failed ({status})`, which no component shows. An app that reads `authManager`
+  or catches `refreshTokens()` gets it.
+
+### Failed sign-ins on the callback screen
+
+The key is the code that arrives as `?error=<code>`, or that the backend answers a magic link's token with. A code that
+has no key here shows `callback.failed`.
+
+| Key | English |
+|---|---|
+| `email_unverified` | Seems we are not able to verify your email. Try a different provider or email identity. |
+| `email_unverified_action_required` | We could not confirm a verified email address on that account. Add and verify a primary email address there, then try again — or use a different provider. |
+| `token_invalid` | This sign-in link has expired. Please start again. |
+| `state_replayed` | This sign-in link has already been used. Please start again. |
+| `csrf_missing` | We could not confirm this sign-in started in this browser. Please start again. |
+| `csrf_invalid` | We could not confirm this sign-in started in this browser. Please start again. |
+| `provider_unknown` | That sign-in option is no longer available. Please choose another. |
+| `provider_error` | Sign-in could not be completed. Please try again. |
+| `provider_denied` | Sign-in was cancelled or refused at the provider. Choose how to sign in. |
+| `link_expired` | This sign-in link has expired or was already used. Please request a new one. |
+| `user_locked` | This account has been locked. Contact support for help. |
+
+### Failed passkey steps
+
+The key is the code of the failed step: an error code of the backend, or an outcome the browser reports. A code with no
+key here shows `passkey.failed`, and so does a failure that has no code.
+
+| Key | English |
+|---|---|
+| `invalid_email` | Enter a valid email address. |
+| `rate_limited` | Too many codes for this address. Try again later. |
+| `code_invalid` | That code is wrong or has expired. Check it, or send a new one. |
+| `challenge_invalid` | That took too long. Please try again. |
+| `passkey_invalid` | That passkey could not be verified. Please try again. |
+| `passkey_unknown` | That passkey is not registered here. Sign in another way, then add a new one. |
+| `registration_conflict` | Something changed while you were signing up. Please start again. |
+| `sign_in_required` | Sign in first. |
+| `passkey_not_found` | That passkey was already removed. |
+| `invalid_name` | Use 1 to 64 characters for the name. |
+| `user_locked` | This account has been locked. Contact support for help. |
+| `already_registered` | This device already has a passkey for your account. |
+| `not_supported` | This browser cannot use passkeys. |
+| `security` | Passkeys are not available on this address. |
+| `request_pending` | Another passkey prompt is already open. Close it, then try again. |
+| `prf_unavailable` | This passkey cannot unlock here on this device. |
+| `wrong_passkey` | That is not the passkey this page was signed in with. Use the same one, or sign in again. |
+
+Two of these keys serve more than one screen. `user_locked` is in both tables: one key, one text, for the callback
+screen and the passkey steps. `invalid_email` is also the text of the magic link form for an address the backend refused.
+`rate_limited` does not: it is the passkey code's limit, and the magic link's limit has its own key,
+`magic_link.rate_limited`.
+
+### The text of each component
+
+#### Text of `<authstack-callback>`
+
+| Key | English | Placeholders |
+|---|---|---|
+| `callback.pending` | Completing sign in… |  |
+| `callback.failed` | Sign-in could not be completed. Please try again. |  |
+| `callback.try_again` | Try {provider} again | `{provider}` |
+| `callback.back` | Back to sign in |  |
+| `callback.no_token` | No authentication nonce or link token found in URL. |  |
+| `callback.error` | Authentication failed. Please try again. |  |
+
+#### Text of `<authstack-sign-in>`
+
+| Key | English | Placeholders |
+|---|---|---|
+| `sign_in.signing_in` | Signing in… |  |
+| `magic_link.label` | Email |  |
+| `magic_link.placeholder` | you@example.com |  |
+| `magic_link.submit` | Send sign-in link |  |
+| `magic_link.rate_limited` | Too many sign-in links for this address. Try again later. |  |
+| `magic_link.failed` | Something went wrong. Please try again. |  |
+| `magic_link.sent_title` | Check your inbox |  |
+| `magic_link.sent_body` | We sent a sign-in link to {email}. | `{email}` |
+| `magic_link.send_again` | Send again |  |
+
+`sign_in.signing_in` is the name a screen reader reads on a provider button while it signs in. The magic link form's
+other texts are `invalid_email` and `magic_link.rate_limited`, from the tables above; `magic_link.failed` is the text
+for any other failure to send a link.
+
+#### Text of `<authstack-passkey-sign-in>`
+
+| Key | English | Placeholders |
+|---|---|---|
+| `passkey.sign_in` | Sign in with a passkey |  |
+| `passkey.email_label` | Email |  |
+| `passkey.email_placeholder` | you@example.com |  |
+| `passkey.continue` | Continue with email |  |
+| `passkey.code_sent` | We sent a 6-digit code to {email}. Enter it to create a passkey on this device. | `{email}` |
+| `passkey.code_label` | Code |  |
+| `passkey.create` | Create passkey |  |
+| `passkey.send_new_code` | Send a new code |  |
+| `passkey.change_email` | Use a different email |  |
+| `passkey.failed` | Something went wrong. Please try again. |  |
+
+#### Text of `<authstack-register>`
+
+| Key | English | Placeholders |
+|---|---|---|
+| `register.loading` | Loading… |  |
+| `register.back` | Back to sign in |  |
+| `register.email_label` | Email |  |
+| `register.name_label` | Display name |  |
+| `register.submit` | Create account |  |
+| `register.failed` | Registration failed. Please try again. |  |
+| `register.expired` | Registration link has expired. Please sign in again. |  |
+| `register.not_found` | Registration state not found or expired. |  |
+| `register.refreshed` | Registration page was refreshed. Please sign in again to continue. |  |
+
+`register.expired` and `register.failed` are the page's texts for a failure that carries no message.
+`register.not_found` and `register.refreshed` are the texts of the errors `authManager.getRegistrationInfo()` throws
+when the registration is gone, which the page shows.
+
+#### Text of the auth manager's errors
+
+When the backend refuses an exchange, a magic link or a registration and sends no message of its own, such as a proxy
+answering 502, or answers with something that is no sign-in, `authManager` throws an error with one of these texts. The
+callback's error state and the register page show it. A message the backend does send is shown instead, as the backend
+worded it. `{status}` is the HTTP status. `server.incomplete` is also what a refresh that returns no session reads.
+
+| Key | English | Placeholders |
+|---|---|---|
+| `server.incomplete` | The server did not complete the sign-in. |  |
+| `server.exchange_failed` | Exchange failed ({status}) | `{status}` |
+| `server.link_failed` | Sign-in failed ({status}) | `{status}` |
+| `server.registration_failed` | Registration failed ({status}) | `{status}` |
+
+#### Text of `<authstack-passkey-register>`
+
+| Key | English | Placeholders |
+|---|---|---|
+| `passkey_register.label` | Add a passkey |  |
+| `passkey_register.added` | Passkey added. Next time, sign in with it. |  |
+
+#### Text of `<authstack-device-manager>`
+
+| Key | English | Placeholders |
+|---|---|---|
+| `device_manager.default_name` | Passkey |  |
+| `device_manager.list_label` | Your passkeys |  |
+| `device_manager.loading` | Loading your passkeys… |  |
+| `device_manager.empty` | You have no passkeys yet. |  |
+| `device_manager.meta` | Added {added} · Last used {lastUsed} | `{added}`, `{lastUsed}` |
+| `device_manager.rename` | Rename |  |
+| `device_manager.rename_label` | Rename {name} | `{name}` |
+| `device_manager.remove` | Remove |  |
+| `device_manager.remove_label` | Remove {name} | `{name}` |
+| `device_manager.name_label` | Name for this passkey |  |
+| `device_manager.name_placeholder` | For example, Work laptop |  |
+| `device_manager.save` | Save |  |
+| `device_manager.cancel` | Cancel |  |
+| `device_manager.confirm_label` | Confirm removing this passkey |  |
+| `device_manager.confirm_warning` | Remove it? Every device it signed in is signed out. |  |
+| `device_manager.keep` | Keep |  |
+| `device_manager.renamed` | Renamed to {name}. | `{name}` |
+| `device_manager.removed` | Removed {name}. | `{name}` |
+
+The `{added}` and `{lastUsed}` dates are written by the browser in the person's own date format. `device_manager.list_label`,
+`.rename_label`, `.remove_label`, `.name_label` and `.confirm_label` are the names a screen reader reads for a control,
+not text on the screen.
+
+#### Text of `<authstack-admin-open>`
+
+| Key | English | Placeholders |
+|---|---|---|
+| `admin_open.label` | AuthStack Admin |  |
 
 ## Styling
 
