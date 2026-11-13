@@ -209,7 +209,8 @@ configure({
 
 An app in several languages keeps one such object per language and passes the one it needs when it starts.
 
-- **A key you leave out keeps its English.**
+- **A key you leave out keeps its English.** So does a text whose key is misspelled: a key the package does not have
+  is ignored.
 - **There are two kinds of key.** A failure code, such as `link_expired`, is the wording for that failure. The text of
   everything else has a key of its own, `<component>.<what>`, such as `callback.back`. The map is flat: a nested object
   makes `configure()` throw a `TypeError` that names the key.
@@ -231,8 +232,9 @@ These are not keys, and stay as they are:
 - The admin pages, which stay English. The `<authstack-admin-open>` button that opens them is a key, `admin_open.label`.
 - The "Powered by AuthStack" credit under the sign-in controls; see [License](/docs/license/).
 - What the page says before `configure()` has run: "AuthStack.configure() has not been called."
-- The error text the backend sends with a refused exchange or registration, which the callback's error state and the
-  register page show as the backend worded it, and the package's notes on a wrong `baseUrl`.
+- The error text the backend sends with a refused exchange, magic link or registration, which the callback's error
+  state and the register page show as the backend worded it.
+- The package's note on a wrong `baseUrl`, and the browser's own error for a request that never reached the backend.
 
 ### Failed sign-ins on the callback screen
 
@@ -346,6 +348,20 @@ for any other failure to send a link.
 `register.expired` and `register.failed` are the page's texts for a failure that carries no message.
 `register.not_found` and `register.refreshed` are the texts of the errors `authManager.getRegistrationInfo()` throws
 when the registration is gone, which the page shows.
+
+#### Text of the auth manager's errors
+
+When the backend refuses an exchange, a magic link or a registration and sends no message of its own, such as a proxy
+answering 502, or answers with something that is no sign-in, `authManager` throws an error with one of these texts. The
+callback's error state and the register page show it. A message the backend does send is shown instead, as the backend
+worded it. `{status}` is the HTTP status.
+
+| Key | English | Placeholders |
+|---|---|---|
+| `server.incomplete` | The server did not complete the sign-in. |  |
+| `server.exchange_failed` | Exchange failed ({status}) | `{status}` |
+| `server.link_failed` | Sign-in failed ({status}) | `{status}` |
+| `server.registration_failed` | Registration failed ({status}) | `{status}` |
 
 #### Text of `<authstack-passkey-register>`
 
