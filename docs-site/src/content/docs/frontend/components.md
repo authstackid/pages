@@ -96,8 +96,9 @@ Failures, where the flow broke and starting again usually works:
 A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal. That includes
 `validation_error`.
 
-The providers the screen offers are the OAuth ones in `signInItems`. It offers no magic-link or passkey item, since
-each needs a form of its own, which this screen does not host: the way back to sign in leads to them.
+The providers the screen offers are the provider items in `signInItems`, OAuth and OIDC alike. It offers no magic-link
+or passkey item, since each needs a form of its own, which this screen does not host: the way back to sign in leads to
+them.
 
 ## `<authstack-register>`
 
