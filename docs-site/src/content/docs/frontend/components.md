@@ -93,8 +93,8 @@ Failures, where the flow broke and starting again usually works:
 | `validation_error` | `/oauth/login` was opened without a provider |
 | `link_expired` | The magic link was already used, has expired, or is unknown. The screen says "This sign-in link has expired or was already used. Please request a new one." |
 
-A code the package does not know is shown with the neutral `callback.failed` wording, never as a refusal. That includes
-`validation_error`. Both are keys you can [replace](#change-the-wording).
+A code the package does not know is shown with the neutral wording of the key `callback.failed`, never as a refusal.
+That includes `validation_error`, which is not a key of its own. You can [replace](#change-the-wording) `callback.failed`.
 
 The providers the screen offers are the provider items in `signInItems`, OAuth and OIDC alike. It offers no magic-link
 or passkey item, since each needs a form of its own, which this screen does not host: the way back to sign in leads to
@@ -235,6 +235,8 @@ These are not keys, and stay as they are:
 - The error text the backend sends with a refused exchange, magic link or registration, which the callback's error
   state and the register page show as the backend worded it.
 - The package's note on a wrong `baseUrl`, and the browser's own error for a request that never reached the backend.
+- The text of a failed refresh, `Refresh failed ({status})`, which no component shows. An app that reads `authManager`
+  or catches `refreshTokens()` gets it.
 
 ### Failed sign-ins on the callback screen
 
@@ -354,7 +356,7 @@ when the registration is gone, which the page shows.
 When the backend refuses an exchange, a magic link or a registration and sends no message of its own, such as a proxy
 answering 502, or answers with something that is no sign-in, `authManager` throws an error with one of these texts. The
 callback's error state and the register page show it. A message the backend does send is shown instead, as the backend
-worded it. `{status}` is the HTTP status.
+worded it. `{status}` is the HTTP status. `server.incomplete` is also what a refresh that returns no session reads.
 
 | Key | English | Placeholders |
 |---|---|---|
