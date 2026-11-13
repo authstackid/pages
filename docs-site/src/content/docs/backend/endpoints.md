@@ -125,7 +125,4 @@ extension's redirect URI instead: by the callback for every code but `token_inva
 | `invalid_name` | 400 | rename | The name is empty, over 64 characters or has a control character |
 | `server_error` | 500 | `/magic-link/send`, `/passkey/register/code` | The backend failed, such as an email it could not build. Nothing is wrong with the request |
 
-`link_expired` has no wording of its own in `<authstack-callback>` yet, so it shows the same message as
-`provider_error`.
-
 The constants are in `AuthStackErrorCodes` in the `AuthStackId.AuthStack.Endpoints` namespace.
