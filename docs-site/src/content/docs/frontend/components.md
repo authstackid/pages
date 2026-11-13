@@ -91,10 +91,13 @@ Failures, where the flow broke and starting again usually works:
 | `provider_error` | The code exchange failed, the provider came back with an error other than a cancel or with no code, or the provider could not be reached to start the sign-in |
 | `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says so, and offers every provider again, that one included |
 | `validation_error` | `/oauth/login` was opened without a provider |
+| `link_expired` | The magic link was already used, has expired, or is unknown. The screen says "This sign-in link has expired or was already used. Please request a new one." |
 
 A code the package does not know is shown with the neutral `provider_error` wording, never as a refusal. That includes
-`validation_error`, and `link_expired`, which a spent or expired magic link brings, so for now a used link reads
-"Sign-in could not be completed. Please try again."
+`validation_error`.
+
+The providers the screen offers are the OAuth ones in `signInItems`. It offers no magic-link or passkey item, since
+each needs a form of its own, which this screen does not host: the way back to sign in leads to them.
 
 ## `<authstack-register>`
 
