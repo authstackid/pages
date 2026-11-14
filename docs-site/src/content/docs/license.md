@@ -1,6 +1,6 @@
 ---
 title: License and attribution
-description: "How AuthStack is licensed, what the LICENSE requires of an app without a license key, how to set the key, and how the Powered by AuthStack credit in the sign-in component works."
+description: "How AuthStack is licensed, what the LICENSE requires of an app without a key, how to set the license key, and how the Powered by AuthStack credit works."
 ---
 
 AuthStack is licensed under the terms in its `LICENSE`, which is also at [authstack.id/license](/license/). This page
@@ -55,7 +55,7 @@ product it was issued for, its major version and its date. The `X-AuthStack` hea
 |---|---|
 | Valid | `ok` |
 | Past its date | `expired` |
-| Not set, unreadable, signed by a key this version of AuthStack does not trust, issued for another product or for another major version | `unregistered` |
+| Not set, unreadable or altered, signed by a key this version of AuthStack does not trust, issued for another product or for another major version | `unregistered` |
 
 - **The date already includes the grace the LICENSE gives.** A Community key works for 7 days after the end of its
   term, and a Professional key for 30. An Enterprise key has no date and is locked to a major version, so it works
