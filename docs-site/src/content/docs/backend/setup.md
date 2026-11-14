@@ -125,6 +125,7 @@ Optional settings, with their defaults:
 |---|---|---|
 | `BackendUrl` | none | The backend's own origin, such as `https://api.example.com`. The base of the callback address you register with each provider, `{BackendUrl}/{prefix}/oauth/callback`, and of the sign-in redirect and the link in a magic-link email when `FrontendUrl` is empty. Required with any OAuth or OIDC provider. An app with passkeys or magic link alone can leave it out when `FrontendUrl` is set |
 | `FrontendUrl` | `BackendUrl` | Where the browser is sent after a provider, and where the link in a magic-link email goes. Set it to the frontend's origin exactly (scheme, host and port); for Vite in development that is the Vite port, not the API's |
+| `LicenseKey` | empty | The license key from the portal, checked once at startup with no network call. With a valid key the `X-AuthStack` header says `ok` and the sign-in component drops its credit. A missing, invalid or expired key is a warning in the log and never stops the app. See [License](/docs/license/#setting-the-license-key) |
 | `JwtAudience` | empty | The access token's `aud` claim |
 | `AccessTokenMinutes` | `15` | Access token lifetime |
 | `SessionIdleMinutes` | `43200` (30 days) | How long a session lasts after its last use. Each `/refresh` extends it |
@@ -199,6 +200,10 @@ options.AddDefaultPolicy(policy => policy
 AuthStack trims a trailing slash from `FrontendUrl`, but this policy reads the setting as written, so it trims too. A
 browser's origin never ends in a slash, so a policy given one matches nothing and every call from the browser fails
 CORS.
+
+The policy needs no `WithExposedHeaders` for AuthStack's own `X-AuthStack` header, which the sign-in component reads
+from a response to decide whether to show its credit: AuthStack adds it to `Access-Control-Expose-Headers` on each of
+its responses, beside whatever your policy exposes. Add `WithExposedHeaders` only for headers of your own.
 
 With a dev-server proxy, as in the [Quick start](/docs/start/quick-start/), the browser sees one origin and needs none.
 

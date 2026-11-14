@@ -8,7 +8,7 @@ License inquiries: license@authstack.id
 
 ## Choosing Your License
 
-AuthStack is available under three license tiers: a free Community License for individuals and qualifying organizations, a Professional License for mid-size commercial use, and an Enterprise License for larger organizations. All license tiers receive the complete auth feature set — OAuth, OIDC, and SAML are available at every tier. Licensing determines the terms of use, not the auth protocols available. The admin area built into the Software is included at every tier, including Community. Management surface add-ons (SCIM provisioning, the Admin Portal for self-service identity provider setup by your customers' IT administrators, and SIEM streaming) are available at the Enterprise tier.
+AuthStack is available under three license tiers: a free Community License for individuals and qualifying organizations, a Professional License for mid-size commercial use, and an Enterprise License for larger organizations. All license tiers receive the complete auth feature set — OAuth, OIDC, SAML, magic link, and passkeys are available at every tier. Licensing determines the terms of use, not the auth protocols available. The admin area built into the Software is included at every tier, including Community. Management surface add-ons (SCIM provisioning, the Admin Portal for self-service identity provider setup by your customers' IT administrators, and SIEM streaming) are available at the Enterprise tier.
 
 ### Definitions
 
@@ -22,7 +22,7 @@ The Software is licensed for use in Production Apps that authenticate the licens
 
 ### Equal Features Across All Tiers
 
-Every user of AuthStack, regardless of license tier, has access to the same library, the same protocol implementations (OAuth, OIDC, SAML), and the same security defaults. Licensing determines the terms of use and access to management surface add-ons, not the auth protocols available.
+Every user of AuthStack, regardless of license tier, has access to the same library, the same protocol implementations (OAuth, OIDC, SAML, magic link, passkeys), and the same security defaults. Licensing determines the terms of use and access to management surface add-ons, not the auth protocols available.
 
 ### Transitive Dependency
 
@@ -100,7 +100,7 @@ If your organization's annual gross revenue exceeds 1,000,000 USD, your rights u
 
 ### License Key Expiration
 
-License keys issued under this license are valid for one year from the date of issuance. Before expiry, a new key must be generated from the portal and deployed in place of the expiring key. A key may be renewed at no cost provided the licensee continues to qualify under this Community License. Use of an expired key is treated as Unregistered Use — all attribution requirements described above apply.
+This Community License runs for a term of one year, and license keys issued under it are valid until 7 days after the end of the term in which they are issued. The term may be renewed from the portal at no cost provided the licensee continues to qualify under this Community License. After each renewal, new keys are generated from the portal and deployed in place of the previous ones. Use of an expired key is treated as Unregistered Use — all attribution requirements described above apply.
 
 ### Governing Law
 
@@ -138,11 +138,11 @@ A separate license is required for each additional Production App in which the l
 
 A license fee is required per Production App for use of the Software in a production environment (as defined above). Evaluation and testing in non-production environments is permitted without a license for a period not exceeding 30 days.
 
-Upon payment, the licensee receives a perpetual license for the version of AuthStack current at the time of purchase, plus one year of updates, new features, and security patches. Continued access to new versions after the first year requires annual renewal. Cancellation of renewal does not affect the perpetual license for the version already held.
+Upon payment, the licensee receives a license for the term of the subscription, covering every version of AuthStack, and every update, new feature, and security patch, released while the subscription is active. The license does not continue after the subscription ends, and it grants no perpetual right to any version.
 
-License keys issued under this license are valid for one year and are renewed automatically upon annual payment. An expired key reverts to Unregistered Use behavior — all attribution requirements described in the Unregistered Use section above apply. A valid key is required to exercise the license grant in any production environment.
+License keys issued under this license are valid until 30 days after the end of the subscription term in which they are issued. The subscription renews automatically upon annual payment; after each renewal, new keys are generated from the portal and deployed in place of the previous ones. An expired key reverts to Unregistered Use behavior — all attribution requirements described in the Unregistered Use section above apply. A valid key is required to exercise the license grant in any production environment.
 
-**Active subscription required.** The license grant is contingent on an active subscription in good standing. A technically valid key does not authorize use of the Software after the subscription has expired or been cancelled. Use of any key following subscription lapse — including keys that remain technically valid — constitutes unauthorized use and a material breach of this Agreement.
+**Active subscription required.** The license grant is contingent on an active subscription in good standing. A subscription renewed within 30 days after its term ends is treated as never having lapsed, including for use during those 30 days. Otherwise, a technically valid key does not authorize use of the Software after the subscription has expired or been cancelled. Use of any key following subscription lapse — including keys that remain technically valid — constitutes unauthorized use and a material breach of this Agreement.
 
 ### Support
 
@@ -212,11 +212,11 @@ A separate license is required for each additional Production App in which the l
 
 A license fee is required per Production App for use of the Software in a production environment (as defined above). Evaluation and testing in non-production environments is permitted without a license for a period not exceeding 30 days.
 
-Upon payment, the licensee receives a perpetual license for the major version of AuthStack current at the time of purchase, plus access to updates, new features, and security patches within that major version for the duration of the active subscription. Cancellation of renewal does not affect the perpetual license for the major version already held.
+Upon payment, the licensee receives a license for the term of the subscription, covering every version of AuthStack, and every update, new feature, and security patch, released while the subscription is active. The license does not continue after the subscription ends, and it grants no perpetual right to any version, whatever keys remain technically valid.
 
 **License keys.** License keys issued under this license are locked to the major version of AuthStack current at the time of generation and carry no date expiry. While the subscription is active and in good standing, the licensee may generate new keys for the current major version from the portal at any time. When a new major version of AuthStack is released, a new key must be generated from the portal to use that version; keys generated for a prior major version continue to function with that version only. The right to generate new keys requires an active subscription; key generation rights terminate upon subscription lapse.
 
-**Active subscription required.** The license grant is contingent on an active subscription in good standing. A technically valid key does not authorize use of the Software after the subscription has expired or been cancelled. Use of any key following subscription lapse — including keys that carry no date expiry and remain technically valid — constitutes unauthorized use and a material breach of this Agreement.
+**Active subscription required.** The license grant is contingent on an active subscription in good standing. A subscription renewed within 60 days after its term ends is treated as never having lapsed, including for use during those 60 days. Otherwise, a technically valid key does not authorize use of the Software after the subscription has expired or been cancelled. Use of any key following subscription lapse — including keys that carry no date expiry and remain technically valid — constitutes unauthorized use and a material breach of this Agreement.
 
 ### Support
 
