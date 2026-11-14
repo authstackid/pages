@@ -1,6 +1,6 @@
 ---
 title: License and attribution
-description: "How AuthStack is licensed, what the LICENSE requires of an app without a license key, and how the Powered by AuthStack credit in the sign-in component works."
+description: "How AuthStack is licensed, what the LICENSE requires of an app without a license key, how to set the key, and how the Powered by AuthStack credit in the sign-in component works."
 ---
 
 AuthStack is licensed under the terms in its `LICENSE`, which is also at [authstack.id/license](/license/). This page
@@ -31,7 +31,41 @@ a license for production, and it carries an attribution requirement that may not
   `expired` with an expired one.
 
 A valid license key lifts both. The LICENSE also limits unregistered use to one active authentication provider, and
-describes how Community keys are obtained.
+describes how Community keys are obtained. That limit is a term of the license: the backend does not enforce it.
+
+## Setting the license key
+
+Put the key from the portal in the backend's `LicenseKey` setting:
+
+```json
+{
+  "AuthStack": {
+    "LicenseKey": "..."
+  }
+}
+```
+
+Keep it out of the file you commit, as with `JwtSecret`: the environment variable `AuthStack__LicenseKey` or a user
+secret works too. See [Backend setup](/docs/backend/setup/#configuration) for the other settings.
+
+The backend checks the key once, when the app starts, and makes no network call. It reads the key's signature, the
+product it was issued for, its major version and its date. The `X-AuthStack` header of every response then says:
+
+| The key | `X-AuthStack` |
+|---|---|
+| Valid | `ok` |
+| Past its date | `expired` |
+| Not set, unreadable, signed by a key this version of AuthStack does not trust, issued for another product or for another major version | `unregistered` |
+
+- **The date already includes the grace the LICENSE gives.** A Community key works for 7 days after the end of its
+  term, and a Professional key for 30. An Enterprise key has no date and is locked to a major version, so it works
+  until a new major version needs a new key.
+- **A key that runs out while the app is up** starts reporting `expired` at its date, with no restart.
+- **A problem with the key is a warning in the log, never a failure.** The app starts and sign-in works either way.
+  The warning says what is wrong, and never prints the key.
+- **Every response of AuthStack's routes carries the header**, errors and redirects included, and AuthStack adds it
+  to `Access-Control-Expose-Headers` so a page on another origin can read it. Your CORS policy needs no entry for it,
+  and the app cannot remove or change it.
 
 ## The credit in the sign-in component
 
