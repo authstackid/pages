@@ -17,34 +17,35 @@ const str = (value) => `<span class="t-val">'${value}'</span>`;
 
 // Each provider in the order the page lists them: its sign-in item, its line in main.ts, and its entry
 // under "Providers" in appsettings.json, cut to its first settings (the providers page in the docs has
-// them all). Social providers come first in the sign-in page, then a divider, then the email-based ones.
+// them all). The sign-in page draws three groups, each after a divider: the social providers' buttons,
+// the magic link's form, then the passkey's button, last.
 const PROVIDERS = [
     {
-        id: 'google', social: true,
+        id: 'google', group: 'social',
         item: { id: 'google', label: 'Google' },
         code: `{ ${key('id')}: ${str('google')}, ${key('label')}: ${str('Google')} },`,
         settings: `${attr('google')}: { ${attr('Type')}: ${val('oidc')}, ${attr('ClientId')}: ${val('…')}, … }`,
     },
     {
-        id: 'github', social: true,
+        id: 'github', group: 'social',
         item: { id: 'github', label: 'GitHub' },
         code: `{ ${key('id')}: ${str('github')}, ${key('label')}: ${str('GitHub')} },`,
         settings: `${attr('github')}: { ${attr('Type')}: ${val('oauth')}, ${attr('ClientId')}: ${val('…')}, … }`,
     },
     {
-        id: 'microsoft', social: true,
+        id: 'microsoft', group: 'social',
         item: { id: 'microsoft', label: 'Microsoft' },
         code: `{ ${key('id')}: ${str('microsoft')}, ${key('label')}: ${str('Microsoft')} },`,
         settings: `${attr('microsoft')}: { ${attr('Type')}: ${val('oidc')}, ${attr('Tenant')}: ${val('…')}, … }`,
     },
     {
-        id: 'magic-link', social: false,
+        id: 'magic-link', group: 'link',
         item: { id: 'magic-link' },
         code: `{ ${key('id')}: ${str('magic-link')} },`,
         settings: `${attr('magic-link')}: { ${attr('FromAddress')}: ${val('…')}, ${attr('Sender')}: { … } }`,
     },
     {
-        id: 'passkey', social: false,
+        id: 'passkey', group: 'passkey',
         item: { id: 'passkey' },
         code: `{ ${key('id')}: ${str('passkey')} },`,
         settings: `${attr('passkey')}: { ${attr('RelyingPartyId')}: ${val('…')}, … }`,
@@ -74,8 +75,9 @@ window.fetch = (input, init) =>
     }));
 };
 
-// The passkey item would start the browser's autofill against the backend this page doesn't have, and
-// show its error when that fails. Reporting no autofill keeps it to its button and its email form.
+// Beside a magic link, the passkey item would start the browser's autofill in the link's field against
+// the backend this page doesn't have, and show its error when that fails. Reporting no autofill keeps it
+// to its button.
 if (typeof window.PublicKeyCredential === 'function')
 {
     window.PublicKeyCredential.isConditionalMediationAvailable = () => Promise.resolve(false);
@@ -87,13 +89,13 @@ const settingsBody = document.querySelector('[data-try-settings]');
 const itemsBody = document.querySelector('[data-try-items]');
 const toggles = [...document.querySelectorAll('[data-provider]')];
 
-// The sign-in items for these providers: the social ones, a divider when both kinds are there, the rest.
-const entriesFor = (chosen) =>
-{
-    const social = chosen.filter((p) => p.social);
-    const byEmail = chosen.filter((p) => !p.social);
-    return social.length && byEmail.length ? [...social, { id: 'divider', ...DIVIDER }, ...byEmail] : chosen;
-};
+// The sign-in items for these providers: the social ones, the magic link, the passkey, with a divider
+// between each two groups that are there. Each divider has its own key, for marking a line as new.
+const GROUPS = ['social', 'link', 'passkey'];
+const entriesFor = (chosen) => GROUPS
+    .map((group) => chosen.filter((p) => p.group === group))
+    .filter((members) => members.length)
+    .flatMap((members, i) => (i === 0 ? members : [{ id: `divider-${i}`, ...DIVIDER }, ...members]));
 
 // A component reads the configuration when it renders, so each change configures and draws a new one.
 const signInFor = (entries) =>
@@ -188,17 +190,19 @@ if (host && ghost && settingsBody && itemsBody && window.AuthStack)
     };
 
     // Each snippet keeps the lines it has with every provider on: the five above and below the providers in
-    // appsettings.json, and the six round the items in main.ts, with the divider.
+    // appsettings.json, and in main.ts the five round the items and the two dividers.
     settingsBody.style.minHeight = `${PROVIDERS.length + 5}lh`;
-    itemsBody.style.minHeight = `${PROVIDERS.length + 6}lh`;
+    itemsBody.style.minHeight = `${PROVIDERS.length + 7}lh`;
 
     for (const toggle of toggles)
     {
         toggle.addEventListener('click', () =>
         {
             const on = toggle.getAttribute('aria-pressed') === 'true';
-            // The page keeps one provider at least: a sign-in page with none has nothing to show.
-            if (on && toggles.filter((t) => t.getAttribute('aria-pressed') === 'true').length === 1) return;
+            // The page keeps one provider other than the passkey on, as AuthStack does: a person signs in
+            // that way first, which proves their address, then adds a passkey.
+            const others = toggles.filter((t) => t.dataset.provider !== 'passkey' && t.getAttribute('aria-pressed') === 'true');
+            if (on && toggle.dataset.provider !== 'passkey' && others.length === 1) return;
             toggle.setAttribute('aria-pressed', String(!on));
             draw();
         });

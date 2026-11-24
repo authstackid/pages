@@ -13,8 +13,7 @@
 }
 
 .authstack-sign-in__btn,
-.authstack-sign-in__ml-submit,
-.authstack-passkey__submit {
+.authstack-sign-in__ml-submit {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -33,21 +32,16 @@
     transition: border-color .15s;
 }
 .authstack-sign-in__btn:hover,
-.authstack-sign-in__ml-submit:hover,
-.authstack-passkey__submit:hover { border-color: var(--text-subtle); }
+.authstack-sign-in__ml-submit:hover { border-color: var(--text-subtle); }
 .authstack-sign-in__icon { width: 1.125rem; height: 1.125rem; flex: none; }
 
-/* The magic link form and the passkey item: a labelled email field over a button. */
+/* The magic link form, a labelled email field over a button, and the passkey item, a button. */
 .authstack-sign-in__ml,
-.authstack-passkey,
 authstack-passkey-sign-in,
 [data-tag="authstack-passkey-sign-in"] { display: flex; flex-direction: column; gap: 0.75rem; }
-.authstack-sign-in__ml-field,
-.authstack-passkey__field { display: flex; flex-direction: column; gap: 0.375rem; text-align: left; }
-.authstack-sign-in__ml-label,
-.authstack-passkey__label { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); }
-.authstack-sign-in__ml-input,
-.authstack-passkey__input {
+.authstack-sign-in__ml-field { display: flex; flex-direction: column; gap: 0.375rem; text-align: left; }
+.authstack-sign-in__ml-label { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); }
+.authstack-sign-in__ml-input {
     width: 100%;
     box-sizing: border-box;
     padding: 0.6875rem 0.875rem;
@@ -58,8 +52,7 @@ authstack-passkey-sign-in,
     border: 1px solid var(--border);
     border-radius: 8px;
 }
-.authstack-sign-in__ml-input::placeholder,
-.authstack-passkey__input::placeholder { color: var(--text-subtle); }
+.authstack-sign-in__ml-input::placeholder { color: var(--text-subtle); }
 div.authstack-sign-in__divider {
     display: flex;
     align-items: center;
