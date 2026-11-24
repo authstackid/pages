@@ -1,18 +1,60 @@
-// The demo in the home page's hero: a switch between ways to sign in, with the backend and the frontend of each
-// on the left (its config, and the code that uses it) and the sign-in they make on the right, the result. The
-// sign-in is the real <authstack-sign-in>, from the UI package's UMD bundle (authstack-ui.umd.js), configured
-// here and drawn inert.
+// The home page's "Get sign-in running in minutes": provider toggles that write the two snippets beside
+// them, appsettings.json and main.ts, and draw the real <authstack-sign-in> from the same list. The
+// component comes from the UI package's UMD bundle (authstack-ui.umd.js) and is drawn inert.
 //
 // The component asks its backend for the licence state when it mounts, and asks to refresh a session.
 // There is no backend behind a marketing page, so the requests under PREVIEW_BASE are answered here,
 // carrying the header a licensed backend sets, and nothing leaves the page. Every other request goes
-// where it was going. A click does nothing: the container is inert, and a capture-phase handler covers
+// where it was going. A click does nothing: the preview is inert, and a capture-phase handler covers
 // a browser that does not know `inert`.
-//
-// The page holds every config and note in its HTML, so a reader without script sees them all. This file
-// turns them into tabs: the `js` class set in the head hides all but the active one.
 
 const PREVIEW_BASE = '/preview';
+
+const attr = (name) => `<span class="t-attr">"${name}"</span>`;
+const val = (value) => `<span class="t-val">"${value}"</span>`;
+const key = (name) => `<span class="t-attr">${name}</span>`;
+const str = (value) => `<span class="t-val">'${value}'</span>`;
+
+// Each provider in the order the page lists them: its sign-in item, its line in main.ts, and its entry
+// under "Providers" in appsettings.json, cut to its first settings (the providers page in the docs has
+// them all). Social providers come first in the sign-in page, then a divider, then the email-based ones.
+const PROVIDERS = [
+    {
+        id: 'google', social: true,
+        item: { id: 'google', label: 'Google' },
+        code: `{ ${key('id')}: ${str('google')}, ${key('label')}: ${str('Google')} },`,
+        settings: `${attr('google')}: { ${attr('Type')}: ${val('oidc')}, ${attr('ClientId')}: ${val('…')}, … }`,
+    },
+    {
+        id: 'github', social: true,
+        item: { id: 'github', label: 'GitHub' },
+        code: `{ ${key('id')}: ${str('github')}, ${key('label')}: ${str('GitHub')} },`,
+        settings: `${attr('github')}: { ${attr('Type')}: ${val('oauth')}, ${attr('ClientId')}: ${val('…')}, … }`,
+    },
+    {
+        id: 'microsoft', social: true,
+        item: { id: 'microsoft', label: 'Microsoft' },
+        code: `{ ${key('id')}: ${str('microsoft')}, ${key('label')}: ${str('Microsoft')} },`,
+        settings: `${attr('microsoft')}: { ${attr('Type')}: ${val('oidc')}, ${attr('Tenant')}: ${val('…')}, … }`,
+    },
+    {
+        id: 'magic-link', social: false,
+        item: { id: 'magic-link' },
+        code: `{ ${key('id')}: ${str('magic-link')} },`,
+        settings: `${attr('magic-link')}: { ${attr('FromAddress')}: ${val('…')}, ${attr('Sender')}: { … } }`,
+    },
+    {
+        id: 'passkey', social: false,
+        item: { id: 'passkey' },
+        code: `{ ${key('id')}: ${str('passkey')} },`,
+        settings: `${attr('passkey')}: { ${attr('RelyingPartyId')}: ${val('…')}, … }`,
+    },
+];
+
+const DIVIDER = {
+    item: { type: 'divider', label: 'or' },
+    code: `{ ${key('type')}: ${str('divider')}, ${key('label')}: ${str('or')} },`,
+};
 
 const realFetch = window.fetch.bind(window);
 
@@ -32,123 +74,142 @@ window.fetch = (input, init) =>
     }));
 };
 
-// The sign-in items of each way, by the `data-method` of its tab. Keep them in step with the frontend config
-// beside each one (index.html, main.ts), and a provider's id with the key of its block in the backend config. SAML and passkeys are not in
-// the package yet, so their buttons are the generic provider button with an icon of the page's own.
-const SIGN_IN_ITEMS = {
-    'magic-link': [
-        { id: 'magic-link', submitLabel: 'Send sign-in link' },
-    ],
-    social: [
-        { id: 'google', label: 'Sign in with Google' },
-        { id: 'github', label: 'Sign in with GitHub' },
-        { id: 'microsoft', label: 'Sign in with Microsoft' },
-    ],
-    saml: [
-        { id: 'okta', label: 'Sign in with SSO', icon: '/assets/images/sso.svg' },
-    ],
-    passkey: [
-        { id: 'passkey', label: 'Sign in with a passkey', icon: '/assets/images/passkey.svg' },
-    ],
-};
-
-const demo = document.querySelector('[data-demo]');
-const host = document.querySelector('[data-hero-preview]');
-const tabs = demo ? [...demo.querySelectorAll('[role="tab"]')] : [];
-
-/**
- * Types an address into the magic link's form, so the preview shows it filled in with its button ready,
- * as the component does when the field has something in it.
- *
- * @param {HTMLElement} signIn - the mounted <authstack-sign-in>.
- */
-async function fillEmail(signIn)
+// The passkey item would start the browser's autofill against the backend this page doesn't have, and
+// show its error when that fails. Reporting no autofill keeps it to its button and its email form.
+if (typeof window.PublicKeyCredential === 'function')
 {
-    await signIn.updateComplete;
-    const email = signIn.querySelector('input[type="email"]');
-    if (!email) return;
-
-    email.value = 'ada@example.com';
-    email.dispatchEvent(new Event('input', { bubbles: true }));
+    window.PublicKeyCredential.isConditionalMediationAvailable = () => Promise.resolve(false);
 }
 
-/**
- * Draws the sign-in of one way into the preview, a new element each time: the component reads its
- * configuration as it mounts, so it is configured first.
- *
- * @param {string} method - a key of SIGN_IN_ITEMS.
- */
-function drawSignIn(method)
+const host = document.querySelector('[data-hero-preview]');
+const ghost = document.querySelector('[data-try-ghost]');
+const settingsBody = document.querySelector('[data-try-settings]');
+const itemsBody = document.querySelector('[data-try-items]');
+const toggles = [...document.querySelectorAll('[data-provider]')];
+
+// The sign-in items for these providers: the social ones, a divider when both kinds are there, the rest.
+const entriesFor = (chosen) =>
+{
+    const social = chosen.filter((p) => p.social);
+    const byEmail = chosen.filter((p) => !p.social);
+    return social.length && byEmail.length ? [...social, { id: 'divider', ...DIVIDER }, ...byEmail] : chosen;
+};
+
+// A component reads the configuration when it renders, so each change configures and draws a new one.
+const signInFor = (entries) =>
 {
     window.AuthStack.configure({
         baseUrl: PREVIEW_BASE,
         mode: 'mpa',
         redirects: { signedIn: '/', register: '/', registered: '/' },
-        signInItems: SIGN_IN_ITEMS[method],
+        signInItems: entries.map((e) => e.item),
     });
-
     const signIn = document.createElement('authstack-sign-in');
     signIn.setAttribute('no-redirect', '');
     signIn.className = 'rl-column rl-gap-m';
-    host.replaceChildren(signIn);
-    if (method === 'magic-link') fillEmail(signIn);
-}
+    return signIn;
+};
 
-/**
- * Shows one way: its tab selected, its config and note the active ones, and its sign-in in the preview.
- *
- * @param {string} method - the `data-method` of a tab.
- */
-function select(method)
+// Until an element and everything it drew have rendered, licence answer included.
+const settled = async (element) =>
 {
-    for (const tab of tabs)
+    for (let pass = 0; pass < 3; pass++)
     {
-        const selected = tab.dataset.method === method;
-        tab.setAttribute('aria-selected', String(selected));
-        tab.tabIndex = selected ? 0 : -1;
+        await element.updateComplete;
+        await Promise.all([...element.querySelectorAll('*')].map((child) => child.updateComplete).filter(Boolean));
+        await new Promise((resolve) => requestAnimationFrame(resolve));
     }
+};
 
-    for (const part of demo.querySelectorAll('.demo-panel, .demo-note'))
-    {
-        part.classList.toggle('is-active', part.dataset.method === method);
-    }
-
-    if (host && window.AuthStack) drawSignIn(method);
-}
-
-/**
- * Moves from the focused tab with the arrow keys, as the tabs pattern asks, and selects the one it lands on.
- *
- * @param {KeyboardEvent} event
- */
-function moveBetweenTabs(event)
+// A copy of what a component drew that never renders again: each custom element becomes a div with its
+// classes and the tag name in data-tag, and ids go, so none is used twice on the page.
+const freeze = (node) =>
 {
-    const from = tabs.indexOf(document.activeElement);
-    const steps = { ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: tabs.length - 1 };
-    if (from < 0 || !(event.key in steps)) return;
-
-    event.preventDefault();
-    const next = tabs[(steps[event.key] + tabs.length) % tabs.length];
-    next.focus();
-    select(next.dataset.method);
-}
-
-if (demo)
-{
-    for (const tab of tabs)
+    if (node.nodeType !== Node.ELEMENT_NODE) return node.cloneNode(false);
+    const custom = node.localName.includes('-');
+    const copy = custom ? document.createElement('div') : node.cloneNode(false);
+    if (custom)
     {
-        tab.addEventListener('click', () => select(tab.dataset.method));
+        copy.className = node.className;
+        copy.dataset.tag = node.localName;
     }
-    demo.querySelector('[role="tablist"]').addEventListener('keydown', moveBetweenTabs);
+    copy.removeAttribute('id');
+    for (const child of node.childNodes) copy.appendChild(freeze(child));
+    return copy;
+};
 
-    if (host)
+if (host && ghost && settingsBody && itemsBody && window.AuthStack)
+{
+    host.addEventListener('click', (event) =>
     {
-        host.addEventListener('click', (event) =>
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+
+    // The keys of the lines drawn last time, so a line that is new can be marked as it appears.
+    let shown = null;
+
+    const line = (keyName, html) => ({ keyName, html });
+    const render = (body, lines) =>
+    {
+        body.innerHTML = lines
+            .map(({ keyName, html }) =>
+            {
+                const isNew = shown !== null && keyName !== null && !shown.has(keyName);
+                return `<span class="try-line${isNew ? ' try-line--new' : ''}">${html}</span>`;
+            })
+            .join('');
+    };
+
+    const draw = () =>
+    {
+        const chosen = PROVIDERS.filter((p) =>
+            toggles.find((t) => t.dataset.provider === p.id)?.getAttribute('aria-pressed') === 'true');
+        const entries = entriesFor(chosen);
+
+        render(settingsBody, [
+            line(null, `${attr('AuthStack')}: {`),
+            line(null, `    <span class="t-cmt">// JwtSecret, JwtIssuer, BackendUrl, FrontendUrl</span>`),
+            line(null, `    ${attr('Providers')}: {`),
+            ...chosen.map((p, i) => line(p.id, `        ${p.settings}${i < chosen.length - 1 ? ',' : ''}`)),
+            line(null, '    }'),
+            line(null, '}'),
+        ]);
+        render(itemsBody, [
+            line(null, 'configure({'),
+            line(null, `    <span class="t-cmt">// baseUrl and redirects</span>`),
+            line(null, `    ${key('signInItems')}: [`),
+            ...entries.map((e) => line(e.id, `        ${e.code}`)),
+            line(null, '    ],'),
+            line(null, '});'),
+        ]);
+        shown = new Set(entries.map((e) => e.id));
+        host.replaceChildren(signInFor(entries));
+    };
+
+    // Each snippet keeps the lines it has with every provider on: the five above and below the providers in
+    // appsettings.json, and the six round the items in main.ts, with the divider.
+    settingsBody.style.minHeight = `${PROVIDERS.length + 5}lh`;
+    itemsBody.style.minHeight = `${PROVIDERS.length + 6}lh`;
+
+    for (const toggle of toggles)
+    {
+        toggle.addEventListener('click', () =>
         {
-            event.preventDefault();
-            event.stopPropagation();
-        }, true);
+            const on = toggle.getAttribute('aria-pressed') === 'true';
+            // The page keeps one provider at least: a sign-in page with none has nothing to show.
+            if (on && toggles.filter((t) => t.getAttribute('aria-pressed') === 'true').length === 1) return;
+            toggle.setAttribute('aria-pressed', String(!on));
+            draw();
+        });
     }
 
-    select(tabs.find((tab) => tab.getAttribute('aria-selected') === 'true').dataset.method);
+    // The sign-in page with every provider on, drawn out of sight and frozen, holds the stage at its height
+    // at any width. Then the chosen providers are drawn over it.
+    const everything = signInFor(entriesFor(PROVIDERS));
+    ghost.replaceChildren(everything);
+    settled(everything)
+        .then(() => ghost.replaceChildren(...[...everything.childNodes].map(freeze)))
+        .catch(() => ghost.replaceChildren())
+        .finally(draw);
 }

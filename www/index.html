@@ -54,181 +54,56 @@
                         <div class="sdk-item">
                             <svg class="sdk-icon-fa sdk-icon-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="currentColor" aria-hidden="true"><path d="M278.7 64.7C296 68.4 307 85.4 303.3 102.7L284.2 192L410.7 192L432.7 89.3C436.4 72 453.4 61 470.7 64.7C488 68.4 499 85.4 495.3 102.7L476.2 192L544 192C561.7 192 576 206.3 576 224C576 241.7 561.7 256 544 256L462.4 256L435 384L502.8 384C520.5 384 534.8 398.3 534.8 416C534.8 433.7 520.5 448 502.8 448L421.2 448L399.2 550.7C395.5 568 378.5 579 361.2 575.3C343.9 571.6 332.9 554.6 336.6 537.3L355.7 448L229.2 448L207.2 550.7C203.5 568 186.5 579 169.2 575.3C151.9 571.6 140.9 554.6 144.6 537.3L163.8 448L96 448C78.3 448 64 433.7 64 416C64 398.3 78.3 384 96 384L177.6 384L205 256L137.2 256C119.5 256 105.2 241.7 105.2 224C105.2 206.3 119.5 192 137.2 192L218.8 192L240.8 89.3C244.4 72 261.4 61 278.7 64.7zM270.4 256L243 384L369.5 384L396.9 256L270.4 256z"/></svg>
                             <span class="sdk-item-name">ASP.NET Core</span>
-                            <span class="sdk-item-links">AuthStackId.AuthStack</span>
+                            <span class="sdk-item-links">
+                                <a href="https://www.nuget.org/packages/AuthStackId.AuthStack" target="_blank" rel="noopener noreferrer">NuGet</a>
+                            </span>
                         </div>
                         <div class="sdk-item">
                             <svg class="sdk-icon-fa sdk-icon-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="currentColor" aria-hidden="true"><path d="M392.8 65.2C375.8 60.3 358.1 70.2 353.2 87.2L225.2 535.2C220.3 552.2 230.2 569.9 247.2 574.8C264.2 579.7 281.9 569.8 286.8 552.8L414.8 104.8C419.7 87.8 409.8 70.1 392.8 65.2zM457.4 201.3C444.9 213.8 444.9 234.1 457.4 246.6L530.8 320L457.4 393.4C444.9 405.9 444.9 426.2 457.4 438.7C469.9 451.2 490.2 451.2 502.7 438.7L598.7 342.7C611.2 330.2 611.2 309.9 598.7 297.4L502.7 201.4C490.2 188.9 469.9 188.9 457.4 201.4zM182.7 201.3C170.2 188.8 149.9 188.8 137.4 201.3L41.4 297.3C28.9 309.8 28.9 330.1 41.4 342.6L137.4 438.6C149.9 451.1 170.2 451.1 182.7 438.6C195.2 426.1 195.2 405.8 182.7 393.3L109.3 320L182.6 246.6C195.1 234.1 195.1 213.8 182.6 201.3z"/></svg>
                             <span class="sdk-item-name">Web components</span>
-                            <span class="sdk-item-links">@authstackid/authstack-ui</span>
+                            <span class="sdk-item-links">
+                                <a href="https://www.npmjs.com/package/@authstackid/authstack-ui" target="_blank" rel="noopener noreferrer">npm</a>
+                            </span>
                         </div>
                     </div>
                 </div>
 
                 <div class="rl-column rl-gap-l rl-align-center rl-text-center">
-                    <div class="rl-text-m hero-note">Demo: pick a way to sign in, and see the backend, the frontend and the result</div>
+                    <h2 class="section-title section-title--sub">Get sign-in running in minutes</h2>
+                    <p class="hero-note">Pick your providers. The config and the sign-in page follow.</p>
                 </div>
 
-                <div class="rl-column rl-gap-l" data-demo>
-                    <div class="demo-tabs rl-row rl-gap-s rl-justify-center" role="tablist" aria-label="Way to sign in">
-                        <button type="button" class="demo-tab" role="tab" id="demo-tab-magic-link" aria-controls="demo-backend-magic-link demo-frontend-magic-link" aria-selected="true" data-method="magic-link">Magic link</button>
-                        <button type="button" class="demo-tab" role="tab" id="demo-tab-social" aria-controls="demo-backend-social demo-frontend-social" aria-selected="false" tabindex="-1" data-method="social">Social sign-in</button>
-                        <button type="button" class="demo-tab" role="tab" id="demo-tab-saml" aria-controls="demo-backend-saml demo-frontend-saml" aria-selected="false" tabindex="-1" data-method="saml">SSO (SAML) <span class="demo-soon">Soon</span></button>
-                        <button type="button" class="demo-tab" role="tab" id="demo-tab-passkey" aria-controls="demo-backend-passkey demo-frontend-passkey" aria-selected="false" tabindex="-1" data-method="passkey">Passkeys <span class="demo-soon">Soon</span></button>
+                <div class="rl-column rl-gap-l try">
+                    <div class="rl-row rl-gap-s rl-justify-center" role="group" aria-label="Providers">
+                        <button type="button" class="try-toggle" data-provider="google" aria-pressed="true">Google</button>
+                        <button type="button" class="try-toggle" data-provider="github" aria-pressed="true">GitHub</button>
+                        <button type="button" class="try-toggle" data-provider="microsoft" aria-pressed="false">Microsoft</button>
+                        <button type="button" class="try-toggle" data-provider="magic-link" aria-pressed="false">Magic link</button>
+                        <button type="button" class="try-toggle" data-provider="passkey" aria-pressed="false">Passkey</button>
                     </div>
 
-                    <div class="rl-row rl-align-start rl-gap-l">
-                        <div class="rl-column rl-gap-l demo-code">
-                            <div class="code-window">
-                                <div class="code-titlebar"><span class="demo-side" id="demo-side-backend">Backend</span><span class="code-filename">appsettings.json</span></div>
-                                <div class="code-body demo-panel is-active" role="tabpanel" id="demo-backend-magic-link" aria-labelledby="demo-tab-magic-link demo-side-backend" tabindex="0" data-method="magic-link">{
-    <span class="t-attr">"AuthStack"</span>: {
-        <span class="t-attr">"JwtSecret"</span>: <span class="t-val">"a-random-string-at-least-32-chars"</span>,
-        <span class="t-attr">"JwtIssuer"</span>: <span class="t-val">"https://api.example.com"</span>,
-        <span class="t-attr">"BackendUrl"</span>: <span class="t-val">"https://api.example.com"</span>,
-        <span class="t-attr">"FrontendUrl"</span>: <span class="t-val">"https://app.example.com"</span>,
-        <span class="t-attr">"Providers"</span>: {
-            <span class="t-attr">"magic-link"</span>: {
-                <span class="t-attr">"FromAddress"</span>: <span class="t-val">"sign-in@example.com"</span>,
-                <span class="t-attr">"Sender"</span>: {
-                    <span class="t-attr">"Type"</span>: <span class="t-val">"smtp"</span>,
-                    <span class="t-attr">"Host"</span>: <span class="t-val">"smtp.example.com"</span>,
-                    <span class="t-attr">"Username"</span>: <span class="t-val">"…"</span>,
-                    <span class="t-attr">"Password"</span>: <span class="t-val">"…"</span>
-                }
-            }
-        }
-    }
-}</div>
-                                <div class="code-body demo-panel" role="tabpanel" id="demo-backend-social" aria-labelledby="demo-tab-social demo-side-backend" tabindex="0" data-method="social">{
-    <span class="t-attr">"AuthStack"</span>: {
-        <span class="t-attr">"JwtSecret"</span>: <span class="t-val">"a-random-string-at-least-32-chars"</span>,
-        <span class="t-attr">"JwtIssuer"</span>: <span class="t-val">"https://api.example.com"</span>,
-        <span class="t-attr">"BackendUrl"</span>: <span class="t-val">"https://api.example.com"</span>,
-        <span class="t-attr">"FrontendUrl"</span>: <span class="t-val">"https://app.example.com"</span>,
-        <span class="t-attr">"Providers"</span>: {
-            <span class="t-attr">"google"</span>: {
-                <span class="t-attr">"Type"</span>: <span class="t-val">"oidc"</span>,
-                <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,
-                <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span>
-            },
-            <span class="t-attr">"github"</span>: {
-                <span class="t-attr">"Type"</span>: <span class="t-val">"oauth"</span>,
-                <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,
-                <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span>
-            },
-            <span class="t-attr">"microsoft"</span>: {
-                <span class="t-attr">"Type"</span>: <span class="t-val">"oidc"</span>,
-                <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,
-                <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span>,
-                <span class="t-attr">"Tenant"</span>: <span class="t-val">"common"</span>,
-                <span class="t-attr">"EmailTrust"</span>: [<span class="t-val">"DomainOwnerVerified"</span>, <span class="t-val">"TenantRestricted"</span>]
-            }
-        }
-    }
-}</div>
-                                <div class="code-body demo-panel" role="tabpanel" id="demo-backend-saml" aria-labelledby="demo-tab-saml demo-side-backend" tabindex="0" data-method="saml">{
-    <span class="t-attr">"AuthStack"</span>: {
-        <span class="t-attr">"JwtSecret"</span>: <span class="t-val">"a-random-string-at-least-32-chars"</span>,
-        <span class="t-attr">"JwtIssuer"</span>: <span class="t-val">"https://api.example.com"</span>,
-        <span class="t-attr">"FrontendUrl"</span>: <span class="t-val">"https://app.example.com"</span>,
-        <span class="t-attr">"Providers"</span>: {
-            <span class="t-cmt">// Coming soon: the package has no SAML yet</span>
-            <span class="t-attr">"okta"</span>: {
-                <span class="t-attr">"Type"</span>: <span class="t-val">"saml"</span>,
-                <span class="t-attr">"MetadataAddress"</span>: <span class="t-val">"https://idp.example.com/metadata"</span>
-            }
-        }
-    }
-}</div>
-                                <div class="code-body demo-panel" role="tabpanel" id="demo-backend-passkey" aria-labelledby="demo-tab-passkey demo-side-backend" tabindex="0" data-method="passkey">{
-    <span class="t-attr">"AuthStack"</span>: {
-        <span class="t-attr">"JwtSecret"</span>: <span class="t-val">"a-random-string-at-least-32-chars"</span>,
-        <span class="t-attr">"JwtIssuer"</span>: <span class="t-val">"https://api.example.com"</span>,
-        <span class="t-attr">"FrontendUrl"</span>: <span class="t-val">"https://app.example.com"</span>,
-        <span class="t-attr">"Providers"</span>: {
-            <span class="t-cmt">// Coming soon: the package has no passkeys yet</span>
-            <span class="t-attr">"passkey"</span>: {
-                <span class="t-attr">"Type"</span>: <span class="t-val">"passkey"</span>,
-                <span class="t-attr">"RelyingPartyId"</span>: <span class="t-val">"example.com"</span>,
-                <span class="t-attr">"RelyingPartyName"</span>: <span class="t-val">"Example"</span>
-            }
-        }
-    }
-}</div>
-                                <div class="code-titlebar demo-file"><span class="code-filename">Program.cs</span></div>
-                                <div class="code-body demo-use" role="group" aria-label="Program.cs" tabindex="0">builder.Services.AddAuthStack(builder.Configuration)
-    .AddInMemoryStores();
-
-var app = builder.Build();
-app.MapOAuthRoutes(<span class="t-val">"authstack"</span>);</div>
-                            </div>
-
-                            <div class="code-window">
-                                <div class="code-titlebar"><span class="demo-side" id="demo-side-frontend">Frontend</span><span class="code-filename">main.ts</span></div>
-                                <div class="code-body demo-panel is-active" role="tabpanel" id="demo-frontend-magic-link" aria-labelledby="demo-tab-magic-link demo-side-frontend" tabindex="0" data-method="magic-link">import { configure } from <span class="t-val">'@authstackid/authstack-ui'</span>;
-import <span class="t-val">'@authstackid/authstack-ui/sign-in'</span>;
-
-configure({
-    <span class="t-attr">baseUrl</span>: <span class="t-val">'/authstack'</span>,
-    <span class="t-attr">redirects</span>: { <span class="t-attr">signedIn</span>: <span class="t-val">'/'</span>, <span class="t-attr">register</span>: <span class="t-val">'/register'</span>, <span class="t-attr">registered</span>: <span class="t-val">'/'</span> },
-    <span class="t-attr">signInItems</span>: [
-        { <span class="t-attr">id</span>: <span class="t-val">'magic-link'</span>, <span class="t-attr">submitLabel</span>: <span class="t-val">'Send sign-in link'</span> },
-    ],
-});</div>
-                                <div class="code-body demo-panel" role="tabpanel" id="demo-frontend-social" aria-labelledby="demo-tab-social demo-side-frontend" tabindex="0" data-method="social">import { configure } from <span class="t-val">'@authstackid/authstack-ui'</span>;
-import <span class="t-val">'@authstackid/authstack-ui/sign-in'</span>;
-
-configure({
-    <span class="t-attr">baseUrl</span>: <span class="t-val">'/authstack'</span>,
-    <span class="t-attr">redirects</span>: { <span class="t-attr">signedIn</span>: <span class="t-val">'/'</span>, <span class="t-attr">register</span>: <span class="t-val">'/register'</span>, <span class="t-attr">registered</span>: <span class="t-val">'/'</span> },
-    <span class="t-attr">signInItems</span>: [
-        { <span class="t-attr">id</span>: <span class="t-val">'google'</span>, <span class="t-attr">label</span>: <span class="t-val">'Sign in with Google'</span> },
-        { <span class="t-attr">id</span>: <span class="t-val">'github'</span>, <span class="t-attr">label</span>: <span class="t-val">'Sign in with GitHub'</span> },
-        { <span class="t-attr">id</span>: <span class="t-val">'microsoft'</span>, <span class="t-attr">label</span>: <span class="t-val">'Sign in with Microsoft'</span> },
-    ],
-});</div>
-                                <div class="code-body demo-panel" role="tabpanel" id="demo-frontend-saml" aria-labelledby="demo-tab-saml demo-side-frontend" tabindex="0" data-method="saml">import { configure } from <span class="t-val">'@authstackid/authstack-ui'</span>;
-import <span class="t-val">'@authstackid/authstack-ui/sign-in'</span>;
-
-configure({
-    <span class="t-attr">baseUrl</span>: <span class="t-val">'/authstack'</span>,
-    <span class="t-attr">redirects</span>: { <span class="t-attr">signedIn</span>: <span class="t-val">'/'</span>, <span class="t-attr">register</span>: <span class="t-val">'/register'</span>, <span class="t-attr">registered</span>: <span class="t-val">'/'</span> },
-    <span class="t-attr">signInItems</span>: [
-        {
-            <span class="t-attr">id</span>: <span class="t-val">'okta'</span>,
-            <span class="t-attr">label</span>: <span class="t-val">'Sign in with SSO'</span>,
-            <span class="t-attr">icon</span>: <span class="t-val">'/icons/sso.svg'</span>,
-        },
-    ],
-});</div>
-                                <div class="code-body demo-panel" role="tabpanel" id="demo-frontend-passkey" aria-labelledby="demo-tab-passkey demo-side-frontend" tabindex="0" data-method="passkey">import { configure } from <span class="t-val">'@authstackid/authstack-ui'</span>;
-import <span class="t-val">'@authstackid/authstack-ui/sign-in'</span>;
-
-configure({
-    <span class="t-attr">baseUrl</span>: <span class="t-val">'/authstack'</span>,
-    <span class="t-attr">redirects</span>: { <span class="t-attr">signedIn</span>: <span class="t-val">'/'</span>, <span class="t-attr">register</span>: <span class="t-val">'/register'</span>, <span class="t-attr">registered</span>: <span class="t-val">'/'</span> },
-    <span class="t-attr">signInItems</span>: [
-        {
-            <span class="t-attr">id</span>: <span class="t-val">'passkey'</span>,
-            <span class="t-attr">label</span>: <span class="t-val">'Sign in with a passkey'</span>,
-            <span class="t-attr">icon</span>: <span class="t-val">'/icons/passkey.svg'</span>,
-        },
-    ],
-});</div>
-                                <div class="code-titlebar demo-file"><span class="code-filename">sign-in.html</span></div>
-                                <div class="code-body demo-use" role="group" aria-label="sign-in.html" tabindex="0"><span class="t-tag">&lt;authstack-sign-in&gt;&lt;/authstack-sign-in&gt;</span></div>
-                            </div>
+                    <div class="rl-grid rl-grid-fit-2xl rl-gap-l try-panes">
+                        <div class="code-window try-code">
+                            <div class="code-titlebar"><span class="code-filename">appsettings.json</span></div>
+                            <div class="code-body" role="group" aria-label="appsettings.json" tabindex="0" data-try-settings><span class="try-line"><span class="t-attr">"AuthStack"</span>: {</span><span class="try-line">    <span class="t-cmt">// JwtSecret, JwtIssuer, BackendUrl, FrontendUrl</span></span><span class="try-line">    <span class="t-attr">"Providers"</span>: {</span><span class="try-line">        <span class="t-attr">"google"</span>: { <span class="t-attr">"Type"</span>: <span class="t-val">"oidc"</span>, <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>, … },</span><span class="try-line">        <span class="t-attr">"github"</span>: { <span class="t-attr">"Type"</span>: <span class="t-val">"oauth"</span>, <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>, … }</span><span class="try-line">    }</span><span class="try-line">}</span></div>
+                            <div class="code-titlebar try-file"><span class="code-filename">main.ts</span></div>
+                            <div class="code-body" role="group" aria-label="main.ts" tabindex="0" data-try-items><span class="try-line">configure({</span><span class="try-line">    <span class="t-cmt">// baseUrl and redirects</span></span><span class="try-line">    <span class="t-attr">signInItems</span>: [</span><span class="try-line">        { <span class="t-attr">id</span>: <span class="t-val">'google'</span>, <span class="t-attr">label</span>: <span class="t-val">'Google'</span> },</span><span class="try-line">        { <span class="t-attr">id</span>: <span class="t-val">'github'</span>, <span class="t-attr">label</span>: <span class="t-val">'GitHub'</span> },</span><span class="try-line">    ],</span><span class="try-line">});</span></div>
+                            <div class="code-titlebar try-file"><span class="code-filename">sign-in.html</span></div>
+                            <div class="code-body" role="group" aria-label="sign-in.html" tabindex="0"><span class="t-tag">&lt;authstack-sign-in&gt;&lt;/authstack-sign-in&gt;</span></div>
                         </div>
-
-                        <div class="doc-card demo-card">
-                            <p class="doc-card-title">Result</p>
-                            <div data-hero-preview inert></div>
-                            <p class="doc-card-body rl-text-m demo-note is-active" data-method="magic-link">The real <code>&lt;authstack-sign-in&gt;</code>, switched off here. An email form: the link it sends works once and expires after 15 minutes.</p>
-                            <p class="doc-card-body rl-text-m demo-note" data-method="social">The real <code>&lt;authstack-sign-in&gt;</code>, switched off here. A button for each provider you configure. One without a client id is skipped.</p>
-                            <p class="doc-card-body rl-text-m demo-note" data-method="saml">Coming soon. The package has no SAML single sign-on yet; this is the button as the component would draw it.</p>
-                            <p class="doc-card-body rl-text-m demo-note" data-method="passkey">Coming soon. The package has no passkeys yet; this is the button as the component would draw it.</p>
+                        <div class="code-window page-frame" data-sign-in-page>
+                            <div class="code-titlebar"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">app.example.com/sign-in</span></div>
+                            <div class="rl-column rl-gap-l page-frame-body">
+                                <p class="page-frame-heading">Sign in</p>
+                                <div class="try-stage">
+                                    <div class="rl-column rl-gap-m try-ghost" data-try-ghost aria-hidden="true" inert></div>
+                                    <div data-hero-preview inert></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    <p class="hero-note rl-text-center">The real <code>&lt;authstack-sign-in&gt;</code>, drawn from this config and switched off here.<br />Install both packages and add one call in <code>Program.cs</code>: every step is in the <a href="/docs/start/quick-start/" class="link-quiet">quick start</a>.</p>
                 </div>
             </div>
         </section>
