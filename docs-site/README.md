@@ -37,7 +37,7 @@ endpoints, the errors of both packages, the exports and the limits.
 | `backend/protect-api.md` | `Extensions/AuthenticationBuilderExtensions.cs`, `Services/AccessTokenValidation.cs`, `Endpoints/AuthCookies.cs` |
 | `backend/storage/` | `Storage/`, the demo's `docker/dynamo.yml` for the DynamoDB tables, `AuthStackDbContext.cs` |
 | `backend/hooks.md` | `IAuthStackHooks.cs`, `IAuthStackUserAdmin.cs`, `Services/SignInService.cs`, the models |
-| `backend/email.md` | `Email/`, `MagicLinkOptions.cs`, `MagicLinkEndpoints.cs`, `PasskeyRegistrationEndpoints.cs` |
+| `backend/email.md` | `Email/`, `MagicLinkOptions.cs`, `MagicLinkEndpoints.cs` |
 | `backend/admin.md` | `AdminEndpoints.cs`, `AdminOptions.cs`, the UI's `src/admin/` |
 | `backend/endpoints.md`, `backend/errors.md` | `spec/openapi.yaml`, then the `Endpoints/` files and `AuthStackErrorCodes.cs`: the code wins where they differ |
 | `backend/hosting.md`, `backend/production.md`, `backend/limits.md` | The code each section cites: `AuthCookies.cs`, `RoutePath.cs`, the validators, the stores |

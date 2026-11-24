@@ -65,8 +65,8 @@ catches and handles its own errors.
 
 The `user` that `OnSignedInAsync` receives is already stored when the
 hook runs, and nothing saves it after, so setting its `Name` there changes
-nothing that is kept. To rename a user, such as one a magic link or
-passkey sign-up named after their address, read them again from
+nothing that is kept. To rename a user, such as one a magic link sign-up
+named after their address, read them again from
 `IAuthStackUserStore` and save them:
 
 ```csharp
@@ -99,7 +99,7 @@ A user is an `AuthStackUser`:
 |---|---|
 | `UserId` | A GUID without hyphens, fixed for the account |
 | `Email` | The verified address. It is the identity and the lookup key |
-| `Name` | The display name. For a magic link or passkey sign-up it starts as the email address; see [Changing the user](#changing-the-user) to rename it |
+| `Name` | The display name. For a magic link sign-up it starts as the email address; see [Changing the user](#changing-the-user) to rename it |
 | `CreatedAt`, `LastLoginAt` | ISO 8601 timestamps. `LastLoginAt` changes on sign-in, not on refresh |
 | `Identities` | Which provider identity each OAuth or OIDC sign-in used, with first and last seen. Evidence only: when the same address arrives under a different provider identity than last time, it is logged. It is never the lookup key |
 | `LockedAt`, `LockedBy`, `LockReason` | Set while the user is locked; `null` otherwise |
@@ -142,9 +142,9 @@ Locking:
   again, so one made by a sign-in that finished after the first lock is ended. `UnlockAsync` on an account that is
   not locked does nothing.
 - Refuses the user at every sign-in: the OAuth callback, a magic link, registration and passkeys. The frontend shows
-  its locked message. A request for a magic link or a passkey email code
-  still answers `200`, after a wait as long as sending one takes, so an
-  address cannot be probed, but sends nothing.
+  its locked message. A request for a magic link still answers `200`,
+  after a wait as long as sending one takes, so an address cannot be
+  probed, but sends nothing.
 - Refuses `/refresh`, which deletes any session that slipped through and clears the cookie.
 - Refuses the user from listing, renaming or removing passkeys.
 - Refuses to lock the user who is acting, with `CannotLockSelf`, so an admin cannot lock themselves out.

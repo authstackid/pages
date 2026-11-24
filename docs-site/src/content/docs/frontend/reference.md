@@ -55,7 +55,7 @@ It reads `isAuthenticated`, not the user, so it works in cookie mode too.
 | `AuthStackConfig` | The argument of `configure()` |
 | `ProviderConfig` | A provider item of `signInItems`: `{ id, label, icon? }` |
 | `MagicLinkConfig` | The magic link item: `{ id: 'magic-link', label?, placeholder?, submitLabel? }` |
-| `PasskeyConfig` | The passkey item, and the `config` property of `<authstack-passkey-sign-in>`: `{ id: 'passkey', label?, emailLabel?, placeholder?, continueLabel?, prfOutputHandler? }` |
+| `PasskeyConfig` | The passkey item, and the `config` property of `<authstack-passkey-sign-in>`: `{ id: 'passkey', label?, prfOutputHandler? }` |
 | `Messages`, `MessageKey` | The `messages` option, and its keys; see [Change the wording](/docs/frontend/wording/) |
 | `AuthUser` | The claims of `authManager.user`: `sub`, `email?`, `name?`, and any other claim |
 | `AuthState` | `{ status, accessToken, accessTokenInCookie, error }`, as `authManager.state` holds them |
@@ -63,7 +63,6 @@ It reads `isAuthenticated`, not the user, so it works in cookie mode too.
 | `RegistrationInfo` | `{ email, name? }` of a pending registration |
 | `ExchangeResult` | What `exchangeNonce()` resolves with: `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` |
 | `LicenseStatus` | `'ok'`, `'unregistered'` or `'expired'` |
-| `PasskeyRegistration` | What `registerPasskey()` resolves with: `'signed-in'` or `'added'` |
 | `PasskeyDevice` | One passkey of the list: `{ credentialId, name, createdAt, lastUsedAt }` |
 | `PrfCredential` | What `createPrfCredential()` resolves with: `{ credentialId, output }` |
 | `PrfUser` | The `user` argument of `createPrfCredential()`: `{ id, name, displayName }` |

@@ -71,7 +71,7 @@ can no longer work:
   `redirects.register`.
 - `<authstack-register>`, when it goes on after a registration, and when it
   opens with no state and sends the person to `redirects.signedOut`.
-- `<authstack-passkey-sign-in>`, after a passkey sign-in or sign-up.
+- `<authstack-passkey-sign-in>`, after a passkey sign-in.
 - `redirectIfSignedIn()`, which `<authstack-sign-in>` and
   `<authstack-register>` call when they mount, to send on a person who is
   signed in already.
@@ -133,7 +133,7 @@ Three components take the `no-redirect` attribute:
 |---|---|
 | `<authstack-sign-in>` | Send a person who is signed in already to `redirects.signedIn` when it mounts, or when the page comes back from the back/forward cache |
 | `<authstack-register>` | The same |
-| `<authstack-passkey-sign-in>` | Navigate after a passkey sign-in or sign-up |
+| `<authstack-passkey-sign-in>` | Navigate after a passkey sign-in |
 
 `no-redirect` on `<authstack-sign-in>` does not reach the
 `<authstack-passkey-sign-in>` it draws for a `passkey` item, which still

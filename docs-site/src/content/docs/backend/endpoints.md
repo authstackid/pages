@@ -7,9 +7,10 @@ description: "Every route AuthStack mounts under its prefix, what each takes and
 call them for you; this page is for when you call them yourself, write your own frontend or run behind a gateway. The
 contract in full is `spec/openapi.yaml` in the AuthStack repository.
 
-Some routes exist only when what they need is configured: the passkey routes with a `passkey` entry under
-`Providers`, `/passkey/register/code` and the magic link routes with a `magic-link` entry, `/oauth/ext-connect` with
-`Flows` set to `Extension`, and `/admin` with `AddAdmin`.
+Some routes exist only when what they need is configured: the passkey routes
+with a `passkey` entry under `Providers`, the magic link routes with a
+`magic-link` entry, `/oauth/ext-connect` with `Flows` set to `Extension`,
+and `/admin` with `AddAdmin`.
 
 ## Routes
 
@@ -72,26 +73,28 @@ The link in the email opens the frontend's callback route with the token in the 
 ### Passkeys
 
 All of these answer failures with a body, `{ "error": "<code>", "message": "…" }`, since the frontend calls them with
-`fetch`. Each `POST` but `/passkey/login/begin` takes a JSON body, `{}`
-when it has no fields: a request without one gets a `400` with no body.
+`fetch`. The two `begin` routes take no body. The other `POST`s take a
+JSON body: a request without one gets a `400` with no body.
 The steps they make up are on [Passkey sign-in](/docs/passkeys/sign-in/).
 
 | Method | Path | Takes | Answers |
 |---|---|---|---|
-| POST | `/passkey/register/code` | `{ "email" }` | `200` always, once the address is valid, a failed delivery included. `429` `rate_limited` once the address has had its codes for the window (3 per hour by default) |
-| POST | `/passkey/register/begin` | `{ "email", "code" }` for a sign-up, or `{}` for a signed-in user | `{ "challengeId", "options" }`: the options for `navigator.credentials.create()` |
-| POST | `/passkey/register/complete` | `{ "challengeId", "credential" }` | `200` with tokens for a sign-up, `204` when added to a signed-in user |
+| POST | `/passkey/register/begin` | the signed-in user | `{ "challengeId", "options" }`: the options for `navigator.credentials.create()`. `401` `sign_in_required` with no signed-in user, `403` `user_locked` |
+| POST | `/passkey/register/complete` | `{ "challengeId", "credential" }` | `204`: the passkey is on the account of the user `begin` named. The session stays as it is |
 | POST | `/passkey/login/begin` | nothing | `{ "challengeId", "options" }` for `navigator.credentials.get()`. The same for everyone |
 | POST | `/passkey/login/complete` | `{ "challengeId", "credential" }` | `200` with tokens |
 | GET | `/passkey/devices` | the signed-in user | `{ "devices": [{ "credentialId", "name", "createdAt", "lastUsedAt" }], "rpId", "userId" }`, oldest first |
 | PATCH | `/passkey/devices/{credentialId}` | `{ "name" }`, 1 to 64 characters | The renamed device |
 | DELETE | `/passkey/devices/{credentialId}` | nothing | `204`. Also deletes the sessions that passkey signed in |
 
-Binary fields in the options and the credentials, such as the challenge, the user id and credential ids, are base64url
-strings. The options are valid for 5 minutes by default (`ChallengeTtlMinutes`). A challenge and a code each work once.
+Binary fields in the options and the credentials, such as the challenge, the
+user id and credential ids, are base64url strings. The options are valid for
+5 minutes by default (`ChallengeTtlMinutes`). A challenge works once.
 
-The signed-in user for `register/begin` without a code, and for the devices routes, is named by the access token: the
-`Authorization: Bearer` header, or the access-token cookie in cookie mode.
+A person adds a passkey once signed in another way: there is no sign-up
+by passkey. The signed-in user for `register/begin` and for the devices
+routes is named by the access token: the `Authorization: Bearer` header,
+or the access-token cookie in cookie mode.
 
 `rpId` and `userId`, next to the list, are what a browser needs to be told which passkeys the server still holds
 (`PublicKeyCredential.signalAllAcceptedCredentials()`). `rpId` is the configured relying party ID. `userId` is the user

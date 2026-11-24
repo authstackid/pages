@@ -90,6 +90,8 @@ Removing a passkey is how a lost or stolen device loses access:
   signs that device out as well.
 - The removal is recorded in the person's activity as `passkey_removed`, visible in the
   [admin area](/docs/backend/admin/#what-it-shows).
+- The account stays. The person signs in the other way, by magic link or a
+  provider, and can add a new passkey.
 
 Another person's passkey answers like one that does not exist (`passkey_not_found`), so a credential id reveals nothing
 about whose it is.
@@ -122,6 +124,7 @@ is none. `listPasskeys()` and `removePasskey()` send the signals above too,
 so an app with its own list needs nothing more. All four renew an access
 token that expired while the page sat open: on a `401` they refresh the
 session once and send the request again. The routes behind them are `GET`,
-`PATCH` and `DELETE` on `/passkey/devices`. See
+`PATCH` and `DELETE` on `/passkey/devices`, and for `registerPasskey()`
+`POST /passkey/register/begin` and `/passkey/register/complete`. See
 [authManager](/docs/frontend/auth-manager/#passkeys) and
 [Endpoints](/docs/backend/endpoints/#passkeys).

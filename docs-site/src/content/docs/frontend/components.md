@@ -15,7 +15,7 @@ components](/docs/frontend/styling/). Configure the package first; see
 | `<authstack-sign-in>` | Your sign-in route | Draws the buttons, the magic link form and the passkey sign-in from `signInItems` |
 | `<authstack-callback>` | `/auth/callback`, or the backend's `FrontendCallbackPath` | Redeems the one-time nonce, or signs in with a magic link's token, then goes to `redirects.signedIn`, or to the `redirectUrl` your `OnSignedInAsync` hook chose, or to `redirects.register`; draws a failure |
 | `<authstack-register>` | The route in `redirects.register` | Shows the verified email and the name, and confirms a new user |
-| `<authstack-passkey-sign-in>` | Your sign-in route, or drawn by `<authstack-sign-in>` | Passkey sign-in and sign-up |
+| `<authstack-passkey-sign-in>` | Your sign-in route, or drawn by `<authstack-sign-in>` | The passkey sign-in button, and the autofill of a marked field |
 | `<authstack-passkey-register>` | An account page | "Add a passkey" for a signed-in user |
 | `<authstack-device-manager>` | An account page | A signed-in user's passkeys, with rename and remove |
 | `<authstack-admin-open>` | Your own admin chrome | A button that opens the [admin area](/docs/backend/admin/) |
@@ -41,6 +41,11 @@ names are used only as types, and the element is then never registered.
 
 Place one where the buttons should appear. It draws one button per provider item in `signInItems`, a divider for
 each divider item, a magic link form for a `magic-link` item and the passkey sign-in for a `passkey` item.
+
+With a `passkey` item beside a `magic-link` one, the magic link's email
+field is marked `autocomplete="username webauthn"`, so its autofill also
+offers the device's passkeys, and the page asks for the email once.
+Without a passkey item it is `autocomplete="email"`.
 
 ```html
 <authstack-sign-in></authstack-sign-in>
@@ -109,9 +114,10 @@ key `callback.failed`, never as a refusal. That includes `validation_error`,
 which is not a key of its own. You can [replace](/docs/frontend/wording/)
 `callback.failed`.
 
-The providers the screen offers are the provider items in `signInItems`, OAuth and OIDC alike. It offers no magic-link
-or passkey item, since each needs a form of its own, which this screen does not host: the way back to sign in leads to
-them.
+The providers the screen offers are the provider items in `signInItems`,
+OAuth and OIDC alike. It offers no magic-link or passkey item: the magic
+link needs a form of its own and the passkey its own element, which this
+screen does not host. The way back to sign in leads to them.
 
 ## `<authstack-register>`
 
@@ -135,9 +141,15 @@ A refresh of this page loses it, and the person goes to `redirects.signedOut` to
 
 ## `<authstack-passkey-sign-in>`
 
-Passkey sign-in and sign-up in one element: an email field whose autofill offers the passkeys this device holds, a
-**Sign in with a passkey** button for the browser's own prompt, and sign-up by an emailed code. `<authstack-sign-in>`
-draws it for a `{ id: 'passkey' }` item, so you mount it yourself only to place it on its own.
+Passkey sign-in: a **Sign in with a passkey** button for the browser's
+own prompt. When its document or shadow root has a field marked
+`autocomplete="username webauthn"` as it renders, that field's autofill
+also offers the passkeys this device holds. `<authstack-sign-in>` marks
+its magic link's field so when a `magic-link` item is beside the passkey
+item, and draws this element for a `{ id: 'passkey' }` item, so you mount
+it yourself only to place it on its own. A person adds the passkey once
+signed in another way; see
+[Manage passkeys](/docs/passkeys/manage/#add-a-passkey).
 
 ```html
 <authstack-passkey-sign-in no-redirect></authstack-passkey-sign-in>
@@ -146,15 +158,16 @@ draws it for a `{ id: 'passkey' }` item, so you mount it yourself only to place 
 | Attribute or property | What it does |
 |---|---|
 | `no-redirect` | Attribute. Does not navigate after a sign-in, to `redirects.signedIn` or to the `redirectUrl` your `OnSignedInAsync` hook chose |
-| `config` | Property, with no attribute. The item's settings, a `PasskeyConfig`: `label`, `emailLabel`, `placeholder` and `continueLabel`, which set the button, the field label, the placeholder and the sign-up button, and `prfOutputHandler`. One you leave out reads its text from [`messages`](/docs/frontend/wording/) |
-| `prfOutputHandler` | Property, with no attribute. A function called with the passkey's PRF output after a sign-in or sign-up. It wins over the `prfOutputHandler` in `config`. After an unlock on resume (`reauthOnResume`) the one called is the `passkey` item's in `signInItems`; see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
+| `config` | Property, with no attribute. The item's settings, a `PasskeyConfig`: `label`, the button's text, and `prfOutputHandler`. Without `label`, the text comes from [`messages`](/docs/frontend/wording/) |
+| `prfOutputHandler` | Property, with no attribute. A function called with the passkey's PRF output after a sign-in. It wins over the `prfOutputHandler` in `config`. After an unlock on resume (`reauthOnResume`) the one called is the `passkey` item's in `signInItems`; see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
+| `restartAutofill()` | Method. Starts the autofill's background request again, for a field marked `webauthn` that the page drew after the element rendered. Does nothing while the button's prompt is open. `<authstack-sign-in>` calls it when **Send again** brings the magic link's field back |
 
 `<authstack-sign-in>` sets `config` to its `passkey` item. Mounted on its
 own, set it from script:
 
 ```ts
 const passkey = document.querySelector('authstack-passkey-sign-in');
-if (passkey) passkey.config = { id: 'passkey', label: 'Use a passkey', continueLabel: 'Email me a code' };
+if (passkey) passkey.config = { id: 'passkey', label: 'Use a passkey' };
 ```
 
 It fires no event when the person is signed in. With `no-redirect`, listen
@@ -221,13 +234,11 @@ nothing, and it does not draw later when `configure()` runs.
 The components move focus and announce changes, so a keyboard or screen
 reader user is not left on a control that has gone. After a magic link is
 sent, the confirmation takes focus and is announced; **Send again** returns
-focus to the email field. The passkey code step moves focus to the code
-field, and **Use a different email** returns it to the email field. The
-device manager announces a rename or a removal, and keeps focus on a control
-of the row, or on the list, afterwards. **Rename** puts the cursor in the
-name field, where Enter saves and Escape cancels, and focus then returns to
-**Rename**. **Remove** moves focus to **Keep**, so a stray Enter keeps the
-passkey.
+focus to the email field. The device manager announces a rename or a
+removal, and keeps focus on a control of the row, or on the list,
+afterwards. **Rename** puts the cursor in the name field, where Enter saves
+and Escape cancels, and focus then returns to **Rename**. **Remove** moves
+focus to **Keep**, so a stray Enter keeps the passkey.
 
 Field ids are generated for each instance, so two components on one page never share an id and each label stays
 with its own input. Style by class, never by id.

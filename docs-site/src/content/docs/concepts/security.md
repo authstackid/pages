@@ -79,8 +79,9 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
 - Sign-in asks for no identifier, and its first answer is the same for everyone, so it reveals nothing about which
   addresses have accounts.
 - A passkey whose signature counter does not rise is refused, as a possible copy, and the attempt is recorded.
-- Sign-up proves the address with a 6-digit code: single use, 10 minutes, void after 5 wrong tries, at most 3 codes
-  per address per hour by default. A wrong, expired or used code all answer with one code, so a guess learns nothing.
+- A passkey is added only to an account that is signed in, by magic link
+  or a provider, which proved the address. Nobody can register a passkey
+  under an address they don't hold.
 - Removing a passkey ends the sessions it signed in, so a lost device is cut off at its next refresh.
 
 See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passkeys/manage/).
@@ -120,8 +121,9 @@ AuthStack's own log lines carry no token, nonce or session id. What your app's l
 - **Sensitive data.** `EnableSensitiveDataLogging()` on the EF Core stores writes the values of every query, session
   ids included, and `IdentityModelEventSource.ShowPII` makes the token libraries write token text into their errors.
   Both are for development: leave them off in production.
-- **Redis.** A session and a state are stored under the SHA-256 of their id and nonce, so a Redis exception that carries
-  a key carries no secret. The key of a send count or an email code names an address, and a passkey challenge's key its
+- **Redis.** A session and a state are stored under the SHA-256 of their id
+  and nonce, so a Redis exception that carries a key carries no secret. The
+  key of a send count names an address, and a passkey challenge's key its
   challenge id. DynamoDB's error messages do not carry an item's key.
 
 ## What AuthStack leaves to you

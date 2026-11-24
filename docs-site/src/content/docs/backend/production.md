@@ -9,7 +9,7 @@ The in-memory store forgets every user and session on a restart, and
 each instance has its own. Choose a store that keeps them; see
 [Storage](/docs/backend/storage/). Each needs something of you:
 
-- **DynamoDB:** the nine tables, and time to live on six of them; see
+- **DynamoDB:** the eight tables, and time to live on five of them; see
   [DynamoDB](/docs/backend/storage/dynamodb/).
 - **EF Core:** the schema, made with migrations in a shared database, and
   a scheduled delete of expired rows; see
@@ -23,9 +23,9 @@ each instance has its own. Choose a store that keeps them; see
   `openssl rand -base64 32`, and the same on every instance. Keep it, and
   every `ClientSecret`, out of the files you commit: environment variables
   or a secret store, as for any ASP.NET Core setting.
-- **Changing `JwtSecret`** ends every access token, every sign-in through a
-  provider that is in progress, and every passkey email code not yet
-  used: two keys derived from it sign the state tokens and key the codes.
+- **Changing `JwtSecret`** ends every access token and every sign-in
+  through a provider that is in progress: a key derived from it signs the
+  state tokens.
   Sessions survive, so a signed-in person gets a new access token at the
   next `/refresh`.
 - **`LicenseKey`**: the key from the portal; see
@@ -77,8 +77,8 @@ process:
 | Level | Line starts | Means |
 |---|---|---|
 | Warning | `AuthStack license:` | The license key is missing, wrong or expired. Logged at startup, and once when a key runs out |
-| Error | `Magic-link email delivery failed`, `Passkey code email delivery failed` | An email was not sent, and the person was told it was |
-| Error | `Magic-link template build failed`, `Passkey code template build failed` | Your template threw; the request answered `500` |
+| Error | `Magic-link email delivery failed` | An email was not sent, and the person was told it was |
+| Error | `Magic-link template build failed` | Your template threw; the request answered `500` |
 | Error | `OAuth provider error during code exchange`, `OIDC id_token validation failed` | Sign-ins with that provider fail with `provider_error` |
 | Warning | `Could not start a sign-in with provider` | The provider's discovery document could not be fetched |
 | Warning | `[refresh] 401 reason=session_rotated_replayed` | An old refresh cookie came back after the grace period, and the user's sessions were revoked as stolen |
@@ -93,7 +93,7 @@ process:
 - [ ] `BackendUrl` and `FrontendUrl` the public `https` origins, and each
   provider's callback registered.
 - [ ] CORS with credentials, if the frontend is on another origin.
-- [ ] A real email sent and received, if magic link or passkeys are on.
+- [ ] A real email sent and received, if magic link is on.
 - [ ] A rate limit per client on the sign-in routes.
 - [ ] `AllowAccess` names your staff, if the admin area is on.
 - [ ] `UseAuthStackLockGate()` on your own routes, if a lock must take

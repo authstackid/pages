@@ -14,7 +14,7 @@ implementations of them.
 | Sessions | Until idle or absolute expiry | One per signed-in device, and a short marker after each rotation |
 | States | 10 minutes | A sign-in through a provider: its PKCE verifier, then the finished sign-in or the new person's registration until the frontend takes it |
 | Magic link tokens | The token's lifetime | The hash of each link sent, and a count of links per address for the send limit |
-| Passkey challenges and email codes | 5 and 10 minutes | A sign-in or sign-up in progress, and the count of codes per address |
+| Passkey challenges | 5 minutes | A passkey sign-in, or the adding of a passkey, in progress |
 | Statistics | Permanent | Counters for the admin dashboard |
 | Audit entries | Permanent | What admins did to a user |
 
@@ -40,7 +40,7 @@ to keep them.
 | Store | Several instances | What you look after |
 |---|---|---|
 | In memory | No: each process has its own, and a restart forgets it all | Nothing |
-| DynamoDB | Yes | Nine tables you create, and time to live on six of them |
+| DynamoDB | Yes | Eight tables you create, and time to live on five of them |
 | EF Core, every store | Yes | The schema, and a scheduled delete of expired rows |
 | EF Core users, Redis for the rest | Yes | The user tables, and a Redis 6.2 or later that is not a cluster |
 | Your own | As you build it | Each interface's contract |
@@ -63,7 +63,7 @@ more than one instance.
 
 ## DynamoDB
 
-`AddDynamoStores` keeps every record in DynamoDB, in nine tables you
+`AddDynamoStores` keeps every record in DynamoDB, in eight tables you
 create. The tables, the commands that create them and the time to live
 they need are on [DynamoDB](/docs/backend/storage/dynamodb/).
 

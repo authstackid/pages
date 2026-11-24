@@ -74,7 +74,7 @@ functions:
 | Code | When |
 |---|---|
 | `cancelled` | The person dismissed the prompt or it timed out. For `getPrfOutput()`, also a passkey that is gone from the device |
-| `not_supported` | The browser has no passkeys, or does not support what was asked. `registerPasskey()` and `signInWithPasskey()` check before they call the backend, so an email code is not used up on a browser that can't finish |
+| `not_supported` | The browser has no passkeys, or does not support what was asked. `registerPasskey()` and `signInWithPasskey()` check before they call the backend, so no challenge is stored for a browser that can't finish |
 | `security` | Passkeys are not available on this address, or the RP ID does not fit it |
 | `already_registered` | The authenticator already holds a passkey for this account |
 | `request_pending` | Another passkey prompt on the page is still open ("A request is already pending.") |
@@ -83,8 +83,7 @@ functions:
 | `prf_unavailable` | The authenticator gave no PRF output, from `createPrfCredential()` or `getPrfOutput()` |
 
 The backend's codes, which the passkey calls carry as the backend sent them:
-`invalid_email`, `rate_limited`, `code_invalid`, `challenge_invalid`,
-`passkey_invalid`, `passkey_unknown`, `registration_conflict`,
+`challenge_invalid`, `passkey_invalid`, `passkey_unknown`,
 `sign_in_required`, `passkey_not_found`, `invalid_name` and `user_locked`,
 among others. What each means is on [Passkey
 sign-in](/docs/passkeys/sign-in/#when-it-fails) and on

@@ -24,7 +24,7 @@ address that differs.
 | `microsoft` | `oidc` | `Tenant` and `EmailTrust` are required; see below |
 | anything else | `oidc` | Any provider with OpenID Connect discovery. `MetadataAddress` is required |
 | `magic-link` | none | Sign in by emailed link; see [Magic link](#magic-link) |
-| `passkey` | none | Sign in with a passkey; see [Passkey sign-in](/docs/passkeys/sign-in/) |
+| `passkey` | none | Sign in with a passkey, added once signed in another way. Needs `magic-link` or another provider beside it; see [Passkey sign-in](/docs/passkeys/sign-in/) |
 
 For `google`, `github` and `microsoft` the id selects the provider. For any other id the entry must have `Type` set
 to `oidc`, or it is ignored.

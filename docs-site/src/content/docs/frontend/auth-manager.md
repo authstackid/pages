@@ -72,8 +72,7 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 
 | Method | What it does |
 |---|---|
-| `requestPasskeyCode(email)` | Emails the 6-digit code that proves an address for passkey sign-up |
-| `registerPasskey(proof?, options?)` | Registers a passkey on this device. With `{ email, code }` it signs the person in; with nothing it adds the passkey to the signed-in user. Returns `'signed-in'` or `'added'`. `options.prfOutputHandler` receives the passkey's PRF output |
+| `registerPasskey(options?)` | Adds a passkey on this device to the signed-in person's account, after the browser's prompt, and resolves once it is stored. The session stays as it is. `options.prfOutputHandler` receives the passkey's PRF output. With nobody signed in it throws `sign_in_required` |
 | `signInWithPasskey(options?)` | Signs in with a passkey. `options.conditional` waits in the background for the autofill, and `options.signal` aborts it. `options.prfOutputHandler` receives the PRF output. `options.credentialId` offers that passkey only and refuses another before the sign-in completes, with a `PasskeyError` whose code is `wrong_passkey`. A `passkey_unknown` answer also tells the browser that passkey is unknown, so it stops offering it |
 | `listPasskeys()` | The signed-in person's passkeys, as `{ credentialId, name, createdAt, lastUsedAt }`, oldest first. Where the browser has the WebAuthn signal API, it also tells the browser which passkeys the backend holds, so one that was removed stops being offered |
 | `renamePasskey(credentialId, name)` | Renames one. 1 to 64 characters. Returns the passkey |
@@ -83,7 +82,7 @@ These throw `PasskeyError`. See [Passkey sign-in](/docs/passkeys/sign-in/) and [
 `passkeysSupported()` and `conditionalMediationSupported()`, both exported, say whether this browser can use passkeys
 and offer them in autofill.
 
-The calls made as the signed-in person, `registerPasskey()` without a proof,
+The calls made as the signed-in person, `registerPasskey()`,
 `listPasskeys()`, `renamePasskey()` and `removePasskey()`, renew an access
 token that expired while the page sat open: on a `401` they refresh the
 session once and send the request again.
@@ -145,6 +144,6 @@ Every error, with each code and what the components show for it, is on
 ## Types
 
 `AuthUser`, `AuthState`, `TokenPair`, `RegistrationInfo`, `ExchangeResult`,
-`LicenseStatus`, `PasskeyRegistration` and `PasskeyDevice` are exported as
-types from the package. Every exported type, with its shape, is on
+`LicenseStatus` and `PasskeyDevice` are exported as types from the
+package. Every exported type, with its shape, is on
 [Exports](/docs/frontend/reference/#types).

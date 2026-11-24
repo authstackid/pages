@@ -16,11 +16,11 @@ builder.Services.AddAuthStack(builder.Configuration)
     .AddEphemeralStoresRedis();
 ```
 
-Register `IConnectionMultiplexer` yourself. `AddEphemeralStoresRedis`
-covers sessions, states, magic links, passkey challenges and email codes,
-never users, so pair it with a user store: `AddUserStoreEfCore`, as
-above, or your own. Statistics and the audit log go nowhere in this
-pairing; see [Storage](/docs/backend/storage/).
+Register `IConnectionMultiplexer` yourself. `AddEphemeralStoresRedis` covers
+sessions, states, magic links and passkey challenges, never users, so pair
+it with a user store: `AddUserStoreEfCore`, as above, or your own.
+Statistics and the audit log go nowhere in this pairing; see
+[Storage](/docs/backend/storage/).
 
 | Option | Default | What it does |
 |---|---|---|
@@ -58,8 +58,7 @@ nonce.
 | `magiclink:<tokenHash>` | A magic link token, until it is used or expires |
 | `magiclink_sends:<email>` | The count of links sent to an address |
 | `passkey_challenge:<challengeId>` | A passkey challenge |
-| `passkey_email_code:<email>` | An email code and the count of codes sent to the address |
 
-The `magiclink_sends:` and `passkey_email_code:` keys carry an address,
-and a `passkey_challenge:` key its challenge id; see
+The `magiclink_sends:` key carries an address, and a
+`passkey_challenge:` key its challenge id; see
 [Your logs](/docs/concepts/security/#your-logs).

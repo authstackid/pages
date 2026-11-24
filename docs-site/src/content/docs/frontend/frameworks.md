@@ -33,9 +33,9 @@ configure({
     mode: 'spa',
     redirects: { signedIn: '/', register: '/register', registered: '/' },
     signInItems: [
-        { id: 'passkey' },
-        { type: 'divider', label: 'or' },
         { id: 'magic-link' },
+        { type: 'divider', label: 'or' },
+        { id: 'passkey' },
     ],
 });
 void authManager.refreshTokens().catch(() => {});

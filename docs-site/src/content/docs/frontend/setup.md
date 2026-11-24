@@ -33,12 +33,12 @@ configure({
         signedOut: '/sign-in',
     },
     signInItems: [
-        { id: 'passkey' },
-        { type: 'divider', label: 'or' },
         { id: 'google', label: 'Continue with Google' },
         { id: 'github', label: 'Continue with GitHub' },
         { type: 'divider', label: 'or' },
         { id: 'magic-link', submitLabel: 'Send sign-in link' },
+        { type: 'divider', label: 'or' },
+        { id: 'passkey' },
     ],
     reauthOnResume: true,
 });
@@ -68,7 +68,7 @@ void authManager.refreshTokens().catch(() => {}); // restores the session on eve
 | `{ id, label }` | A button for a provider from the backend's `Providers`, such as `google` | `icon`: an image URL to use in place of the built-in icon, or `false` for none. `google`, `github` and `microsoft` come with an icon; for an id of your own, such as an OIDC provider's, set `icon` to show one |
 | `{ type: 'divider' }` | A divider that affects only how the list looks. With a `label`, it holds the label | `label` |
 | `{ id: 'magic-link' }` | An email form, instead of a button. Needs the magic link provider on the backend | `label`, `placeholder` and `submitLabel`. See [Providers](/docs/providers/#magic-link) |
-| `{ id: 'passkey' }` | The passkey sign-in: an email field whose autofill offers passkeys, a button for the browser's own prompt, and sign-up by emailed code. Needs the passkey provider on the backend | `label`, `emailLabel`, `placeholder`, `continueLabel` and `prfOutputHandler`. See [Passkey sign-in](/docs/passkeys/sign-in/) |
+| `{ id: 'passkey' }` | A **Sign in with a passkey** button. With a `magic-link` item, the link's email field also offers passkeys in its autofill. Goes beside another item, since a person adds a passkey once signed in another way. Needs the passkey provider on the backend | `label` and `prfOutputHandler`. See [Passkey sign-in](/docs/passkeys/sign-in/) |
 
 ## Vite dev proxy
 

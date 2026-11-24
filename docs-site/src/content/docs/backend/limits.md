@@ -18,7 +18,6 @@ description: "How long each AuthStack token, session, cookie, link and code last
 | Pending registration and its cookie | 10 minutes | fixed |
 | Magic link | 15 minutes | `magic-link` `TokenTtlMinutes` |
 | Passkey challenge | 5 minutes | `passkey` `ChallengeTtlMinutes` |
-| Passkey email code | 10 minutes | fixed |
 | Lock gate's "not locked" answer | 15 seconds per process | `UseAuthStackLockGate(cacheDuration)` |
 | Refresh cookie in the browser | `SessionIdleMinutes` | |
 
@@ -30,13 +29,11 @@ How sessions rotate and end is on
 | What | Limit | Setting |
 |---|---|---|
 | Magic links to one address | 3 per 10 minutes | `magic-link` `SendLimit` |
-| Email codes to one address | 3 per hour | `passkey` `CodeSendLimit` |
-| Wrong tries at one email code | 5, then the code is void | fixed |
 | Rotation markers a replayed refresh cookie is forwarded through | 5, each inside its grace; a longer chain is treated as theft | fixed |
 | Admin Users page | 25 users a page | fixed |
 | Admin activity of a user | The latest 50 entries | fixed |
 
-A send window starts at the first send in it. Both send limits count per
+A send window starts at the first send in it. The send limit counts per
 address, whether or not it has an account; see
 [Limits](/docs/backend/email/#limits). AuthStack keeps no count per
 client: that is for your gateway or middleware.

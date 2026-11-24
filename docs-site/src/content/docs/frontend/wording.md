@@ -15,7 +15,7 @@ configure({
     // …
     messages: {
         link_expired: 'Dieser Anmeldelink ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.',
-        code_invalid: 'Der Code ist falsch oder abgelaufen. Prüfe ihn, oder sende einen neuen.',
+        passkey_unknown: 'Dieser Passkey ist hier nicht registriert. Melde dich anders an und füge einen neuen hinzu.',
         'callback.back': 'Zurück zur Anmeldung',
         'magic_link.sent_body': 'Wir haben einen Anmeldelink an {email} geschickt.',
     },
@@ -37,13 +37,13 @@ the one it needs when it starts.
   doesn't know shows as written. The tables below list each key's
   placeholders.
 - **A text is plain text.** HTML in it shows as typed. The address in the
-  "link sent" and "code sent" lines is set in bold by the component,
-  wherever your text puts it.
-- **A label you set wins over its key.** That covers `label`, `placeholder`,
-  `submitLabel`, `emailLabel` and `continueLabel` on a `signInItems` item,
-  the labels in `registerItems`, and the `label` attribute of
-  `<authstack-passkey-register>` and `<authstack-admin-open>`. The key is
-  what the component says when you set none.
+  "link sent" line is set in bold by the component, wherever your text puts
+  it.
+- **A label you set wins over its key.** That covers `label`, `placeholder`
+  and `submitLabel` on a `signInItems` item, the labels in `registerItems`,
+  and the `label` attribute of `<authstack-passkey-register>` and
+  `<authstack-admin-open>`. The key is what the component says when you set
+  none.
 - **The components read `messages` when they draw**, so pass it in the
   `configure()` call at start-up. Components already on the page don't
   redraw when `configure()` runs again.
@@ -102,13 +102,9 @@ shows nothing.
 
 | Key | English |
 |---|---|
-| `invalid_email` | Enter a valid email address. |
-| `rate_limited` | Too many codes for this address. Try again later. |
-| `code_invalid` | That code is wrong or has expired. Check it, or send a new one. |
 | `challenge_invalid` | That took too long. Please try again. |
 | `passkey_invalid` | That passkey could not be verified. Please try again. |
 | `passkey_unknown` | That passkey is not registered here. Sign in another way, then add a new one. |
-| `registration_conflict` | Something changed while you were signing up. Please start again. |
 | `sign_in_required` | Sign in first. |
 | `passkey_not_found` | That passkey was already removed. |
 | `invalid_name` | Use 1 to 64 characters for the name. |
@@ -120,11 +116,8 @@ shows nothing.
 | `prf_unavailable` | This passkey cannot unlock here on this device. |
 | `wrong_passkey` | That is not the passkey this page was signed in with. Use the same one, or sign in again. |
 
-Two of these keys serve more than one screen. `user_locked` is in both
-tables: one key, one text, for the callback screen and the passkey steps.
-`invalid_email` is also the text of the magic link form for an address the
-backend refused. `rate_limited` does not: it is the passkey code's limit,
-and the magic link's limit has its own key, `magic_link.rate_limited`.
+`user_locked` is in both tables: one key, one text, for the callback
+screen and the passkey steps.
 
 ## The text of each component
 
@@ -144,6 +137,7 @@ and the magic link's limit has its own key, `magic_link.rate_limited`.
 | Key | English | Placeholders |
 |---|---|---|
 | `sign_in.signing_in` | Signing in… |  |
+| `invalid_email` | Enter a valid email address. |  |
 | `magic_link.label` | Email |  |
 | `magic_link.placeholder` | you@example.com |  |
 | `magic_link.submit` | Send sign-in link |  |
@@ -154,23 +148,17 @@ and the magic link's limit has its own key, `magic_link.rate_limited`.
 | `magic_link.send_again` | Send again |  |
 
 `sign_in.signing_in` is the name a screen reader reads on a provider button
-while it signs in. The magic link form's other texts are `invalid_email` and
-`magic_link.rate_limited`, from the tables above; `magic_link.failed` is the
-text for any other failure to send a link.
+while it signs in. `invalid_email` is the magic link form's text for an
+address the backend refused, a failure code like those above, and
+`magic_link.rate_limited` its text once the address has had its links for
+the window. `magic_link.failed` is the text for any other failure to send a
+link.
 
 ### Text of `<authstack-passkey-sign-in>`
 
 | Key | English | Placeholders |
 |---|---|---|
 | `passkey.sign_in` | Sign in with a passkey |  |
-| `passkey.email_label` | Email |  |
-| `passkey.email_placeholder` | you@example.com |  |
-| `passkey.continue` | Continue with email |  |
-| `passkey.code_sent` | We sent a 6-digit code to {email}. Enter it to create a passkey on this device. | `{email}` |
-| `passkey.code_label` | Code |  |
-| `passkey.create` | Create passkey |  |
-| `passkey.send_new_code` | Send a new code |  |
-| `passkey.change_email` | Use a different email |  |
 | `passkey.failed` | Something went wrong. Please try again. |  |
 
 ### Text of `<authstack-register>`

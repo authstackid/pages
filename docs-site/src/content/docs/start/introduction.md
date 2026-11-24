@@ -27,7 +27,7 @@ auth flow between them on its own page.
 | Google, Microsoft and any OpenID Connect provider | A client id and secret from the provider | [Providers](/docs/providers/) |
 | GitHub | A client id and secret from GitHub | [Providers](/docs/providers/) |
 | Magic link | A way to send email | [Providers](/docs/providers/#magic-link), [Email](/docs/backend/email/) |
-| Passkeys | A relying party id; email for sign-up by code | [Passkey sign-in](/docs/passkeys/sign-in/) |
+| Passkeys | A relying party id, and magic link or a provider beside them | [Passkey sign-in](/docs/passkeys/sign-in/) |
 
 Whichever way a person signs in, they end up in the same place: the same
 user, found by their verified email address, and the same kind of session.

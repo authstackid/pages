@@ -70,7 +70,7 @@ authstack-passkey-register, authstack-device-manager {
 
 /* Each component a column. The credit of <authstack-sign-in> joins its column. */
 authstack-sign-in, authstack-passkey-sign-in, authstack-passkey-register,
-.authstack-sign-in__ml, .authstack-passkey, .authstack-register, .authstack-callback,
+.authstack-sign-in__ml, .authstack-register, .authstack-callback,
 .authstack-callback__alternatives {
     display: flex;
     flex-direction: column;
@@ -82,7 +82,6 @@ authstack-callback, authstack-register, authstack-device-manager { display: bloc
    authstack-sign-in__btn too, so they look like the sign-in buttons. */
 .authstack-sign-in__btn,
 .authstack-sign-in__ml-submit,
-.authstack-passkey__submit,
 .authstack-register__submit {
     display: flex;
     align-items: center;
@@ -104,7 +103,6 @@ authstack-callback, authstack-register, authstack-device-manager { display: bloc
 .authstack-sign-in__ml-submit:hover { border-color: var(--as-subtle); }
 
 /* The main action of a form. */
-.authstack-passkey__submit,
 .authstack-register__submit {
     color: var(--as-on-accent);
     background: var(--as-accent);
@@ -113,7 +111,6 @@ authstack-callback, authstack-register, authstack-device-manager { display: bloc
 
 .authstack-sign-in__btn:disabled,
 .authstack-sign-in__ml-submit:disabled,
-.authstack-passkey__submit:disabled,
 .authstack-register__submit:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .authstack-sign-in__icon { display: inline-flex; flex: none; width: 1.125rem; height: 1.125rem; }
@@ -160,10 +157,8 @@ div.authstack-sign-in__divider::after {
 
 /* Fields */
 .authstack-sign-in__ml-field,
-.authstack-passkey__field,
 .authstack-register__field { display: flex; flex-direction: column; gap: 0.375rem; }
 .authstack-sign-in__ml-label,
-.authstack-passkey__label,
 .authstack-register__label { font-size: 0.875rem; font-weight: 500; color: var(--as-muted); }
 .authstack-sign-in__ml-input,
 .authstack-passkey__input,
@@ -181,14 +176,12 @@ div.authstack-sign-in__divider::after {
 .authstack-sign-in__ml-input::placeholder,
 .authstack-passkey__input::placeholder { color: var(--as-subtle); }
 .authstack-register__input--email { color: var(--as-muted); }
-.authstack-passkey__input--code { letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
 
 /* Messages */
 .authstack-sign-in__ml-error,
 .authstack-passkey__error,
 .authstack-register__error,
 .authstack-missing-config { margin: 0; font-size: 0.875rem; color: var(--as-danger); }
-.authstack-passkey__sent,
 .authstack-passkey-register__added { margin: 0; font-size: 0.875rem; color: var(--as-muted); }
 
 /* The magic link's "check your inbox" panel */
@@ -204,8 +197,7 @@ div.authstack-sign-in__divider::after {
 .authstack-sign-in__ml-sent-body { margin: 0; color: var(--as-muted); }
 
 /* Buttons that read as links, and the links back to sign-in */
-.authstack-sign-in__ml-retry,
-.authstack-passkey__link {
+.authstack-sign-in__ml-retry {
     padding: 0;
     font: inherit;
     font-size: 0.875rem;
@@ -215,7 +207,6 @@ div.authstack-sign-in__divider::after {
     text-decoration: underline;
     cursor: pointer;
 }
-.authstack-passkey__actions { display: flex; justify-content: space-between; gap: 1rem; }
 .authstack-callback__back,
 .authstack-register__back { font-size: 0.875rem; color: var(--as-accent); }
 
@@ -329,13 +320,10 @@ the button it is in. The provider icons keep their owners' colors, and an
 | Class | Element |
 |---|---|
 | `authstack-passkey__sign-in` | The **Sign in with a passkey** button. It carries `authstack-sign-in__btn` too, with the icon and label classes of a provider button. It shows no spinner |
-| `authstack-passkey` | The email form, and the code form after it |
-| `authstack-passkey__field`, `authstack-passkey__label`, `authstack-passkey__input` | A field, its label and its input |
-| `authstack-passkey__input--code` | The code input |
-| `authstack-passkey__sent` | The line that says where the code was sent |
-| `authstack-passkey__submit` | The submit button of either form. In the code form it shows `authstack-sign-in__spinner` while it works |
-| `authstack-passkey__actions`, `authstack-passkey__link` | The row of "send a new code" and "use a different email", and each of its buttons |
-| `authstack-passkey__error` | An inline error. It has `role="alert"` |
+| `authstack-passkey__error` | An inline error under the button. It has `role="alert"` |
+
+The element draws no field of its own. The autofill uses the magic link's
+field, styled by the `<authstack-sign-in>` classes above.
 
 ### `<authstack-passkey-register>`
 

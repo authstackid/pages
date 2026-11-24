@@ -87,6 +87,7 @@ second prompt. Turn on `EnablePrf` for the passkey provider:
 
 ```json
 "Providers": {
+  "github": { "Type": "oauth", "ClientId": "...", "ClientSecret": "..." },
   "passkey": { "RelyingPartyId": "example.com", "RelyingPartyName": "Example", "EnablePrf": true }
 }
 ```
@@ -99,6 +100,8 @@ Then give `prfOutputHandler` to the component that signs the user in. On
 AuthStack.configure({
     // ...
     signInItems: [
+        { id: 'magic-link' },
+        { type: 'divider', label: 'or' },
         { id: 'passkey', prfOutputHandler: async (output, credentialId) => {
             const appKey = await openKey(sealedFor(credentialId), await wrappingKey(output)); // your own code
             unlock(appKey);
@@ -129,12 +132,14 @@ What to expect:
   standalone `<authstack-passkey-sign-in>` is not called at an unlock.
 - **The backend never sees the output.** AuthStack takes it out of what it sends the backend, which gets at most
   `prf.enabled`.
-- **One salt per app.** AuthStack uses the SHA-256 of `authstack-prf-v1:` followed by the RP ID, for sign-up and sign-in
-  alike, so a passkey gives the same output every time. It isn't secret. To ask the same passkey for the same output
-  later with `getPrfOutput`, pass that salt.
-- **Sign-up can ask twice.** Some authenticators return only "PRF is on"
-  when they create a passkey. Then the output takes one more prompt. If the
-  person dismisses it, the passkey is still created and they are signed in,
+- **One salt per app.** AuthStack uses the SHA-256 of `authstack-prf-v1:`
+  followed by the RP ID, when a passkey is added and at sign-in alike, so a
+  passkey gives the same output every time. It isn't secret. To ask the
+  same passkey for the same output later with `getPrfOutput`, pass that
+  salt.
+- **Adding a passkey can ask twice.** Some authenticators return only
+  "PRF is on" when they create a passkey. Then the output takes one more
+  prompt. If the person dismisses it, the passkey is still added,
   `prfOutputHandler` isn't called, and the next sign-in with that passkey
   gives the output.
 - **No PRF, no call.** A browser or authenticator without PRF signs in as

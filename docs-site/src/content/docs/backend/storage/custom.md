@@ -32,7 +32,7 @@ records back.
 | `IAuthStackStateStore` | A sign-in through a provider, and spent state token ids | OAuth and OIDC. Register one in every app: their routes are always mapped |
 | `IAuthStackMagicLinkStore` | Magic link tokens and send counts | Magic link |
 | `IAuthStackCredentialStore` | Passkey credentials | Passkeys |
-| `IAuthStackChallengeStore` | Passkey challenges and email codes | Passkeys |
+| `IAuthStackChallengeStore` | Passkey challenges | Passkeys |
 | `IAuthStackStatsStore` | The dashboard's counters | Optional |
 | `IAuthStackAuditStore` | Admin actions against a user | Optional |
 | `IAuthStackUserReindex` | Fixing rows an index can't see | Optional; only a store whose newest-first listing depends on an index some rows lack |
@@ -161,17 +161,6 @@ A state store keeps two records, beside the PKCE verifier, which is a string:
   and `DeleteAsync` do nothing for a passkey that is gone.
 - **`IAuthStackChallengeStore.ConsumeAsync`** returns a challenge once,
   and `null` for one that is unknown, used or expired.
-- **`PutEmailCodeAsync`** stores a new code for the address, replacing an
-  earlier one and resetting its tries, and returns `false`, storing
-  nothing, once the address has had `CodeSendLimit.MaxSends` codes in the
-  window. Keep the count for the whole window, after the code has expired
-  too.
-- **`ConsumeEmailCodeAsync`** gives a code at most
-  `PasskeyEmailCodeLimits.MaxAttempts` checks, 5, however many guesses
-  arrive at once: it takes the try before it looks at the guess, or
-  decides and counts in one step. Checking first and counting the miss
-  afterwards lets a whole burst through. An expired code, or one with no
-  tries left, is never spent, even by the right guess.
 
 ## Statistics and audit
 

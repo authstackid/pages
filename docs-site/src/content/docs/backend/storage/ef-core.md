@@ -23,7 +23,7 @@ it fails with `No service for type IDbContextFactory<AuthStackDbContext>`.
 |---|---|
 | `AddAllStoresEfCore` | Every store: users, sessions, states, magic links, passkey credentials, challenges, statistics and audit |
 | `AddUserStoreEfCore` | The user store and the passkey credential store, which must outlive a session |
-| `AddEphemeralStoresEfCore` | Sessions, states, magic links, challenges and email codes |
+| `AddEphemeralStoresEfCore` | Sessions, states, magic links and challenges |
 
 Each takes an optional `Action<EfCoreOptions>`:
 
@@ -34,12 +34,12 @@ Each takes an optional `Action<EfCoreOptions>`:
 
 ## The tables
 
-`AuthStackDbContext` has twelve tables, each named with the prefix:
+`AuthStackDbContext` has eleven tables, each named with the prefix:
 `users`, `sessions`, `states`, `magic_link_tokens`, `magic_link_sends`,
 `jti_nonces`, `stats`, `stats_active_users`, `audit_entries`,
-`passkey_credentials`, `passkey_challenges` and `passkey_email_codes`.
-With `AddUserStoreEfCore` alone, only `users` and `passkey_credentials`
-are used, but the schema has all twelve.
+`passkey_credentials` and `passkey_challenges`. With `AddUserStoreEfCore`
+alone, only `users` and `passkey_credentials` are used, but the schema has
+all eleven.
 
 ## Creating the schema
 
@@ -88,26 +88,14 @@ startup instead of `database update`, if you prefer.
 
 ## Expired rows
 
-Expired short-lived rows are not deleted for you. Each table below has an
-`ExpiresAt` column in Unix seconds, and a row whose time has passed is no
-longer used, so a scheduled job can delete it:
-
-| Table | Delete a row when |
-|---|---|
-| `sessions`, `states`, `magic_link_tokens`, `magic_link_sends`, `passkey_challenges`, `jti_nonces` | `ExpiresAt` has passed |
-| `passkey_email_codes` | `ExpiresAt` has passed and so has its send window: `WindowStartsAt` plus `CodeSendLimit.WindowMinutes` |
-
-A `passkey_email_codes` row carries the count of codes sent to its address
-as well as the code. Its `ExpiresAt` is the code's, 10 minutes, while the
-window lasts an hour by default, so deleting it at `ExpiresAt` starts the
-count again and lets more codes out than the limit. For PostgreSQL, with
-the default prefix and window:
+Expired short-lived rows are not deleted for you. The tables `sessions`,
+`states`, `magic_link_tokens`, `magic_link_sends`, `passkey_challenges`
+and `jti_nonces` each have an `ExpiresAt` column in Unix seconds, and a
+row whose time has passed is no longer used, so a scheduled job can
+delete it. For PostgreSQL, with the default prefix:
 
 ```sql
 DELETE FROM authstack_sessions WHERE "ExpiresAt" < extract(epoch FROM now());
-DELETE FROM authstack_passkey_email_codes
- WHERE "ExpiresAt" < extract(epoch FROM now())
-   AND "WindowStartsAt" + 3600 < extract(epoch FROM now());
 ```
 
 Or keep the short-lived records in [Redis](/docs/backend/storage/redis/),

@@ -23,7 +23,7 @@ A mistake shows up at one of four moments:
 | `AddAuthStack` throws | An `oidc` entry under another id without `MetadataAddress`; a `magic-link` sender of type `smtp` without `Host`, of type `ses` without `Region`, or of a type other than those two |
 | The app does not start | Every rule in the tables below, each failure with a message that names the setting |
 | `MapOAuthRoutes` throws | `AddAdmin` with `AllowAccess`, but no `IAuthStackUserQuery` or `IAuthStackSessionQuery` registered |
-| Each request | `UseSsl` on the built-in SMTP sender, alone or with `UseStartTls`: every request to `/magic-link/send` and `/passkey/register/code` answers `500` with no body |
+| Each request | `UseSsl` on the built-in SMTP sender, alone or with `UseStartTls`: every request to `/magic-link/send` answers `500` with no body |
 
 A license key problem never stops the app; it is a warning in the log.
 See [License](/docs/license/#setting-the-license-key).
@@ -32,7 +32,7 @@ See [License](/docs/license/#setting-the-license-key).
 
 | Setting | Default | Rule at startup | What it does |
 |---|---|---|---|
-| `JwtSecret` | none | At least 32 characters | Signs the access tokens. Two keys derived from it sign the state tokens and key the passkey email codes. Use a random value |
+| `JwtSecret` | none | At least 32 characters | Signs the access tokens. A key derived from it signs the state tokens. Use a random value |
 | `JwtIssuer` | none | Not empty | The access token's `iss` claim, checked on every token |
 | `JwtAudience` | empty | | The access token's `aud` claim, checked when set |
 | `AccessTokenMinutes` | `15` | None | Access token lifetime |
@@ -119,17 +119,17 @@ sign-up sends, once `FromAddress` is set. See [Email](/docs/backend/email/).
 
 ## passkey
 
-The `passkey` entry turns on passkeys once `RelyingPartyId` is set. See
-[Passkey sign-in](/docs/passkeys/sign-in/).
+The `passkey` entry turns on passkeys once `RelyingPartyId` is set. It
+needs another sign-in method beside it, a `magic-link` entry or an OAuth
+or OIDC provider: without one the app does not start. See
+[Passkey sign-in](/docs/passkeys/sign-in/#backend).
 
 | Setting | Default | Rule at startup | What it does |
 |---|---|---|---|
 | `RelyingPartyId` | none | A bare domain, with no scheme, port or path | The domain passkeys are bound to. Changing it later strands every passkey |
 | `RelyingPartyName` | none | Not empty | The name the browser shows in its prompt |
 | `Origins` | `FrontendUrl`, else `BackendUrl` | At least one, each on `RelyingPartyId` | The origins the ceremonies may run on |
-| `ChallengeTtlMinutes` | `5` | Above 0 | How long a sign-in or sign-up challenge stays valid |
-| `CodeSendLimit.MaxSends` | `3` | Above 0 | How many email codes one address is sent in a window |
-| `CodeSendLimit.WindowMinutes` | `60` | Above 0 | How long that window lasts |
+| `ChallengeTtlMinutes` | `5` | Above 0 | How long a sign-in challenge, or one for adding a passkey, stays valid |
 | `EnablePrf` | `false` | | Also ask the passkey for its PRF output |
 
 ## In code
@@ -144,6 +144,6 @@ These are set in `Program.cs`, not in configuration.
 | `AddEphemeralStoresRedis(o => …)`: `KeyPrefix`, `RotationTombstoneTtl` | `authstack:`, 60 seconds | See [Redis](/docs/backend/storage/redis/). The same rule |
 | `WithHooks<T>()` | none | Your hooks; see [Hooks and the lock](/docs/backend/hooks/) |
 | `AddAdmin(a => a.AllowAccess(…))` | off | The admin area; see [Admin area](/docs/backend/admin/) |
-| `UseMagicLinkTemplate(…)`, `IPasskeyCodeEmailTemplate`, `IEmailSender` | built in | Your own messages and sender; see [Email](/docs/backend/email/) |
+| `UseMagicLinkTemplate(…)`, `IEmailSender` | built in | Your own message and sender; see [Email](/docs/backend/email/) |
 | `AddAuthStackJwtBearer(scheme)` | `"Bearer"` | Access-token checks on your own routes; see [Protecting your API](/docs/backend/protect-api/) |
 | `UseAuthStackLockGate(cacheDuration)` | 15 seconds | Refuses a locked user on your own routes; see [The lock gate](/docs/backend/hooks/#the-lock-gate) |

@@ -70,13 +70,15 @@ A passkey signs in with the device's own check (a fingerprint, a face, a PIN) an
 The browser and the backend run a short exchange, and no redirect is involved: the frontend calls the backend
 directly and gets the tokens back in the response.
 
-- **Sign-up.** The person types an email address and the backend emails a 6-digit code. Entering it proves the
-  address, the way a magic link does. The browser then creates the passkey, and the backend creates the account if the
-  address is new and signs the person in.
-- **Sign-in.** No email and no name: the browser offers whichever passkeys it holds for the site, in the email
-  field's autofill or in its own prompt. The backend checks the signature and signs the person in.
-- **Adding one.** A person signed in another way can add a passkey from their account page. From then on they can
-  sign in either way, to the same account.
+- **Adding one.** A person never signs up with a passkey. They sign in by
+  magic link or a provider, which proves their address, then add a passkey
+  from a page of yours. The browser creates it, and the backend stores it
+  on their account. From then on they can sign in either way, to the same
+  account, so a `passkey` entry always goes beside another sign-in method.
+- **Sign-in.** No email and no name: the browser offers whichever passkeys
+  it holds for the site, in the autofill of the magic link's email field or
+  in its own prompt. The backend checks the signature and signs the person
+  in.
 
 The same session follows, with the provider recorded as `passkey`. The steps, the settings and the components are on
 [Passkey sign-in](/docs/passkeys/sign-in/).

@@ -153,7 +153,7 @@ be on the same site for the cookies to reach the API; see
 
 - [Storage](/docs/backend/storage/): where users and sessions live.
 - [Hooks and the lock](/docs/backend/hooks/): your code at sign-in, and stopping a user.
-- [Email](/docs/backend/email/): how magic link and passkey codes are sent.
+- [Email](/docs/backend/email/): how magic link emails are sent.
 - [Admin area](/docs/backend/admin/): statistics, users and sessions.
 - [Endpoints](/docs/backend/endpoints/): every route the backend mounts, and its errors.
 - [Protecting your API](/docs/backend/protect-api/): the access token on

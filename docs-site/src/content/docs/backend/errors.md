@@ -44,20 +44,18 @@ Some answers carry no `error` body:
 
 - **A missing or malformed JSON body** gets a `400` with no body on the
   routes that require one: `/register`, `/magic-link/send`,
-  `/passkey/register/code`, `/passkey/register/begin`,
   `/passkey/register/complete`, `/passkey/login/complete` and
-  `PATCH /passkey/devices/{credentialId}`. Send `{}` where a route takes no
-  fields, as `/passkey/register/begin` does for a signed-in user.
-  `/exchange` and `/magic-link/verify` answer a missing body with
-  `validation_error`.
+  `PATCH /passkey/devices/{credentialId}`. The two passkey `begin` routes
+  take no body. `/exchange` and `/magic-link/verify` answer a missing body
+  with `validation_error`.
 - **A failure the route does not handle**, such as a store that cannot be
   reached, is a `500` with no body.
 - **A route that is not mapped** is a `404`: the magic link routes without
   a `magic-link` entry, the passkey routes without a `passkey` entry,
   `/oauth/ext-connect` without `Extension` in `Flows`.
 - **With the built-in SMTP sender and `UseSsl`**, every request to
-  `/magic-link/send` and `/passkey/register/code` is a `500` with no body;
-  see [Email](/docs/backend/email/#smtp).
+  `/magic-link/send` is a `500` with no body; see
+  [Email](/docs/backend/email/#smtp).
 
 ## The codes
 
@@ -73,19 +71,18 @@ Some answers carry no `error` body:
 | `email_unverified_action_required` | redirect | callback | The same, and the person can fix it on their own account, such as a GitHub account with no verified primary address |
 | `link_expired` | 404 | `/magic-link/verify` | The link was spent, has expired, or is unknown |
 | `user_locked` | 401, 403, redirect | `/refresh` and the lock gate (401); `/register`, `/magic-link/verify` and the passkey routes (403); callback | The user is locked. `/refresh` deletes the user's sessions |
-| `invalid_email` | 400 | `/magic-link/send`, `/passkey/register/code` | Not an email address, or not one on its own: a display name around it (`Ada <ada@example.com>`), a domain that ends in a dot, or more than 254 characters. The address is trimmed and lower-cased first |
+| `invalid_email` | 400 | `/magic-link/send` | Not an email address, or not one on its own: a display name around it (`Ada <ada@example.com>`), a domain that ends in a dot, or more than 254 characters. The address is trimmed and lower-cased first |
 | `validation_error` | 400, redirect | `/register`, `/oauth/ext-connect`, `/exchange`, `/magic-link/verify`, `/oauth/login` | The name is empty or longer than 256 characters; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris`; or `/exchange` had no `state`, `/magic-link/verify` no `token`, or `/oauth/login` no `provider` |
-| `registration_conflict` | 409 | `/register`, `/passkey/register/complete` | At `/register`, another sign-up made the account for the address at the same moment. At a passkey sign-up, the address gained another account since the options were issued. Start again |
-| `rate_limited` | 429 | `/magic-link/send`, `/passkey/register/code` | Too many emails for this address in the window. The same answer for every address |
-| `code_invalid` | 400 | `/passkey/register/begin` | The email code was wrong, expired, used, or void after 5 wrong tries. One code for all four |
+| `registration_conflict` | 409 | `/register` | Another sign-up made the account for the address at the same moment. Start again |
+| `rate_limited` | 429 | `/magic-link/send` | Too many sign-in links for this address in the window. The same answer for every address |
 | `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
 | `passkey_invalid` | 401 | passkey `complete` | The authenticator's response did not verify, including a signature counter that went backwards |
 | `passkey_unknown` | 401 | `/passkey/login/complete` | The passkey is not registered here, usually one removed on the server but still on the device |
-| `sign_in_required` | 401 | `/passkey/register/begin` without a code, `/passkey/register/complete`, the devices routes, `/refresh` | A route that needs a signed-in user had none. From `/refresh`: no cookie, or its session is gone or expired |
+| `sign_in_required` | 401 | `/passkey/register/begin`, `/passkey/register/complete`, the devices routes, `/refresh` | A route that needs a signed-in user had none. From `/refresh`: no cookie, or its session is gone or expired |
 | `session_revoked` | 401 | `/refresh` | The session was ended: a rotated cookie used again after the grace period, taken as stolen, or the passkey that signed it in was removed |
 | `passkey_not_found` | 404 | the devices routes | No such passkey, or it belongs to another user. One code for both |
 | `invalid_name` | 400 | rename | The name is empty, over 64 characters or has a control character |
-| `server_error` | 500 | `/magic-link/send`, `/passkey/register/code` | The email template threw, so there was no message to send. A failed delivery is not this: it answers `200`, and only the log says so; see [Email](/docs/backend/email/#when-a-send-fails) |
+| `server_error` | 500 | `/magic-link/send` | The email template threw, so there was no message to send. A failed delivery is not this: it answers `200`, and only the log says so; see [Email](/docs/backend/email/#when-a-send-fails) |
 
 ## By route
 
@@ -100,9 +97,8 @@ Some answers carry no `error` body:
 | `POST /logout` | none: `204` whether or not there was a session |
 | `POST /magic-link/send` | 400: `invalid_email`; 429: `rate_limited`; 500: `server_error` |
 | `POST /magic-link/verify` | 400: `validation_error`; 403: `user_locked`; 404: `link_expired` |
-| `POST /passkey/register/code` | 400: `invalid_email`; 429: `rate_limited`; 500: `server_error` |
-| `POST /passkey/register/begin` | 400: `code_invalid`; 401: `sign_in_required`; 403: `user_locked` |
-| `POST /passkey/register/complete` | 400: `challenge_invalid`; 401: `passkey_invalid`, `sign_in_required`; 403: `user_locked`; 409: `registration_conflict` |
+| `POST /passkey/register/begin` | 401: `sign_in_required`; 403: `user_locked` |
+| `POST /passkey/register/complete` | 400: `challenge_invalid`; 401: `passkey_invalid`, `sign_in_required`; 403: `user_locked` |
 | `POST /passkey/login/begin` | none |
 | `POST /passkey/login/complete` | 400: `challenge_invalid`; 401: `passkey_invalid`, `passkey_unknown`; 403: `user_locked` |
 | `GET /passkey/devices` | 401: `sign_in_required`; 403: `user_locked` |
