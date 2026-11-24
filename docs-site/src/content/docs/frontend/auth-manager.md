@@ -18,13 +18,16 @@ await authManager.logout();
 
 On a page loaded without a bundler it is `AuthStack.authManager`.
 
+The package's other functions, such as `signOut()`, `getUser()` and
+`redirectIfSignedIn()`, are on [Exports](/docs/frontend/reference/).
+
 ## Properties
 
 | Property | Type | What it is |
 |---|---|---|
 | `status` | `'idle' \| 'pending' \| 'authenticated' \| 'error'` | `idle` before a session is known, including while a refresh is in flight; `pending` while a sign-in is being redeemed; `error` after a refresh the backend refused (no session, and the token is cleared) or a sign-in step that failed (`exchangeNonce`, `verifyMagicLink`), a network error included. A refresh that never reaches the backend, or whose answer is not a session, leaves `status` and the token as they were |
 | `isAuthenticated` | `boolean` | `true` when `status` is `'authenticated'` |
-| `user` | `AuthUser \| null` | The access token's claims: `sub`, `email`, `name`, and the token's own such as `exp`. `null` with no token or an expired one. For display only, never for authorization |
+| `user` | `AuthUser \| null` | The access token's claims: `sub`, `email`, `name`, and the token's own such as `exp`. `null` with no token or an expired one, and so always `null` in cookie mode, where the page holds no token: read `isAuthenticated` there. For display only, never for authorization |
 | `accessToken` | `string \| null` | The raw access token. `null` in cookie mode |
 | `accessTokenInCookie` | `boolean` | `true` when the backend keeps the access token in a cookie (`UseAccessTokenCookie`) |
 | `error` | `string \| null` | The last error message |
@@ -51,7 +54,7 @@ if (!authManager.isAuthenticated) location.assign('/sign-in');
 | `clearAuth()` | Clears the local state without calling the server |
 | `setTokens({ accessToken })` | Sets the access token yourself, for an app that gets one some other way |
 | `restoreSession({ accessToken })` | Restores an access token you kept. Keep the token in memory only, never in storage a script can read; a multi-page app calls `refreshTokens()` on each page instead |
-| `configure(baseUrl)` | Sets the base URL. `configure()` from the package does it for you |
+| `configure(baseUrl)` | Sets the base URL, given as a string or as `{ baseUrl }`. `configure()` from the package does it for you |
 
 ### Sign-in steps the components perform
 
@@ -60,7 +63,7 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 | Method | What it does |
 |---|---|
 | `exchangeNonce(nonce)` | Redeems the one-time nonce from the callback URL's fragment through `POST /exchange`, with the nonce in the body. Returns `{ status: 'ok' }`, or `{ status: 'registration_required', info, state }` for a new user. Throws on a failure, and `status` is then `error`, never left at `pending`. An answer that is not a completed sign-in, such as a `200` with no token, is a failure too |
-| `takeRedirectUrl()` | The `redirectUrl` a sign-in hook chose for the sign-in that just completed, or `undefined`. It is read once. The components use it to navigate after a sign-in, but only a path on the app or a URL on the page's own origin; an app that navigates itself should check it the same way |
+| `takeRedirectUrl()` | The `redirectUrl` a sign-in hook chose for the sign-in that just completed, or `undefined`. It is read once. The components use it to navigate after a sign-in, but only a path on the app or a URL on the page's own origin; an app that navigates itself should check it the same way. The rule, and a function that applies it, are on [Where a sign-in lands](/docs/frontend/routing/#where-a-sign-in-lands) |
 | `verifyMagicLink(token)` | Signs in with the token from a magic link's URL fragment through `POST /magic-link/verify`, with the token in the body. Throws a `MagicLinkError`, whose `code` is the backend's (`link_expired`, `user_locked`), when the link is refused, and a plain `Error` for a `2xx` answer that is not a completed sign-in (not JSON, or no token); `status` is `error` either way |
 | `getRegistrationInfo(state)` | The email and name for a pending registration. They are given only once, so a reloaded registration page throws and asks the person to sign in again |
 | `register(state, name)` | Confirms a new user through `POST /register` and signs them in |
@@ -70,8 +73,8 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 | Method | What it does |
 |---|---|
 | `requestPasskeyCode(email)` | Emails the 6-digit code that proves an address for passkey sign-up |
-| `registerPasskey(proof?, options?)` | Registers a passkey on this device. With `{ email, code }` it signs the person in; with nothing it adds the passkey to the signed-in user. Returns `'signed-in'` or `'added'`. `options.onPrfOutput` receives the passkey's PRF output |
-| `signInWithPasskey(options?)` | Signs in with a passkey. `options.conditional` waits in the background for the autofill, and `options.signal` aborts it. `options.onPrfOutput` receives the PRF output. `options.credentialId` offers that passkey only and refuses another before the sign-in completes, with a `PasskeyError` whose code is `wrong_passkey`. A `passkey_unknown` answer also tells the browser that passkey is unknown, so it stops offering it |
+| `registerPasskey(proof?, options?)` | Registers a passkey on this device. With `{ email, code }` it signs the person in; with nothing it adds the passkey to the signed-in user. Returns `'signed-in'` or `'added'`. `options.prfOutputHandler` receives the passkey's PRF output |
+| `signInWithPasskey(options?)` | Signs in with a passkey. `options.conditional` waits in the background for the autofill, and `options.signal` aborts it. `options.prfOutputHandler` receives the PRF output. `options.credentialId` offers that passkey only and refuses another before the sign-in completes, with a `PasskeyError` whose code is `wrong_passkey`. A `passkey_unknown` answer also tells the browser that passkey is unknown, so it stops offering it |
 | `listPasskeys()` | The signed-in person's passkeys, as `{ credentialId, name, createdAt, lastUsedAt }`, oldest first. Where the browser has the WebAuthn signal API, it also tells the browser which passkeys the backend holds, so one that was removed stops being offered |
 | `renamePasskey(credentialId, name)` | Renames one. 1 to 64 characters. Returns the passkey |
 | `removePasskey(credentialId)` | Removes one, and the sessions it signed in. Tells the browser again, from a fresh read of the list |
@@ -79,6 +82,11 @@ You rarely call these: `<authstack-callback>` and `<authstack-register>` do.
 These throw `PasskeyError`. See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passkeys/manage/).
 `passkeysSupported()` and `conditionalMediationSupported()`, both exported, say whether this browser can use passkeys
 and offer them in autofill.
+
+The calls made as the signed-in person, `registerPasskey()` without a proof,
+`listPasskeys()`, `renamePasskey()` and `removePasskey()`, renew an access
+token that expired while the page sat open: on a `401` they refresh the
+session once and send the request again.
 
 ### The license
 
@@ -119,7 +127,7 @@ optional `AuthManager` to use instead of the shared one.
 |---|---|---|
 | `RefreshError` | `refreshTokens()` is refused by the backend | `status`, the HTTP status. `401` means the session is gone (expired, revoked, locked, or its passkey was removed); anything else is a fault that says nothing about the session |
 | `MagicLinkError` | `verifyMagicLink()` is refused by the backend. A `2xx` answer that is not a sign-in throws a plain `Error` instead | `code`, the backend's error code (`link_expired`, `user_locked`), when the answer had one |
-| `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `request_pending`, `prf_unavailable`, `wrong_passkey` (a sign-in limited to one passkey with `credentialId` was answered by another) |
+| `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `request_pending`, `passkey_invalid`, `prf_unavailable`, `wrong_passkey` (a sign-in limited to one passkey with `credentialId` was answered by another), or `passkey_failed` when the backend answered with an error and no code |
 
 ```ts
 try {
@@ -131,7 +139,12 @@ try {
 }
 ```
 
+Every error, with each code and what the components show for it, is on
+[Errors](/docs/frontend/errors/).
+
 ## Types
 
-`AuthUser`, `AuthState`, `TokenPair`, `RegistrationInfo`, `ExchangeResult`, `LicenseStatus`, `PasskeyRegistration`
-and `PasskeyDevice` are exported as types from the package.
+`AuthUser`, `AuthState`, `TokenPair`, `RegistrationInfo`, `ExchangeResult`,
+`LicenseStatus`, `PasskeyRegistration` and `PasskeyDevice` are exported as
+types from the package. Every exported type, with its shape, is on
+[Exports](/docs/frontend/reference/#types).

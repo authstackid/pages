@@ -15,11 +15,11 @@ Register an OAuth app on GitHub (Settings, Developer settings, OAuth Apps) with 
 client id and secret:
 
 ```text
-http://localhost:5000/authstack/oauth/callback
+http://localhost:5047/authstack/oauth/callback
 ```
 
-The callback is `{BackendUrl}/{prefix}/oauth/callback`. Below, the backend runs on port 5000 and the prefix is
-`authstack`.
+The callback is `{BackendUrl}/{prefix}/oauth/callback`. Below, the backend
+runs on port 5047 and the prefix is `authstack`.
 
 ## 1. The backend
 
@@ -33,8 +33,8 @@ In `appsettings.json`:
 {
   "AuthStack": {
     "JwtSecret": "a-random-string-of-at-least-32-characters",
-    "JwtIssuer": "http://localhost:5000",
-    "BackendUrl": "http://localhost:5000",
+    "JwtIssuer": "http://localhost:5047",
+    "BackendUrl": "http://localhost:5047",
     "FrontendUrl": "http://localhost:5173",
     "Providers": {
       "github": { "Type": "oauth", "ClientId": "...", "ClientSecret": "..." }
@@ -46,6 +46,9 @@ In `appsettings.json`:
 In `Program.cs`:
 
 ```csharp
+using AuthStackId.AuthStack.Endpoints;
+using AuthStackId.AuthStack.Extensions;
+
 builder.Services.AddAuthStack(builder.Configuration)
     .AddInMemoryStores();
 
@@ -98,15 +101,20 @@ Put one on each of three routes of your app:
 `/auth/callback` is where the backend sends the browser after the provider. To use another route, set
 `FrontendCallbackPath` on the backend. The other two are whatever you set in `redirects` and link to.
 
-In `vite.config.ts`, proxy `/authstack` to the backend. Without it the browser never reaches the API and the
-session is not restored on page load:
+In `vite.config.ts`, proxy `/authstack` to the backend. Without it the
+browser never reaches the API and the session is not restored on page load.
+Create the file if your app has none:
 
 ```ts
-server: {
-    proxy: {
-        '/authstack': 'http://localhost:5000',
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+    server: {
+        proxy: {
+            '/authstack': 'http://localhost:5047',
+        },
     },
-},
+});
 ```
 
 Restore the session whenever the app loads:
@@ -119,8 +127,20 @@ void authManager.refreshTokens().catch(() => {});
 
 ## 3. Try it
 
-Run the backend and the frontend, open `/sign-in`, and choose GitHub. A first-time user lands on `/register` to
-confirm their name; after that, and on every later sign-in, they land on `redirects.signedIn`.
+Run the backend on its port, and the frontend:
+
+```bash
+dotnet run --urls http://localhost:5047
+npm run dev
+```
+
+Open `http://localhost:5173/sign-in` and choose GitHub. A first-time user
+lands on `/register` to confirm their name; after that, and on every later
+sign-in, they land on `redirects.signedIn`.
+
+The components come with no styles of their own, so the button looks like
+a plain browser button. See
+[Styling the components](/docs/frontend/styling/) for a starting stylesheet.
 
 Next: [how the flow works](/docs/concepts/auth-flow/), or the [frontend](/docs/frontend/setup/) and
 [backend](/docs/backend/setup/) pages in full.

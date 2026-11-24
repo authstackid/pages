@@ -69,7 +69,8 @@ Periods are UTC days, ISO weeks, months and years.
 When the area is turned on against users that already exist, the dashboard offers **Rebuild sign-up history**. It
 reads every user once and sets the sign-up counts from their creation dates and the number of locked users from
 their locks. On DynamoDB it also gives older user rows the attribute the
-[created index](/docs/backend/storage/#the-created-index) needs. Running it again changes nothing. It does not rebuild
+[created index](/docs/backend/storage/dynamodb/#the-created-index) needs.
+Running it again changes nothing. It does not rebuild
 the active users: only a user's latest sign-in is stored, so no scan can recover the periods they were active in, and
 active-user history starts when the counters do.
 

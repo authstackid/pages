@@ -46,10 +46,14 @@ signed in.
 | `Sender.Port` | `587` | The port |
 | `Sender.UseStartTls` | `false` | Upgrade the connection with STARTTLS. Use it with port 587 |
 | `Sender.Username`, `Sender.Password` | none | Credentials, if the server needs them |
-| `Sender.UseSsl` | `false` | Implicit SSL, port 465. **The built-in sender does not support it**: setting it makes the first send fail |
+| `Sender.UseSsl` | `false` | Implicit SSL, port 465. **The built-in sender does not support it**: with it set, every email request fails |
 
-The app stops at startup when `Host` is empty. `UseStartTls` and `UseSsl` together are refused too, but not until the
-first send, so check it with a real email before you deploy. For port 465, use your own sender (below).
+The app stops at startup when `Host` is empty. `UseSsl`, alone or with
+`UseStartTls`, is refused each time the built-in sender is made, which is
+on every request to `/magic-link/send` and `/passkey/register/code`: each
+answers `500` with no body, and sends and counts nothing. Leave `UseSsl`
+off, and check the sender with a real email before you deploy. For port
+465, use your own sender (below).
 
 ## Amazon SES
 
@@ -83,6 +87,21 @@ builder.Services.AddScoped<IEmailSender, PostmarkEmailSender>();   // after AddA
 AuthStack checks the `Sender` entry at startup, so keep a valid one in configuration (`smtp` with any host will do).
 The `IEmailSender` you register last is the one that sends. `Text` is `null` when the message has no plain-text part;
 the built-in senders then make one by stripping the HTML.
+
+## When a send fails
+
+A delivery that fails, such as a mail server that refuses the message, is
+logged at `Error` level, as `Magic-link email delivery failed` or
+`Passkey code email delivery failed`, and the request answers `200` as
+for a sent email, so the answer says nothing about the address. The send
+still counts against the address's limit. Watch the log for those lines:
+nothing else reports them.
+
+A template that throws is different: the request answers `500` with
+`server_error`, and nothing is sent.
+
+A locked address gets no email either, and the same `200`, after a wait
+as long as a send takes; see [The lock](/docs/backend/hooks/#the-lock).
 
 ## Your own messages
 

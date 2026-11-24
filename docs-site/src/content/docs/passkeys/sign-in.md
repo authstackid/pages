@@ -29,9 +29,12 @@ The routes exist only when `RelyingPartyId` is set.
 | `CodeSendLimit.WindowMinutes` | `60` | How long that window lasts |
 | `EnablePrf` | `false` | Also asks the passkey for its PRF output, for an app that opens a key with it. See [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
 
-The app refuses to start on a configuration no sign-in could pass: an empty `RelyingPartyName`, a `RelyingPartyId`
-that has a scheme, a port or a path, no origin to accept (set `Origins`, `FrontendUrl` or `BackendUrl`), or an origin
-that is not on the `RelyingPartyId`. A passkey for `example.com` works on `app.example.com`, and not the other way round.
+The app refuses to start on a configuration no sign-in could pass: an
+empty `RelyingPartyName`, a `RelyingPartyId` that has a scheme, a port or
+a path, a `ChallengeTtlMinutes` or a `CodeSendLimit` value below 1, no
+origin to accept (set `Origins`, `FrontendUrl` or `BackendUrl`), or an
+origin that is not on the `RelyingPartyId`. A passkey for `example.com`
+works on `app.example.com`, and not the other way round.
 
 Passkeys also need storage for credentials, challenges and email codes, which every [store](/docs/backend/storage/)
 provides: the DynamoDB tables are listed there.
@@ -88,12 +91,17 @@ email**. AuthStack sends a 6-digit code, and entering it creates a passkey on th
 sign-up: the account is created and the person is signed in. For an address that has an account, it is the way back in
 when their devices are gone: the passkey is added to the account.
 
+Entering the code starts the passkey request, which uses the code up. If the
+person then dismisses the browser's prompt, **Create passkey** opens it
+again with the same code until that request times out, so they need no new
+code.
+
 The code is single use, valid for 10 minutes, void after 5 wrong tries, and at most 3 are sent per address per
 hour by default. It goes out through the settings of the `magic-link` provider, so sign-up by email needs those; see
 [Email](/docs/backend/email/). Without them the code route does not exist, so **Continue with email** fails with the
 generic error, and passkeys can be added only by someone already signed in. Set the email settings up to offer sign-up
 by email. They turn magic link on too (see
-[Backend setup](/docs/backend/setup/#configuration)).
+[Email](/docs/backend/email/)).
 
 ### Sign-in takes no identifier
 
@@ -106,7 +114,9 @@ is accepted.
 
 - A session like every other, with the provider recorded as `passkey`. Your `OnSignedInAsync` hook runs with
   `provider` set to `passkey`, and `isNew` `true` on a sign-up that created the account.
-- A new user's name starts as their email address, since a passkey sign-up asks for no name. Update it from your hook.
+- A new user's name starts as their email address, since a passkey sign-up
+  asks for no name. To rename them, save the user from your hook; see
+  [Changing the user](/docs/backend/hooks/#changing-the-user).
 - The session remembers which passkey signed it in, through every refresh. When the passkey is removed, the session
   ends; see [Manage passkeys](/docs/passkeys/manage/).
 - A locked user is refused with `user_locked`. See [Hooks and the lock](/docs/backend/hooks/#the-lock).
@@ -132,9 +142,11 @@ offered only those in Apple Passwords, so the passkey saved in Chrome's own stor
 
 ## When it fails
 
-The components show wording for each failure, and a dismissed prompt shows nothing, since it is the person's own
-choice. You can replace the wording with [`messages`](/docs/frontend/components/#change-the-wording), under the code
-shown here. `PasskeyError` carries a `code`, and you see the same codes if you call `authManager` yourself:
+The components show wording for each failure, and a dismissed prompt shows
+nothing, since it is the person's own choice. You can replace the wording
+with [`messages`](/docs/frontend/wording/#failed-passkey-steps), under the
+code shown here. `PasskeyError` carries a `code`, and you see the same codes
+if you call `authManager` yourself:
 
 | Code | Shown as | Cause |
 |---|---|---|
@@ -152,9 +164,10 @@ shown here. `PasskeyError` carries a `code`, and you see the same codes if you c
 | `registration_conflict` | Something changed while you were signing up. Please start again. | A concurrent sign-up |
 | `user_locked` | This account has been locked. Contact support for help. | The user is locked |
 | `wrong_passkey` | That is not the passkey this page was signed in with. Use the same one, or sign in again. | Only by `signInWithPasskey({ credentialId })`, as locking on resume calls it: another passkey answered |
+| `passkey_failed` | Something went wrong. Please try again. | The backend answered with no error code of its own, such as a 404 for a passkey route that isn't configured, or a proxy's 502 |
 
 Anything else shows "Something went wrong. Please try again." The full list of backend codes is on
-[Endpoints](/docs/backend/endpoints/#error-codes).
+[Error codes](/docs/backend/errors/).
 
 ## Without a component
 

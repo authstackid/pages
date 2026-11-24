@@ -17,12 +17,12 @@ Some routes exist only when what they need is configured: the passkey routes wit
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/providers` | Lists the providers a sign-in can use as `[{ "id": "github", "type": "oauth" }]`: the configured providers the library could build, and any you registered yourself. An entry the library could not build a provider for is not listed. `type` is `oauth`, `oidc`, `magic-link` or `passkey`. Public |
+| GET | `/providers` | Lists the providers a sign-in can use as `[{ "id": "github", "type": "oauth" }]`: the configured providers the library could build. An entry the library could not build a provider for is not listed. `type` is `oauth`, `oidc`, `magic-link` or `passkey`. Public |
 | GET | `/oauth/login?provider=` | Redirects to the provider. Reached by a navigation, so a request it can't serve redirects to the frontend's callback route too: `?error=validation_error` without a `provider`, `?error=provider_unknown` for one that isn't configured, and `?error=provider_error` when the provider can't be reached to start the sign-in |
-| GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend's callback route (`FrontendCallbackPath`, `/auth/callback` by default): the nonce in the URL fragment (`#nonce=…`) when it worked, `?error=<code>` when it did not, a sign-in cancelled at the provider included (`provider_denied`). A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
+| GET | `/oauth/callback` | The provider's return address. Always answers with a redirect to the frontend's callback route (`FrontendCallbackPath`, `/auth/callback` by default): the nonce in the URL fragment (`#nonce=…`) when it worked, `?error=<code>` when it did not, a sign-in cancelled at the provider included (`provider_denied`), with `&provider=<id>` once the provider is known. A sign-in an extension started goes to the extension's redirect URI instead, unless its state token can't be read. Never a body |
 | GET | `/oauth/ext-connect?provider=&state=&redirect_uri=` | Starts a sign-in for a browser extension, when `Flows` includes `Extension`. `state` is the S256 challenge of the extension's PKCE verifier, 43 base64url characters, and `redirect_uri` one of `ExtensionRedirectUris`, exactly. The callback then redirects to `redirect_uri` with `?nonce=` or `?error=<code>`, except `token_invalid`: a state token it can't read names no redirect URI, so that one goes to the frontend. A `state` or `redirect_uri` that doesn't fit answers `400` with `validation_error`, and an unknown provider `400` with `provider_unknown`. A provider that can't be reached to start the sign-in redirects to `redirect_uri` with `?error=provider_error`. See [Browser extensions](/docs/concepts/auth-flow/#browser-extensions) |
 | POST | `/exchange` | Redeems the nonce, once, for the result below. Body `{ "state": "…", "verifier": "…" }`: `verifier` is for an extension, the PKCE verifier it started with. Without `state` it answers `400` with `validation_error`. The nonce is in the body, never a query string |
-| POST | `/register` | Confirms a new user, once, from the browser that signed in: the request carries the registration cookie `/oauth/callback` set. Body `{ "state": "…", "name": "…" }`, with a name of at most 256 characters: a longer one answers `400` `validation_error` and leaves the registration open. The callback cuts a provider's name for the person to 256 characters too. Answers like a sign-in |
+| POST | `/register` | Confirms a new user, once, from the browser that signed in: the request carries the registration cookie `/oauth/callback` set. Body `{ "state": "…", "name": "…" }`, with a name of at most 256 characters: a longer one answers `400` `validation_error` and leaves the registration open. The callback cuts a provider's name for the person to 256 characters too. Answers `200` with `accessToken`, or `accessTokenInCookie: true`, and `redirectUrl` when a hook chose one, and sets the refresh cookie. Unlike `/exchange`, the body has no `status` |
 
 `/exchange` answers `200` with a `status`:
 
@@ -57,7 +57,7 @@ state is spent whatever the answer, so after a `409` or a `403` the person start
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/magic-link/send` | Body `{ "email": "…" }`. Emails a single-use link. Answers `200` the same whether or not the address has an account; `400` with `invalid_email` when it is not an address on its own, which a display name around it (`Ada <ada@example.com>`) or more than 254 characters is not; `429` `rate_limited` once the address has had its links for the window (3 per 10 minutes by default) |
+| POST | `/magic-link/send` | Body `{ "email": "…" }`. Emails a single-use link. Answers `200` the same whether or not the address has an account; `400` with `invalid_email` when it is not an address on its own, which a display name around it (`Ada <ada@example.com>`), a domain that ends in a dot or more than 254 characters is not; `429` `rate_limited` once the address has had its links for the window (3 per 10 minutes by default). A delivery that fails answers `200` as well; only the log says so |
 | POST | `/magic-link/verify` | Body `{ "token": "…" }`, the token from the link's URL fragment. Consumes the token and answers as a completed `/exchange` does: the refresh cookie is set, and the body has `status: "ok"` with `accessToken` or `accessTokenInCookie: true`, and `redirectUrl` when a hook chose one. `404` with `link_expired` for a link that is spent, expired or unknown, `400` with `validation_error` without a token, `403` with `user_locked` for a locked user |
 
 The link in the email opens the frontend's callback route with the token in the URL fragment, `{FrontendUrl}/auth/callback#token=…`, and `<authstack-callback>` posts it. A fragment is never sent to a server, so no request log holds the token, and a mail scanner that opens the link without running script does not use it up.
@@ -72,12 +72,14 @@ The link in the email opens the frontend's callback route with the token in the 
 ### Passkeys
 
 All of these answer failures with a body, `{ "error": "<code>", "message": "…" }`, since the frontend calls them with
-`fetch`. The steps they make up are on [Passkey sign-in](/docs/passkeys/sign-in/).
+`fetch`. Each `POST` but `/passkey/login/begin` takes a JSON body, `{}`
+when it has no fields: a request without one gets a `400` with no body.
+The steps they make up are on [Passkey sign-in](/docs/passkeys/sign-in/).
 
 | Method | Path | Takes | Answers |
 |---|---|---|---|
-| POST | `/passkey/register/code` | `{ "email" }` | `200` always, once the address is valid. `429` `rate_limited` once the address has had its codes for the window (3 per hour by default) |
-| POST | `/passkey/register/begin` | `{ "email", "code" }` for a sign-up, or nothing for a signed-in user | `{ "challengeId", "options" }`: the options for `navigator.credentials.create()` |
+| POST | `/passkey/register/code` | `{ "email" }` | `200` always, once the address is valid, a failed delivery included. `429` `rate_limited` once the address has had its codes for the window (3 per hour by default) |
+| POST | `/passkey/register/begin` | `{ "email", "code" }` for a sign-up, or `{}` for a signed-in user | `{ "challengeId", "options" }`: the options for `navigator.credentials.create()` |
 | POST | `/passkey/register/complete` | `{ "challengeId", "credential" }` | `200` with tokens for a sign-up, `204` when added to a signed-in user |
 | POST | `/passkey/login/begin` | nothing | `{ "challengeId", "options" }` for `navigator.credentials.get()`. The same for everyone |
 | POST | `/passkey/login/complete` | `{ "challengeId", "credential" }` | `200` with tokens |
@@ -98,36 +100,7 @@ both come with an empty list too. authstack-ui skips the signal when a backend f
 
 ## Error codes
 
-Every failure a `fetch` gets from the routes on this page answers `{ "error", "message" }`. The routes a browser
-navigates to, `/oauth/login` and `/oauth/callback`, redirect with `?error=<code>` instead, to the
-frontend's callback route, where the code is turned into wording. A sign-in an extension started is sent to the
-extension's redirect URI instead: by the callback for every code but `token_invalid`, and by `/oauth/ext-connect` for
-`provider_error`. The `message` is for logs: do not show it.
-
-| Code | Status | Where | Meaning |
-|---|---|---|---|
-| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing or already used, or an extension's nonce came without its verifier or with a wrong one, or the nonce was already redeemed, or its user was locked or removed, or its session ended, between the callback and `/exchange`. In the callback redirect: the `state` token failed the same way |
-| `state_replayed` | redirect | callback | A valid `state` token used twice |
-| `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
-| `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
-| `provider_error` | redirect | callback, `/oauth/login`, `/oauth/ext-connect` | The code exchange failed, or the provider came back with an error other than `access_denied`, or with no code. From `/oauth/login` and `/oauth/ext-connect`: the provider could not be reached to start the sign-in, such as an OpenID Connect provider whose discovery document could not be fetched |
-| `provider_denied` | redirect | callback | The provider came back with `access_denied`: the person cancelled there, or the provider refused |
-| `email_unverified` | redirect | callback | The provider could not prove the address. Terminal for that provider |
-| `email_unverified_action_required` | redirect | callback | The same, and the person can fix it on their own account |
-| `link_expired` | 404 | `/magic-link/verify` | The link was spent, has expired, or is unknown |
-| `user_locked` | 401, 403, redirect | every sign-in, the passkey routes, `/register`, `/refresh` | The user is locked. `/refresh` answers `401`, and deletes the user's sessions |
-| `invalid_email` | 400 | `/magic-link/send`, `/passkey/register/code` | Not an email address, or not one on its own: a display name around it (`Ada <ada@example.com>`), or more than 254 characters |
-| `validation_error` | 400, redirect | `/register`, `/oauth/ext-connect`, `/exchange`, `/magic-link/verify`, `/oauth/login` | The name is empty or longer than 256 characters; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris`; or `/exchange` had no `state`, `/magic-link/verify` no `token`, or `/oauth/login` no `provider` |
-| `registration_conflict` | 409 | `/register`, `/passkey/register/complete` | At `/register`, another sign-up made the account for the address at the same moment. At a passkey sign-up, the address gained another account since the options were issued. Start again |
-| `rate_limited` | 429 | `/magic-link/send`, `/passkey/register/code` | Too many emails for this address in the window. The same answer for every address |
-| `code_invalid` | 400 | `/passkey/register/begin` | The email code was wrong, expired, used, or void after 5 wrong tries. One code for all four |
-| `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
-| `passkey_invalid` | 401 | passkey `complete` | The authenticator's response did not verify, including a signature counter that went backwards |
-| `passkey_unknown` | 401 | `/passkey/login/complete` | The passkey is not registered here, usually one removed on the server but still on the device |
-| `sign_in_required` | 401 | passkey routes, `/refresh` | A route that needs a signed-in user had none. From `/refresh`: no cookie, or its session is gone or expired |
-| `session_revoked` | 401 | `/refresh` | The session was ended: a rotated cookie used again after the grace period, taken as stolen, or the passkey that signed it in was removed |
-| `passkey_not_found` | 404 | the devices routes | No such passkey, or it belongs to another user. One code for both |
-| `invalid_name` | 400 | rename | The name is empty, over 64 characters or has a control character |
-| `server_error` | 500 | `/magic-link/send`, `/passkey/register/code` | The backend failed, such as an email it could not build. Nothing is wrong with the request |
-
-The constants are in `AuthStackErrorCodes` in the `AuthStackId.AuthStack.Endpoints` namespace.
+Every code, its status and the routes that answer with it, the
+`provider` that a failure redirect carries, and the answers that carry no
+code are on [Error codes](/docs/backend/errors/). The constants are in
+`AuthStackErrorCodes` in the `AuthStackId.AuthStack.Endpoints` namespace.
