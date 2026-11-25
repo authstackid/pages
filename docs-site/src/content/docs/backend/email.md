@@ -79,9 +79,11 @@ builder.Services.AddAuthStack(builder.Configuration)
 builder.Services.AddScoped<IEmailSender, PostmarkEmailSender>();   // after AddAuthStack, so it replaces the built-in
 ```
 
-AuthStack checks the `Sender` entry at startup, so keep a valid one in configuration (`smtp` with any host, and `UseSsl` off, will do).
-The `IEmailSender` you register last is the one that sends. `Text` is `null` when the message has no plain-text part;
-the built-in senders then make one by stripping the HTML.
+AuthStack checks the `Sender` entry at startup, so keep a valid one in
+configuration (`smtp` with any host, and `UseSsl` off, will do). The
+`IEmailSender` you register last is the one that sends. `Text` is `null`
+when the message has no plain-text part; the built-in senders then make one
+by stripping the HTML.
 
 ## When a send fails
 
