@@ -1,13 +1,19 @@
 ---
 title: EF Core storage
-description: "Keep AuthStack's records in a relational database through EF Core: the registrations, the tables, creating the schema with migrations, and expired rows."
+description: "Keep AuthStack's records in SQLite, PostgreSQL or SQL Server through EF Core: the registrations, the tables, creating the schema with migrations, and expired rows."
 ---
 
 ## Registration
 
-EF Core keeps the records in any relational database you have an EF Core
-provider for. The package brings EF Core's relational library and no
-provider: you add the one you use. The package's own tests run on SQLite.
+EF Core keeps the records in SQLite, PostgreSQL or SQL Server. The package
+brings EF Core's relational library and no provider: add the one for your
+database.
+
+| Database | Provider package | In `AddDbContextFactory` |
+|---|---|---|
+| SQLite | `Microsoft.EntityFrameworkCore.Sqlite` | `o.UseSqlite(connectionString)` |
+| PostgreSQL | `Npgsql.EntityFrameworkCore.PostgreSQL` | `o.UseNpgsql(connectionString)` |
+| SQL Server | `Microsoft.EntityFrameworkCore.SqlServer` | `o.UseSqlServer(connectionString)` |
 
 ```csharp
 builder.Services.AddDbContextFactory<AuthStackDbContext>(o => o.UseNpgsql(connectionString));
@@ -92,11 +98,26 @@ Expired short-lived rows are not deleted for you. The tables `sessions`,
 `states`, `magic_link_tokens`, `magic_link_sends`, `passkey_challenges`
 and `jti_nonces` each have an `ExpiresAt` column in Unix seconds, and a
 row whose time has passed is no longer used, so a scheduled job can
-delete it. For PostgreSQL, with the default prefix:
+delete it. With the default prefix, for the sessions, on PostgreSQL:
 
 ```sql
 DELETE FROM authstack_sessions WHERE "ExpiresAt" < extract(epoch FROM now());
 ```
+
+On SQL Server:
+
+```sql
+DELETE FROM authstack_sessions
+WHERE ExpiresAt < DATEDIFF_BIG(SECOND, '1970-01-01', SYSUTCDATETIME());
+```
+
+On SQLite:
+
+```sql
+DELETE FROM authstack_sessions WHERE ExpiresAt < CAST(strftime('%s', 'now') AS INTEGER);
+```
+
+The other five tables take the same statement with their own name.
 
 Or keep the short-lived records in [Redis](/docs/backend/storage/redis/),
 which expires them on its own.
