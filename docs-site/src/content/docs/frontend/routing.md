@@ -131,29 +131,13 @@ Three components take the `no-redirect` attribute:
 | `<authstack-register>` | The same |
 | `<authstack-passkey-sign-in>` | Navigate after a passkey sign-in |
 
-`no-redirect` on `<authstack-sign-in>` does not reach the
-`<authstack-passkey-sign-in>` it draws for a `passkey` item, which still
-navigates after a passkey sign-in. To keep the page in place for a passkey
-sign-in too, leave the `passkey` item out of `signInItems` and mount the
-passkey sign-in yourself, beside the other:
+On `<authstack-sign-in>` it also reaches the `<authstack-passkey-sign-in>`
+it draws for a `passkey` item, so a passkey sign-in there stays on the page
+too.
 
-```ts
-import '@authstackid/authstack-ui/sign-in';
-import '@authstackid/authstack-ui/passkey-sign-in';
-```
-
-```html
-<authstack-passkey-sign-in no-redirect></authstack-passkey-sign-in>
-<authstack-sign-in no-redirect></authstack-sign-in>
-```
-
-Its texts and `prfOutputHandler` are then the element's `config` and
-`prfOutputHandler` properties; see
-[Components](/docs/frontend/components/#authstack-passkey-sign-in).
-
-`<authstack-passkey-sign-in>` fires no event when the person is signed in.
-Listen for `authManager`'s `change` event, and take the hook's destination
-with `takeRedirectUrl()`, as above:
+Neither element fires an event when a passkey sign-in completes. Listen for
+`authManager`'s `change` event, and take the hook's destination with
+`takeRedirectUrl()`, as above:
 
 ```ts
 authManager.addEventListener('change', () => {
