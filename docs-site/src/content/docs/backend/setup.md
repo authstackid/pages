@@ -97,7 +97,7 @@ The app does not start unless these hold:
 | `JwtIssuer` | Not empty |
 | `FrontendUrl` or `BackendUrl` | At least one is set, so the browser is never redirected to an address taken from the request's `Host` header |
 | `BackendUrl`, with any OAuth or OIDC provider | Set. The callback address sent to a provider is built from it, never from the request's `Host` header, which whoever sends the request chooses |
-| `BackendUrl` and `FrontendUrl`, when set | An absolute `http` or `https` URL with no query or fragment, such as `https://api.example.com`. A trailing slash is trimmed, so `https://api.example.com/` gives the same addresses. Anything else stops startup, and the message names the setting. `BackendUrl` is an origin with no path; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes) |
+| `BackendUrl` and `FrontendUrl`, when set | An absolute `http` or `https` URL with no query or fragment, such as `https://api.example.com`. A trailing slash is trimmed, so `https://api.example.com/` gives the same addresses. Anything else stops startup, and the message names the setting. `BackendUrl` is an origin: a path stops startup too, and goes in the prefix instead; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes) |
 | `ExtensionRedirectUris`, when `Flows` includes `Extension` | At least one entry, each an absolute `https` URI with no fragment. See [Browser extensions](#browser-extensions) |
 
 Every other setting, with its default and the check startup makes, is on

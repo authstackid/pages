@@ -74,8 +74,8 @@ path get no cookies, and every sign-in through a provider fails with
 So:
 
 - **`BackendUrl` has no path.** It is the API's origin,
-  `https://api.example.com`. The provider callback is
-  `{BackendUrl}/{prefix}/oauth/callback`.
+  `https://api.example.com`, and the app doesn't start with a path in
+  it. The provider callback is `{BackendUrl}/{prefix}/oauth/callback`.
 - **No path base.** `UsePathBase`, or an IIS virtual directory, puts the
   routes at another path than their cookies name.
 - **No path rewriting.** A proxy or gateway forwards `/authstack/...` to
