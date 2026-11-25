@@ -69,10 +69,11 @@ they need are on [DynamoDB](/docs/backend/storage/dynamodb/).
 
 ## EF Core
 
-`AddAllStoresEfCore` keeps every record in a relational database through
-EF Core, and `AddUserStoreEfCore` and `AddEphemeralStoresEfCore` keep a
-part of them. The schema, migrations and the rows to delete on a schedule
-are on [EF Core](/docs/backend/storage/ef-core/).
+`AddAllStoresEfCore` keeps every record in SQLite, PostgreSQL or SQL
+Server through EF Core, and `AddUserStoreEfCore` and
+`AddEphemeralStoresEfCore` keep a part of them. The schema, migrations
+and the rows to delete on a schedule are on
+[EF Core](/docs/backend/storage/ef-core/).
 
 ## Redis
 
