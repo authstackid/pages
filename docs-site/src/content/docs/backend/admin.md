@@ -60,7 +60,10 @@ API answers `403`.
 A locked person is refused before `AllowAccess` is asked: the API answers
 `403` with `{ "status": "user_locked" }`. It reads the user on every call,
 so an admin who is locked loses the area at their next call, although
-their access token is still valid.
+their access token is still valid. On a page already open, that call
+fails with the page's usual error, such as "Could not load users (403).".
+Opened again, the page tells them to sign in to the app, since `/refresh`
+refuses a locked user.
 
 The page itself is code with no data, so anyone can load it. Everything it shows comes from the API behind the check.
 Every admin response is sent with security headers.
