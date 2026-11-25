@@ -126,7 +126,7 @@ optional `AuthManager` to use instead of the shared one.
 |---|---|---|
 | `RefreshError` | `refreshTokens()` is refused by the backend | `status`, the HTTP status. `401` means the session is gone (expired, revoked, locked, or its passkey was removed); anything else is a fault that says nothing about the session |
 | `MagicLinkError` | `verifyMagicLink()` is refused by the backend. A `2xx` answer that is not a sign-in throws a plain `Error` instead | `code`, the backend's error code (`link_expired`, `user_locked`), when the answer had one |
-| `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `request_pending`, `passkey_invalid`, `prf_unavailable`, `wrong_passkey` (a sign-in limited to one passkey with `credentialId` was answered by another), or `passkey_failed` when the backend answered with an error and no code |
+| `PasskeyError` | A passkey step fails | `code`, one of the backend's passkey codes or `cancelled`, `already_registered`, `not_supported`, `security`, `request_pending`, `passkey_invalid`, `prf_unavailable`, `wrong_passkey` (a sign-in limited to one passkey with `credentialId` was answered by another), or `passkey_failed` when the backend answered with an error and no code, or a `2xx` answer was not AuthStack's JSON |
 
 ```ts
 try {
