@@ -16,14 +16,13 @@ every configuration source before that call. A provider, `magic-link` or
 `passkey` entry added later, or in code with
 `Configure<AuthStackOptions>`, registers nothing.
 
-A mistake shows up at one of four moments:
+A mistake shows up at one of three moments:
 
 | When | What |
 |---|---|
 | `AddAuthStack` throws | An `oidc` entry under another id without `MetadataAddress`; a `magic-link` sender of type `smtp` without `Host`, of type `ses` without `Region`, or of a type other than those two |
 | The app does not start | Every rule in the tables below, each failure with a message that names the setting |
 | `MapOAuthRoutes` throws | `AddAdmin` with `AllowAccess`, but no `IAuthStackUserQuery` or `IAuthStackSessionQuery` registered |
-| Each request | `UseSsl` on the built-in SMTP sender, alone or with `UseStartTls`: every request to `/magic-link/send` answers `500` with no body |
 
 A license key problem never stops the app; it is a warning in the log.
 See [License](/docs/license/#setting-the-license-key).
@@ -113,7 +112,7 @@ The `magic-link` entry turns on magic link once `FromAddress` is set. See
 | `Sender.Host` | none | Required for `smtp`: `AddAuthStack` throws without it | The mail server |
 | `Sender.Port` | `587` | | The port |
 | `Sender.UseStartTls` | `false` | | Upgrade the connection with STARTTLS |
-| `Sender.UseSsl` | `false` | Leave it `false`: every email request fails with a `500` | Implicit SSL, which the built-in sender does not support |
+| `Sender.UseSsl` | `false` | `false` for `smtp`, with or without `UseStartTls` | Implicit SSL, port 465, which the built-in sender does not support |
 | `Sender.Username`, `Sender.Password` | none | | Credentials, if the server needs them |
 | `Sender.Region` | none | Required for `ses`: `AddAuthStack` throws without it | The SES region. Credentials come from the AWS chain |
 
