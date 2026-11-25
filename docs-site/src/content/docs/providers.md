@@ -84,10 +84,10 @@ does not own.
 }
 ```
 
-The id (`okta` here) is what you use in `signInItems`. Optional settings
-on an OIDC entry, which apply to `google` and `microsoft` too, all but
-`IssuerOverride` on `microsoft`. `HttpTimeoutSeconds` applies to `github`
-as well:
+The id (`okta` here) is what you use in `signInItems`. An OIDC entry
+takes these optional settings. `google` and `microsoft` take them too,
+all but `IssuerOverride` on `microsoft`, and `github` takes
+`HttpTimeoutSeconds`:
 
 | Setting | Default | What it does |
 |---|---|---|
