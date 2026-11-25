@@ -55,7 +55,7 @@ Without a passkey item it is `autocomplete="email"`.
 
 | Attribute | What it does |
 |---|---|
-| `no-redirect` | Does not send an already signed-in person to `redirects.signedIn` when it mounts, or when the browser brings the page back from its back/forward cache. Use it when your own code handles that, or they are redirected twice. It does not reach the passkey sign-in drawn for a `passkey` item, which still navigates after a passkey sign-in; see [Staying on the page](/docs/frontend/routing/#staying-on-the-page-no-redirect) |
+| `no-redirect` | Does not send an already signed-in person to `redirects.signedIn` when it mounts, or when the browser brings the page back from its back/forward cache. Use it when your own code handles that, or they are redirected twice. It reaches the passkey sign-in drawn for a `passkey` item too, which then does not navigate after a passkey sign-in; see [Staying on the page](/docs/frontend/routing/#staying-on-the-page-no-redirect) |
 
 When the backend reports the license as `unregistered` or `expired`, it also
 draws a "Powered by AuthStack" credit under the controls. Until the backend
@@ -139,7 +139,7 @@ A refresh of this page loses it, and the person goes to `redirects.signedOut` to
 
 | Attribute | What it does |
 |---|---|
-| `no-redirect` | As on `<authstack-sign-in>` |
+| `no-redirect` | Does not send an already signed-in person to `redirects.signedIn` when it mounts, or when the browser brings the page back from its back/forward cache, as on `<authstack-sign-in>` |
 
 ## `<authstack-passkey-sign-in>`
 
@@ -164,8 +164,8 @@ signed in another way; see
 | `prfOutputHandler` | Property, with no attribute. A function called with the passkey's PRF output after a sign-in. It wins over the `prfOutputHandler` in `config`. After an unlock on resume (`reauthOnResume`) the one called is the `passkey` item's in `signInItems`; see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in) |
 | `restartAutofill()` | Method. Starts the autofill's background request again, for a field marked `webauthn` that the page drew after the element rendered. Does nothing while the button's prompt is open. `<authstack-sign-in>` calls it when **Send again** brings the magic link's field back |
 
-`<authstack-sign-in>` sets `config` to its `passkey` item. Mounted on its
-own, set it from script:
+`<authstack-sign-in>` sets `config` to its `passkey` item, and passes on
+its own `no-redirect`. Mounted on its own, set `config` from script:
 
 ```ts
 const passkey = document.querySelector('authstack-passkey-sign-in');
