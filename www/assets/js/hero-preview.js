@@ -193,15 +193,25 @@ if (host && ghost && settingsBody && itemsBody && window.AuthStack)
             })
             .join('');
 
-        // The snippet scrolls past its window's lines (site.css): a line just added out of view is brought
-        // into it, a third of the way down.
-        const added = body.querySelector('.try-line--new');
-        if (added && (added.offsetTop < body.scrollTop || added.offsetTop + added.offsetHeight > body.scrollTop + body.clientHeight))
+        // The snippet scrolls past its window's lines (site.css), and fades at an edge with lines past it. The
+        // lines just added, from the first to the last, are brought clear of both fades, or, taller than
+        // that, shown from their first line.
+        const added = body.querySelectorAll('.try-line--new');
+        if (added.length)
         {
-            body.scrollTo({ top: added.offsetTop - body.clientHeight / 3, behavior: smooth ? 'smooth' : 'auto' });
+            const top = added[0].offsetTop;
+            const bottom = added[added.length - 1].offsetTop + added[added.length - 1].offsetHeight;
+            const fits = bottom - top <= body.clientHeight - 2 * fade();
+            let target = body.scrollTop;
+            if (top < body.scrollTop + fade() || !fits) target = top - fade();
+            else if (bottom > body.scrollTop + body.clientHeight - fade()) target = bottom - body.clientHeight + fade();
+            if (target !== body.scrollTop) body.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' });
         }
         markEdges(body);
     };
+
+    // The fade's depth, which site.css sets as 2.5rem on .try-scroll--more-above and --more-below.
+    const fade = () => 2.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
 
     // Which edges of a scrolling snippet have lines past them, for site.css to fade.
     const markEdges = (body) =>
