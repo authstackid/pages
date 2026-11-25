@@ -1,6 +1,6 @@
 ---
 title: EF Core storage
-description: "Keep AuthStack's records in SQLite, PostgreSQL or SQL Server through EF Core: the registrations, the tables, creating the schema with migrations, and expired rows."
+description: "Keep AuthStack's records in SQLite, PostgreSQL or SQL Server through EF Core: the registrations, the tables, the schema and its migrations, and expired rows."
 ---
 
 ## Registration
