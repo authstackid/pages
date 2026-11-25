@@ -53,7 +53,7 @@ void authManager.refreshTokens().catch(() => {}); // restores the session on eve
 | `redirects.signedIn` | Where to go after a sign-in, unless your sign-in hook chose a destination; see [Where a sign-in lands](/docs/frontend/routing/#where-a-sign-in-lands) |
 | `redirects.register` | The route that mounts `<authstack-register>`. New users arrive with `#state=` added, or with `?state=` after the route in hash mode |
 | `redirects.registered` | Where to go after registration, unless your sign-in hook chose a destination |
-| `redirects.signedOut` | Optional. Where to go after sign-out, and where a lost session lands; `/` if you leave it out. In hash mode, write it with its `#`, such as `'#/sign-in'`; see [Writing the redirects](/docs/frontend/routing/#writing-the-redirects) |
+| `redirects.signedOut` | Optional. Where to go after sign-out, and where a lost session lands; `/` if you leave it out |
 | `signInItems` | What `<authstack-sign-in>` draws, in order; see below |
 | `registerItems` | Optional. Overrides the labels of `<authstack-register>`: items with `id` `email`, `name` or `submit`, each with a `label` |
 | `messages` | Optional. Replaces the text the components write, in your own language or tone: one flat map from a key, such as `link_expired` or `callback.back`, to the text. A key left out keeps its English; see [Change the wording](/docs/frontend/wording/) |

@@ -30,13 +30,9 @@ such as `/dashboard`.
 
 In `hash` mode the components put the route in the fragment: `signedIn:
 '/dashboard'` sends the browser to `#/dashboard`. A leading `#` is dropped
-first, so `'#/dashboard'` goes to the same place.
-
-Write `signedOut` with its `#` in hash mode: `'#/sign-in'`. The "Back to
-sign in" links of `<authstack-callback>` and `<authstack-register>` use the
-value as written, as the address of a link, so `'/sign-in'` would lead out
-of your hash routes to the path `/sign-in`. Every other use of `signedOut`
-reads `'#/sign-in'` as the route `/sign-in`.
+first, so `'#/dashboard'` goes to the same place. The "Back to sign in"
+links of `<authstack-callback>` and `<authstack-register>` lead to
+`redirects.signedOut` the same way, in a new tab too.
 
 ```ts
 configure({
@@ -46,7 +42,7 @@ configure({
         signedIn: '/dashboard',
         register: '/register',
         registered: '/dashboard',
-        signedOut: '#/sign-in',
+        signedOut: '/sign-in',
     },
     signInItems: [ /* … */ ],
 });
