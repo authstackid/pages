@@ -42,12 +42,6 @@ are on [Errors](/docs/frontend/errors/).
 
 Some answers carry no `error` body:
 
-- **A missing or malformed JSON body** gets a `400` with no body on the
-  routes that require one: `/register`, `/magic-link/send`,
-  `/passkey/register/complete`, `/passkey/login/complete` and
-  `PATCH /passkey/devices/{credentialId}`. The two passkey `begin` routes
-  take no body. `/exchange` and `/magic-link/verify` answer a missing body
-  with `validation_error`.
 - **A failure the route does not handle**, such as a store that cannot be
   reached, is a `500` with no body.
 - **A route that is not mapped** is a `404`: the magic link routes without
@@ -69,7 +63,7 @@ Some answers carry no `error` body:
 | `link_expired` | 404 | `/magic-link/verify` | The link was spent, has expired, or is unknown |
 | `user_locked` | 401, 403, redirect | `/refresh` and the lock gate (401); `/register`, `/magic-link/verify` and the passkey routes (403); callback | The user is locked. `/refresh` deletes the user's sessions |
 | `invalid_email` | 400 | `/magic-link/send` | Not an email address, or not one on its own: a display name around it (`Ada <ada@example.com>`), a domain that ends in a dot, or more than 254 characters. The address is trimmed and lower-cased first |
-| `validation_error` | 400, redirect | `/register`, `/oauth/ext-connect`, `/exchange`, `/magic-link/verify`, `/oauth/login` | The name is empty or longer than 256 characters; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris`; or `/exchange` had no `state`, `/magic-link/verify` no `token`, or `/oauth/login` no `provider` |
+| `validation_error` | 400, 413, redirect | the [routes](/docs/backend/endpoints/) that take a JSON body, `/oauth/ext-connect`, `/oauth/login` | The JSON body is missing, not sent as JSON, or not one the route can read, or (`413`) over the server's request size limit; or `/register`'s name is empty or longer than 256 characters; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris`; or `/exchange` had no `state`, `/magic-link/verify` no `token`, or `/oauth/login` no `provider` |
 | `registration_conflict` | 409 | `/register` | Another sign-up made the account for the address at the same moment. Start again |
 | `rate_limited` | 429 | `/magic-link/send` | Too many sign-in links for this address in the window. The same answer for every address |
 | `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
@@ -88,18 +82,18 @@ Some answers carry no `error` body:
 | `GET /oauth/login` | redirect: `validation_error`, `provider_unknown`, `provider_error` |
 | `GET /oauth/callback` | redirect: `token_invalid`, `state_replayed`, `csrf_missing`, `csrf_invalid`, `provider_unknown`, `provider_error`, `provider_denied`, `email_unverified`, `email_unverified_action_required`, `user_locked` |
 | `GET /oauth/ext-connect` | 400: `validation_error`, `provider_unknown`; redirect: `provider_error` |
-| `POST /exchange` | 400: `validation_error`; 404: `token_invalid` |
-| `POST /register` | 400: `token_invalid`, `validation_error`; 403: `user_locked`; 409: `registration_conflict` |
+| `POST /exchange` | 400: `validation_error`; 404: `token_invalid`; 413: `validation_error` |
+| `POST /register` | 400: `token_invalid`, `validation_error`; 403: `user_locked`; 409: `registration_conflict`; 413: `validation_error` |
 | `POST /refresh` | 401: `sign_in_required`, `session_revoked`, `user_locked` |
 | `POST /logout` | none: `204` whether or not there was a session |
-| `POST /magic-link/send` | 400: `invalid_email`; 429: `rate_limited`; 500: `server_error` |
-| `POST /magic-link/verify` | 400: `validation_error`; 403: `user_locked`; 404: `link_expired` |
+| `POST /magic-link/send` | 400: `invalid_email`, `validation_error`; 413: `validation_error`; 429: `rate_limited`; 500: `server_error` |
+| `POST /magic-link/verify` | 400: `validation_error`; 403: `user_locked`; 404: `link_expired`; 413: `validation_error` |
 | `POST /passkey/register/begin` | 401: `sign_in_required`; 403: `user_locked` |
-| `POST /passkey/register/complete` | 400: `challenge_invalid`; 401: `passkey_invalid`, `sign_in_required`; 403: `user_locked` |
+| `POST /passkey/register/complete` | 400: `challenge_invalid`, `validation_error`; 401: `passkey_invalid`, `sign_in_required`; 403: `user_locked`; 413: `validation_error` |
 | `POST /passkey/login/begin` | none |
-| `POST /passkey/login/complete` | 400: `challenge_invalid`; 401: `passkey_invalid`, `passkey_unknown`; 403: `user_locked` |
+| `POST /passkey/login/complete` | 400: `challenge_invalid`, `validation_error`; 401: `passkey_invalid`, `passkey_unknown`; 403: `user_locked`; 413: `validation_error` |
 | `GET /passkey/devices` | 401: `sign_in_required`; 403: `user_locked` |
-| `PATCH /passkey/devices/{credentialId}` | 400: `invalid_name`; 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found` |
+| `PATCH /passkey/devices/{credentialId}` | 400: `invalid_name`, `validation_error`; 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found`; 413: `validation_error` |
 | `DELETE /passkey/devices/{credentialId}` | 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found` |
 
 On your own routes, the [lock gate](/docs/backend/hooks/#the-lock-gate)
