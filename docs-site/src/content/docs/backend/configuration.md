@@ -39,7 +39,7 @@ See [License](/docs/license/#setting-the-license-key).
 | `SessionIdleMinutes` | `43200` (30 days) | Above 0 | How long a session lasts after its last use. Each `/refresh` extends it |
 | `SessionAbsoluteMinutes` | none | Above 0, and not less than `SessionIdleMinutes` | A hard limit from the first sign-in, whatever the activity |
 | `RotationGraceSeconds` | `10` | 0 to 60 | How long after a rotation the old refresh cookie is still accepted, for two tabs refreshing at once. Past it, reuse is treated as theft |
-| `BackendUrl` | none | Set when any OAuth or OIDC provider is; an absolute `http` or `https` URL with no query or fragment | The backend's origin, such as `https://api.example.com`, with no path; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes). The base of the provider callback, `{BackendUrl}/{prefix}/oauth/callback`, and of the frontend addresses when `FrontendUrl` is empty. An app with passkeys or magic link alone can leave it out when `FrontendUrl` is set |
+| `BackendUrl` | none | Set when any OAuth or OIDC provider is; an absolute `http` or `https` URL with no query or fragment | The backend's origin, such as `https://api.example.com`, with no path; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes). The base of the provider callback, `{BackendUrl}/{prefix}/oauth/callback`, and of the frontend addresses when `FrontendUrl` is empty. An app with magic link alone, with or without passkeys, can leave it out when `FrontendUrl` is set |
 | `FrontendUrl` | `BackendUrl` | The same form, when set. `FrontendUrl` or `BackendUrl` must be set | The frontend's origin, exactly: scheme, host and port; for Vite in development that is the Vite port, not the API's. Where every sign-in ends and the link in a magic-link email goes, and the only origin a hook's redirect may name |
 | `FrontendCallbackPath` | `/auth/callback` | Starts with a single `/`, with no query or fragment | The frontend route every sign-in ends on, where `<authstack-callback>` is mounted. With `UseHashCallback` it goes after `/#` |
 | `UseHashCallback` | `false` | | Send the browser to `/#/auth/callback` instead of `/auth/callback`, and put the nonce or token after its `?`, for hash-routed apps |
@@ -66,7 +66,7 @@ and `SameSite=Lax`, which no setting changes. With the default prefix:
 
 | Cookie | Path | Lasts | Set by |
 |---|---|---|---|
-| Refresh, `auth_rt` | `/authstack/` | `SessionIdleMinutes` | Every answer that hands out a session, and each `/refresh`. Cleared by `/logout` and by a refused `/refresh` |
+| Refresh, `auth_rt` | `/authstack/` | `SessionIdleMinutes` | Every answer that hands out a session, and each `/refresh`. Cleared by `/logout`, and by a `/refresh` that ends the session it finds, such as a locked user's or a replayed one. A `/refresh` that finds no session leaves it |
 | Access token, `auth_at` | `/` | `AccessTokenMinutes` | The same answers, with `UseAccessTokenCookie` only. Cleared by `/logout` |
 | CSRF, `auth_state_csrf_` and 16 hex characters | `/authstack/oauth/callback` | 10 minutes | `/oauth/login` and `/oauth/ext-connect`, one per sign-in. Deleted by the callback |
 | Registration, `auth_registration` | `/authstack/` | 10 minutes | The callback, for a new person. Deleted by `/register` |
@@ -100,8 +100,8 @@ rules apply. The details are on [Providers](/docs/providers/).
 
 ## magic-link
 
-The `magic-link` entry turns on magic link, and the email that passkey
-sign-up sends, once `FromAddress` is set. See [Email](/docs/backend/email/).
+The `magic-link` entry turns on magic link once `FromAddress` is set. See
+[Email](/docs/backend/email/).
 
 | Setting | Default | Rule at startup | What it does |
 |---|---|---|---|

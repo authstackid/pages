@@ -9,7 +9,7 @@ description: "Every error authstack-ui throws, in one place: configure(), the au
 |---|---|
 | `configure()` | A `TypeError`, at once, for a missing `baseUrl` or a `messages` map that is not flat; see [below](#configure) |
 | `authManager.refreshTokens()` | A `RefreshError` when the backend refuses the session. An `Error` when the answer is not a session. The browser's own error when the request never reached the backend |
-| `authManager.exchangeNonce()`, `register()`, `getRegistrationInfo()` | An `Error` whose message is the backend's, or a [`server.*` text](/docs/frontend/wording/#text-of-the-auth-managers-errors) when the backend sent none. The browser's own error when the request never arrived |
+| `authManager.exchangeNonce()`, `register()`, `getRegistrationInfo()` | An `Error` whose message is the backend's, or a [`server.*` text](/docs/frontend/wording/#text-of-the-auth-managers-errors) when the backend sent none. From `getRegistrationInfo()`, also the [`register.not_found` or `register.refreshed` text](/docs/frontend/wording/#text-of-authstack-register) when there is no registration to finish, or the page was refreshed. The browser's own error when the request never arrived |
 | `authManager.verifyMagicLink()` | A `MagicLinkError` when the backend refuses the link. An `Error` for a `2xx` answer that is not a sign-in. The browser's own error when the request never arrived |
 | The passkey calls of `authManager` | A `PasskeyError`, or the browser's own error when the request never arrived. An error your `prfOutputHandler` throws comes through as it is |
 | `createPrfCredential()`, `getPrfOutput()` | A `PasskeyError` |

@@ -67,7 +67,7 @@ The link in the email opens the frontend's callback route with the token in the 
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. No request body: the cookie is the only credential. When there is no session to refresh it answers `401`, and the code says why: `sign_in_required` for no cookie or a session that is gone or expired, `session_revoked` for one replayed past the grace period or whose passkey was removed, `user_locked` for a locked user. Two requests with the same cookie within the grace period, such as two tabs, both succeed and end on the same new session |
+| POST | `/refresh` | Rotates the session from the refresh cookie and answers `{ "accessToken": "…" }`, or `{ "accessTokenInCookie": true }`. No request body: the cookie is the only credential. When there is no session to refresh it answers `401`, and the code says why: `sign_in_required` for no cookie or a session that is gone or expired, including one whose passkey was removed, `session_revoked` for one replayed past the grace period or written by a sign-in or refresh that crossed its passkey's removal, `user_locked` for a locked user. Two requests with the same cookie within the grace period, such as two tabs, both succeed and end on the same new session |
 | POST | `/logout` | Revokes the session and clears the cookie. No request body. A cookie from before a rotation ends the session that replaced it too, so a tab that never received its refresh still signs the person out. Answers `204` whether or not there was a session |
 
 ### Passkeys

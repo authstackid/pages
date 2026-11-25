@@ -62,7 +62,7 @@ included. The types you implement or receive are in these:
 | `AuthStackId.AuthStack.Services` | `IAuthStackUserAdmin`, for the lock, and `UserAdminResult` |
 | `AuthStackId.AuthStack.Storage` | The store interfaces, for [your own store](/docs/backend/storage/custom/) |
 | `AuthStackId.AuthStack.Storage.EfCore` | `AuthStackDbContext` |
-| `AuthStackId.AuthStack.Email` | `IEmailSender`, the email templates, and what they receive |
+| `AuthStackId.AuthStack.Email` | `IEmailSender`, the magic link's email template, and what it receives |
 
 ## Your own routes
 
@@ -93,7 +93,7 @@ The app does not start unless these hold:
 
 | Setting | Requirement |
 |---|---|
-| `JwtSecret` | At least 32 characters, from a cryptographically random source |
+| `JwtSecret` | At least 32 characters. Startup checks only the length, so take it from a cryptographically random source |
 | `JwtIssuer` | Not empty |
 | `FrontendUrl` or `BackendUrl` | At least one is set, so the browser is never redirected to an address taken from the request's `Host` header |
 | `BackendUrl`, with any OAuth or OIDC provider | Set. The callback address sent to a provider is built from it, never from the request's `Host` header, which whoever sends the request chooses |

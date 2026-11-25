@@ -310,7 +310,7 @@ the button it is in. The provider icons keep their owners' colors, and an
 | `authstack-callback--pending`, `authstack-callback--error` | Working, and the exchange failed. Each holds its text in a bare `<span>` |
 | `authstack-callback--refused`, `authstack-callback--failed` | A refusal code and any other failure code, so the two can be styled apart |
 | `authstack-callback__message` | The wording for the code |
-| `authstack-callback__provider` | A button that restarts sign-in with a provider. It carries `authstack-sign-in__btn` and `authstack-sign-in__label` as well, so styles for your sign-in buttons apply |
+| `authstack-callback__provider` | A button that restarts sign-in with a provider. It carries `authstack-sign-in__btn` as well, and its text is in an `authstack-sign-in__label` span, so styles for your sign-in buttons apply |
 | `authstack-callback__provider--retry` | The same-provider retry, when the person can act on a refusal |
 | `authstack-callback__alternatives` | The wrapper around the other providers |
 | `authstack-callback__back` | The link back, to `redirects.signedOut` or `/` |
@@ -329,7 +329,7 @@ field, styled by the `<authstack-sign-in>` classes above.
 
 | Class | Element |
 |---|---|
-| `authstack-passkey-register__btn` | The button. It carries `authstack-sign-in__btn` and the icon, label and spinner classes |
+| `authstack-passkey-register__btn` | The button. It carries `authstack-sign-in__btn`, and its icon, label and spinner are spans with those classes |
 | `authstack-passkey-register__added` | The "Passkey added" message that replaces it |
 | `authstack-passkey__error` | An inline error |
 

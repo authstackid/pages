@@ -146,6 +146,7 @@ passkeys.
 `created-index` is what lets the admin Users page list newest first. Every
 user row carries `kind`, set to `user`, which is the index's one partition.
 A user saved before the index existed has no `kind`, and the index cannot
-see them until they sign in again or an admin runs the one-time setup on the
-dashboard; see [Admin area](/docs/backend/admin/#what-it-shows). A new
-deployment has none of those rows.
+see them until an admin runs the one-time setup on the dashboard, or locks
+or unlocks them; a sign-in does not write it. See
+[Admin area](/docs/backend/admin/#what-it-shows). A new deployment has none
+of those rows.

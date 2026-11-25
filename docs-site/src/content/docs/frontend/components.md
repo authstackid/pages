@@ -5,7 +5,9 @@ description: "The AuthStack web components for sign-in, passkeys and the admin l
 
 AuthStack's web components cover the sign-in screens and the passkey
 controls. They render in the light DOM, so your CSS reaches every element
-inside them, and every internal class starts with `authstack-`. The package
+inside them, and every internal class starts with `authstack-`. Two parts
+keep a shadow root: `<authstack-admin-open>`, which styles itself, and the
+sign-in's credit line; see [Styling](/docs/frontend/styling/). The package
 ships no CSS: the classes and a starting stylesheet are on [Styling the
 components](/docs/frontend/styling/). Configure the package first; see
 [Frontend setup](/docs/frontend/setup/).
@@ -93,7 +95,7 @@ Refusals, where the identity could not be proven or the account may not sign in.
 | Code | Meaning | The screen offers |
 |---|---|---|
 | `email_unverified` | The provider could not prove the email address | The other providers, and a way back to sign in |
-| `email_unverified_action_required` | The same, but the person can fix it on their own account. Today that is GitHub, for an account with no verified primary address | A retry with the same provider, and the above |
+| `email_unverified_action_required` | The same, but the person can fix it on their own account. Today that is GitHub, for an account whose primary address is unverified or a noreply alias | A retry with the same provider, and the above |
 | `user_locked` | The account exists and the identity is proven, but an admin has locked it | The other providers, and a way back to sign in |
 
 Failures, where the flow broke and starting again usually works:

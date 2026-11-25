@@ -135,8 +135,8 @@ npm run dev
 ```
 
 Open `http://localhost:5173/sign-in` and choose GitHub. A first-time user
-lands on `/register` to confirm their name; after that, and on every later
-sign-in, they land on `redirects.signedIn`.
+lands on `/register` to confirm their name, then on `redirects.registered`.
+Every later sign-in lands on `redirects.signedIn`.
 
 The components come with no styles of their own, so the button looks like
 a plain browser button. See

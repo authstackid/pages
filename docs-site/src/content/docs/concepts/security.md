@@ -78,7 +78,9 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
 - Passkeys are discoverable and always ask for the device's own check (a fingerprint, a face or a PIN).
 - Sign-in asks for no identifier, and its first answer is the same for everyone, so it reveals nothing about which
   addresses have accounts.
-- A passkey whose signature counter does not rise is refused, as a possible copy, and the attempt is recorded.
+- A passkey that keeps a signature counter must report a higher one at each
+  sign-in, or it is refused as a possible copy, and the attempt is recorded.
+  Synced passkeys report 0 throughout, which is accepted.
 - A passkey is added only to an account that is signed in, by magic link
   or a provider, which proved the address. Nobody can register a passkey
   under an address they don't hold.

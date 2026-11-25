@@ -76,10 +76,10 @@ Some answers carry no `error` body:
 | `registration_conflict` | 409 | `/register` | Another sign-up made the account for the address at the same moment. Start again |
 | `rate_limited` | 429 | `/magic-link/send` | Too many sign-in links for this address in the window. The same answer for every address |
 | `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
-| `passkey_invalid` | 401 | passkey `complete` | The authenticator's response did not verify, including a signature counter that went backwards |
+| `passkey_invalid` | 401 | passkey `complete` | The authenticator's response did not verify, including a passkey that keeps a signature counter reporting one no higher than before |
 | `passkey_unknown` | 401 | `/passkey/login/complete` | The passkey is not registered here, usually one removed on the server but still on the device |
-| `sign_in_required` | 401 | `/passkey/register/begin`, `/passkey/register/complete`, the devices routes, `/refresh` | A route that needs a signed-in user had none. From `/refresh`: no cookie, or its session is gone or expired |
-| `session_revoked` | 401 | `/refresh` | The session was ended: a rotated cookie used again after the grace period, taken as stolen, or the passkey that signed it in was removed |
+| `sign_in_required` | 401 | `/passkey/register/begin`, `/passkey/register/complete`, the devices routes, `/refresh` | A route that needs a signed-in user had none. From `/passkey/register/complete`: the user `begin` named was deleted since. From `/refresh`: no cookie, or its session is gone or expired, including one whose passkey was removed |
+| `session_revoked` | 401 | `/refresh` | The session was ended: a rotated cookie used again after the grace period, taken as stolen, or a session that a sign-in or refresh wrote while the passkey that signed it in was being removed |
 | `passkey_not_found` | 404 | the devices routes | No such passkey, or it belongs to another user. One code for both |
 | `invalid_name` | 400 | rename | The name is empty, over 64 characters or has a control character |
 | `server_error` | 500 | `/magic-link/send` | The email template threw, so there was no message to send. A failed delivery is not this: it answers `200`, and only the log says so; see [Email](/docs/backend/email/#when-a-send-fails) |

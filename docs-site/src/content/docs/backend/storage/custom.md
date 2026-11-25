@@ -57,8 +57,7 @@ requests can both read before either writes.
 | Each `Take` of `IAuthStackStateStore` | Removes the value and gets it; the other gets `null` |
 | `IAuthStackStateStore.TryMarkStateJtiConsumedAsync` | Gets `true`; a second call for the id gets `false` |
 | `IAuthStackMagicLinkStore.ConsumeAsync`, `IAuthStackChallengeStore.ConsumeAsync` | Gets the token or challenge; the other gets `null` |
-| `IAuthStackMagicLinkStore.TryCountSendAsync`, `IAuthStackChallengeStore.PutEmailCodeAsync` | Is counted while the address is under its limit; past it, every request gets `false` |
-| `IAuthStackChallengeStore.ConsumeEmailCodeAsync` | Spends the code and gets `true` |
+| `IAuthStackMagicLinkStore.TryCountSendAsync` | Is counted while the address is under its limit; past it, every request gets `false` |
 | `IAuthStackCredentialStore.CreateAsync` | Stores the credential; any other with the same id throws |
 
 ## Users

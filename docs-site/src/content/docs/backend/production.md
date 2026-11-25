@@ -63,8 +63,8 @@ process:
   sender's settings are checked only as far as `Host` or `Region`.
 - **A failed delivery answers `200`** like a sent one, so the log is the
   only sign of it; see [Email](/docs/backend/email/#when-a-send-fails).
-- **The send limits** count per address. Add a limit per client in your
-  gateway or middleware; see [Limits](/docs/backend/email/#limits).
+- **The magic link's send limit** counts per address. Add a limit per client
+  in your gateway or middleware; see [Limits](/docs/backend/email/#limits).
 
 ## Logging
 

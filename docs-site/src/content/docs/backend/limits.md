@@ -1,6 +1,6 @@
 ---
 title: Limits and lifetimes
-description: "How long each AuthStack token, session, cookie, link and code lasts, the sizes and counts the backend allows, and which of them a setting changes."
+description: "How long each AuthStack token, session, cookie and link lasts, the sizes and counts the backend allows, and which of them a setting changes."
 ---
 
 ## Lifetimes
