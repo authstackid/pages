@@ -63,7 +63,14 @@ div.authstack-sign-in__divider {
 div.authstack-sign-in__divider::before,
 div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
 
-/* ── Get sign-in running: toggles, the snippets they write, and the sign-in page they draw ──
+/* The hero ends on the package names, small text, and the band under it opens with its own padding: a full
+   band's padding on both sides of the border left a gap that read as empty. */
+.section-hero { padding-bottom: 2.5rem; }
+/* An h2 keeps the browser's margin, 0.83em, which a flex column doesn't collapse: above the demo's heading it
+   added to the band's padding. Below it, enough to match the hero's title over its subtitle. */
+.try-title { margin: 0 0 0.75rem; }
+
+/* ── Add sign-in to an ASP.NET Core app: toggles, the snippets they write, and the sign-in page they draw ──
    Layout is relayout's. What is here is a toggle, the snippet lines (a block each, so a line just added can be
    marked), and the browser window round the sign-in page. */
 .try-toggle {
@@ -94,21 +101,77 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
 .try-toggle[aria-pressed="true"]::before { background: currentColor; }
 .try-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-/* A pane may be narrower than its longest line: the line scrolls inside its window, and the page doesn't.
-   The two panes stretch to one height, and each holds the height it has with every provider on, so a toggle
-   moves nothing: the snippets reserve their lines (set in hero-preview.js), and the sign-in page keeps an
-   invisible copy of itself with every provider on in the same grid cell. */
-.try-panes > * { min-width: 0; display: flex; flex-direction: column; }
-.try-panes .code-body:last-child,
+/* Three windows: the backend's two files, the frontend's two, and the sign-in page they make, side by side
+   at one width where the code's longest lines fit. Narrower, the two code windows sit side by side over the
+   page, then all three stack. The page keeps a sign-in form's width in a wide window. A pane may still be
+   narrower than its longest line: the line scrolls inside its window, and the page doesn't.
+   The windows of a row stretch to one height, and none of them changes height with a toggle: the two
+   snippets that grow with the providers, appsettings.json and main.ts, show 16 lines and scroll the rest,
+   which keeps a code window about as tall as the sign-in page. The page keeps an invisible copy of itself
+   with every provider on in the same grid cell. The page sits centred in its pane, and its copy too, so
+   the page is centred whatever it holds. */
+.try-panes {
+    display: grid;
+    gap: var(--rl-space-l);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "backend" "frontend" "page";
+}
+.try-backend { grid-area: backend; }
+.try-frontend { grid-area: frontend; }
+.try-result { grid-area: page; }
+@media (min-width: 50rem) {
+    .try-panes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "backend frontend" "page page";
+    }
+}
+@media (min-width: 72rem) {
+    .try-panes {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-areas: "backend frontend page";
+    }
+}
+/* Each column is its caption over its window, which fills the rest of the row */
+.try-panes > *,
+.try-column > .code-window { min-width: 0; display: flex; flex-direction: column; }
+.try-column > .code-window { flex: 1; }
+.try-caption { margin: 0 0 0.625rem; text-align: center; }
 .try-panes .page-frame-body { flex: 1; }
-.try-stage { display: grid; }
-.try-stage > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+/* position: relative makes it the lines' offsetParent, for scrolling a line just added into view. An edge with
+   lines past it fades out (the classes are set in hero-preview.js), since a scrollbar that only shows while
+   scrolling says nothing. */
+.try-scroll {
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    box-sizing: border-box;
+    height: calc(16lh + 28px);
+    flex: 1 0 auto;
+    overflow-y: auto;
+    position: relative;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+}
+.try-scroll--more-above { --fade-top: 2.5rem; }
+.try-scroll--more-below { --fade-bottom: 2.5rem; }
+.try-stage { display: grid; width: 100%; max-width: 22rem; align-self: center; }
+.try-stage > * { grid-area: 1 / 1; align-self: center; min-width: 0; }
 .try-ghost { visibility: hidden; }
-.try-code .code-body { font-size: 0.8125rem; line-height: 1.7; padding: 14px 0; }
+.try-code .code-body { font-size: 0.75rem; line-height: 1.7; padding: 14px 0; }
 .try-code .code-body > * { padding: 0 18px; }
-/* The second and third file of the window */
+/* Each file of the window after the first */
 .try-file { border-top: 1px solid var(--border); }
 .try-line { display: block; }
+/* In sign-in.html, the one line the page adds stands out on a band of the brand's tint, the one a line just
+   added flashes with, and the page's own HTML round it steps back to grey. */
+.try-context,
+.try-context [class^="t-"] { color: var(--text-muted); }
+.try-added {
+    background: color-mix(in oklab, var(--brand) 10%, transparent);
+    box-shadow: inset 2px 0 0 var(--brand);
+}
+/* The tag's usual colour falls under 4.5:1 on the band in the dark theme. Mixed with the text colour, light
+   in the dark theme and dark in the light one, it gains contrast in both. */
+.try-added .t-tag { color: color-mix(in oklab, var(--brand-text) 75%, var(--text)); }
 .try-line--new { animation: try-line-new 1.6s ease-out; }
 @keyframes try-line-new {
     from { background: color-mix(in oklab, var(--brand) 22%, transparent); }
@@ -121,6 +184,9 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
 .page-frame .code-dot { background: var(--border); }
 .page-frame-body { padding: 1.75rem 1.5rem 2rem; background: var(--bg); }
 .page-frame-heading { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; text-align: center; }
+/* The page's own line under the component, as sign-in.html has it */
+.page-frame-terms { margin: 0; font-size: 0.8125rem; color: var(--text-muted); text-align: center; }
+.page-frame-link { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── Pricing ──
    Layout is relayout's: the rows are clusters and the tier cards are stacks. What is left here is the width

@@ -1,6 +1,7 @@
-// The home page's "Get sign-in running in minutes": provider toggles that write the two snippets beside
-// them, appsettings.json and main.ts, and draw the real <authstack-sign-in> from the same list. The
-// component comes from the UI package's UMD bundle (authstack-ui.umd.js) and is drawn inert.
+// The home page's "Add sign-in to an ASP.NET Core app in minutes": provider toggles that write two of the
+// snippets beside them, appsettings.json and main.ts, and draw the real <authstack-sign-in> from the same
+// list, between the sign-in page's title and terms line. The component comes from the UI package's UMD
+// bundle (authstack-ui.umd.js) and is drawn inert.
 //
 // The component asks its backend for the licence state when it mounts, and asks to refresh a session.
 // There is no backend behind a marketing page, so the requests under PREVIEW_BASE are answered here,
@@ -15,47 +16,77 @@ const val = (value) => `<span class="t-val">"${value}"</span>`;
 const key = (name) => `<span class="t-attr">${name}</span>`;
 const str = (value) => `<span class="t-val">'${value}'</span>`;
 
-// Each provider in the order the page lists them: its sign-in item, its line in main.ts, and its entry
-// under "Providers" in appsettings.json, cut to its first settings (the providers page in the docs has
-// them all). The sign-in page draws three groups, each after a divider: the social providers' buttons,
-// the magic link's form, then the passkey's button, last.
+// Each provider in the order the page lists them: its sign-in item, and its settings under "Providers" in
+// appsettings.json, the ones it needs (the providers page in the docs has them all). The sign-in page draws
+// three groups, each after a divider: the social providers' buttons, the magic link's form, then the
+// passkey's button, last.
 const PROVIDERS = [
     {
         id: 'google', group: 'social',
-        item: { id: 'google', label: 'Google' },
-        code: `{ ${key('id')}: ${str('google')}, ${key('label')}: ${str('Google')} },`,
-        settings: `${attr('google')}: { ${attr('Type')}: ${val('oidc')}, ${attr('ClientId')}: ${val('…')}, … }`,
-    },
-    {
-        id: 'github', group: 'social',
-        item: { id: 'github', label: 'GitHub' },
-        code: `{ ${key('id')}: ${str('github')}, ${key('label')}: ${str('GitHub')} },`,
-        settings: `${attr('github')}: { ${attr('Type')}: ${val('oauth')}, ${attr('ClientId')}: ${val('…')}, … }`,
+        item: { id: 'google', label: 'Continue with Google' },
+        settings: [['Type', val('oidc')], ['ClientId', val('…')], ['ClientSecret', val('…')]],
     },
     {
         id: 'microsoft', group: 'social',
-        item: { id: 'microsoft', label: 'Microsoft' },
-        code: `{ ${key('id')}: ${str('microsoft')}, ${key('label')}: ${str('Microsoft')} },`,
-        settings: `${attr('microsoft')}: { ${attr('Type')}: ${val('oidc')}, ${attr('Tenant')}: ${val('…')}, … }`,
+        item: { id: 'microsoft', label: 'Continue with Microsoft' },
+        settings: [['Type', val('oidc')], ['ClientId', val('…')], ['ClientSecret', val('…')], ['Tenant', val('…')], ['EmailTrust', '[ … ]']],
+    },
+    {
+        id: 'github', group: 'social',
+        item: { id: 'github', label: 'Continue with GitHub' },
+        settings: [['Type', val('oauth')], ['ClientId', val('…')], ['ClientSecret', val('…')]],
     },
     {
         id: 'magic-link', group: 'link',
-        item: { id: 'magic-link' },
-        code: `{ ${key('id')}: ${str('magic-link')} },`,
-        settings: `${attr('magic-link')}: { ${attr('FromAddress')}: ${val('…')}, ${attr('Sender')}: { … } }`,
+        item: { id: 'magic-link', submitLabel: 'Email me a link' },
+        settings: [['FromAddress', val('…')], ['Sender', '{ … }']],
     },
     {
         id: 'passkey', group: 'passkey',
-        item: { id: 'passkey' },
-        code: `{ ${key('id')}: ${str('passkey')} },`,
-        settings: `${attr('passkey')}: { ${attr('RelyingPartyId')}: ${val('…')}, … }`,
+        item: { id: 'passkey', label: 'Continue with a passkey' },
+        settings: [['RelyingPartyId', val('…')], ['RelyingPartyName', val('…')]],
     },
 ];
 
-const DIVIDER = {
-    item: { type: 'divider', label: 'or' },
-    code: `{ ${key('type')}: ${str('divider')}, ${key('label')}: ${str('or')} },`,
+const DIVIDER = { item: { type: 'divider', label: 'or' } };
+
+// The snippets, a line each, indented as a formatter would, which keeps every line inside a column's window
+// from 800px up. A line's key is the entry it belongs to, so a line just added can be marked.
+const line = (keyName, html) => ({ keyName, html });
+const indent = (depth, html) => `${'    '.repeat(depth)}${html}`;
+
+const settingsLines = (chosen) => [
+    line(null, `${attr('AuthStack')}: {`),
+    line(null, indent(1, '<span class="t-cmt">// JwtSecret, JwtIssuer,</span>')),
+    line(null, indent(1, '<span class="t-cmt">// BackendUrl, FrontendUrl</span>')),
+    line(null, indent(1, `${attr('Providers')}: {`)),
+    ...chosen.flatMap((p, i) => [
+        line(p.id, indent(2, `${attr(p.id)}: {`)),
+        ...p.settings.map(([name, value], j) =>
+            line(p.id, indent(3, `${attr(name)}: ${value}${j < p.settings.length - 1 ? ',' : ''}`))),
+        line(p.id, indent(2, `}${i < chosen.length - 1 ? ',' : ''}`)),
+    ]),
+    line(null, indent(1, '}')),
+    line(null, '}'),
+];
+
+// A divider fits on one line; an item with a label takes one line per setting.
+const itemCode = (item) =>
+{
+    const settings = Object.entries(item).map(([name, value]) => `${key(name)}: ${str(value)}`);
+    return item.type === 'divider'
+        ? [`{ ${settings.join(', ')} },`]
+        : ['{', ...settings.map((s) => indent(1, `${s},`)), '},'];
 };
+
+const itemLines = (entries) => [
+    line(null, 'configure({'),
+    line(null, indent(1, '<span class="t-cmt">// baseUrl and redirects</span>')),
+    line(null, indent(1, `${key('signInItems')}: [`)),
+    ...entries.flatMap((e) => itemCode(e.item).map((code) => line(e.id, indent(2, code)))),
+    line(null, indent(1, '],')),
+    line(null, '});'),
+];
 
 const realFetch = window.fetch.bind(window);
 
@@ -151,7 +182,7 @@ if (host && ghost && settingsBody && itemsBody && window.AuthStack)
     // The keys of the lines drawn last time, so a line that is new can be marked as it appears.
     let shown = null;
 
-    const line = (keyName, html) => ({ keyName, html });
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const render = (body, lines) =>
     {
         body.innerHTML = lines
@@ -161,7 +192,27 @@ if (host && ghost && settingsBody && itemsBody && window.AuthStack)
                 return `<span class="try-line${isNew ? ' try-line--new' : ''}">${html}</span>`;
             })
             .join('');
+
+        // The snippet scrolls past its window's lines (site.css): a line just added out of view is brought
+        // into it, a third of the way down.
+        const added = body.querySelector('.try-line--new');
+        if (added && (added.offsetTop < body.scrollTop || added.offsetTop + added.offsetHeight > body.scrollTop + body.clientHeight))
+        {
+            body.scrollTo({ top: added.offsetTop - body.clientHeight / 3, behavior: smooth ? 'smooth' : 'auto' });
+        }
+        markEdges(body);
     };
+
+    // Which edges of a scrolling snippet have lines past them, for site.css to fade.
+    const markEdges = (body) =>
+    {
+        body.classList.toggle('try-scroll--more-above', body.scrollTop > 1);
+        body.classList.toggle('try-scroll--more-below', body.scrollTop + body.clientHeight < body.scrollHeight - 1);
+    };
+    for (const body of [settingsBody, itemsBody])
+    {
+        body.addEventListener('scroll', () => markEdges(body), { passive: true });
+    }
 
     const draw = () =>
     {
@@ -169,30 +220,11 @@ if (host && ghost && settingsBody && itemsBody && window.AuthStack)
             toggles.find((t) => t.dataset.provider === p.id)?.getAttribute('aria-pressed') === 'true');
         const entries = entriesFor(chosen);
 
-        render(settingsBody, [
-            line(null, `${attr('AuthStack')}: {`),
-            line(null, `    <span class="t-cmt">// JwtSecret, JwtIssuer, BackendUrl, FrontendUrl</span>`),
-            line(null, `    ${attr('Providers')}: {`),
-            ...chosen.map((p, i) => line(p.id, `        ${p.settings}${i < chosen.length - 1 ? ',' : ''}`)),
-            line(null, '    }'),
-            line(null, '}'),
-        ]);
-        render(itemsBody, [
-            line(null, 'configure({'),
-            line(null, `    <span class="t-cmt">// baseUrl and redirects</span>`),
-            line(null, `    ${key('signInItems')}: [`),
-            ...entries.map((e) => line(e.id, `        ${e.code}`)),
-            line(null, '    ],'),
-            line(null, '});'),
-        ]);
+        render(settingsBody, settingsLines(chosen));
+        render(itemsBody, itemLines(entries));
         shown = new Set(entries.map((e) => e.id));
         host.replaceChildren(signInFor(entries));
     };
-
-    // Each snippet keeps the lines it has with every provider on: the five above and below the providers in
-    // appsettings.json, and in main.ts the five round the items and the two dividers.
-    settingsBody.style.minHeight = `${PROVIDERS.length + 5}lh`;
-    itemsBody.style.minHeight = `${PROVIDERS.length + 7}lh`;
 
     for (const toggle of toggles)
     {
