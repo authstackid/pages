@@ -175,7 +175,7 @@ if you call `authManager` yourself:
 | `passkey_unknown` | That passkey is not registered here. Sign in another way, then add a new one. | One removed on the server, still on the device |
 | `user_locked` | This account has been locked. Contact support for help. | The user is locked |
 | `wrong_passkey` | That is not the passkey this page was signed in with. Use the same one, or sign in again. | Only by `signInWithPasskey({ credentialId })`, as locking on resume calls it: another passkey answered |
-| `passkey_failed` | Something went wrong. Please try again. | The backend answered with no error code of its own, such as a 404 for a passkey route that isn't configured, or a proxy's 502. Or a 2xx answer was not AuthStack's JSON, such as a development server's page when the [proxy](/docs/frontend/setup/#vite-dev-proxy) is missing |
+| `passkey_failed` | Something went wrong. Please try again. | The backend answered with no error code of its own, such as a 404 for a passkey route that isn't configured, or a proxy's 502. Or a 2xx answer was not a JSON object, such as a development server's page when the [proxy](/docs/frontend/setup/#vite-dev-proxy) is missing, or the sign-in's answer was not a completed sign-in |
 
 Anything else shows "Something went wrong. Please try again." The full list of backend codes is on
 [Error codes](/docs/backend/errors/).
