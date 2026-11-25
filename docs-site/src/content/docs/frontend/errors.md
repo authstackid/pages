@@ -62,6 +62,7 @@ try {
 An `Error` with "The server sent an answer this page could not read. Check
 that baseUrl points at AuthStack." means the answer was not AuthStack's
 JSON, such as a development server's HTML page for a route it does not know.
+From a passkey call it is a `PasskeyError` whose code is `passkey_failed`.
 Check `baseUrl` and the [development
 proxy](/docs/frontend/setup/#vite-dev-proxy). This note stays in English: it
 is for you, not the person signing in.
@@ -91,7 +92,11 @@ sign-in](/docs/passkeys/sign-in/#when-it-fails) and on
 
 `passkey_failed` is the code when the backend answered with an error and no
 code of its own, such as a `404` for a route that is not configured or a
-proxy's `502`.
+proxy's `502`. It is also the code when a `2xx` answer was not a JSON
+object, with the [note about `baseUrl`](#the-error-classes) as its message,
+and when a sign-in's answer was not a completed sign-in, with the
+[`server.incomplete`
+text](/docs/frontend/wording/#text-of-the-auth-managers-errors).
 
 ## What the components show
 

@@ -188,7 +188,9 @@ something that is no sign-in, `authManager` throws an error with one of
 these texts. The callback's error state and the register page show it. A
 message the backend does send is shown instead, as the backend worded it.
 `{status}` is the HTTP status. `server.incomplete` is also what a refresh
-that returns no session reads.
+that returns no session reads, and the message of the `PasskeyError` for a
+passkey sign-in whose answer is no sign-in. The passkey components show
+`passkey.failed` for that one.
 
 | Key | English | Placeholders |
 |---|---|---|
