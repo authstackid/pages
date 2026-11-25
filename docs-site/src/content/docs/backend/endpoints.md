@@ -16,7 +16,8 @@ Each route in the tables below that takes a JSON body reads it only when
 it is sent as JSON: `application/json`, or a `+json` type. A body that is
 missing, sent as anything else, or not one the route can read answers
 `400` with `validation_error`, and the message says which. A body over
-the server's request size limit answers `413` with the same code.
+the server's request size limit answers `413` with the same code. The
+body is read as UTF-8, whatever charset the content type names.
 
 ## Routes
 

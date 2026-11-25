@@ -82,18 +82,18 @@ Some answers carry no `error` body:
 | `GET /oauth/login` | redirect: `validation_error`, `provider_unknown`, `provider_error` |
 | `GET /oauth/callback` | redirect: `token_invalid`, `state_replayed`, `csrf_missing`, `csrf_invalid`, `provider_unknown`, `provider_error`, `provider_denied`, `email_unverified`, `email_unverified_action_required`, `user_locked` |
 | `GET /oauth/ext-connect` | 400: `validation_error`, `provider_unknown`; redirect: `provider_error` |
-| `POST /exchange` | 400: `validation_error`; 404: `token_invalid` |
-| `POST /register` | 400: `token_invalid`, `validation_error`; 403: `user_locked`; 409: `registration_conflict` |
+| `POST /exchange` | 400: `validation_error`; 404: `token_invalid`; 413: `validation_error` |
+| `POST /register` | 400: `token_invalid`, `validation_error`; 403: `user_locked`; 409: `registration_conflict`; 413: `validation_error` |
 | `POST /refresh` | 401: `sign_in_required`, `session_revoked`, `user_locked` |
 | `POST /logout` | none: `204` whether or not there was a session |
-| `POST /magic-link/send` | 400: `invalid_email`, `validation_error`; 429: `rate_limited`; 500: `server_error` |
-| `POST /magic-link/verify` | 400: `validation_error`; 403: `user_locked`; 404: `link_expired` |
+| `POST /magic-link/send` | 400: `invalid_email`, `validation_error`; 413: `validation_error`; 429: `rate_limited`; 500: `server_error` |
+| `POST /magic-link/verify` | 400: `validation_error`; 403: `user_locked`; 404: `link_expired`; 413: `validation_error` |
 | `POST /passkey/register/begin` | 401: `sign_in_required`; 403: `user_locked` |
-| `POST /passkey/register/complete` | 400: `challenge_invalid`, `validation_error`; 401: `passkey_invalid`, `sign_in_required`; 403: `user_locked` |
+| `POST /passkey/register/complete` | 400: `challenge_invalid`, `validation_error`; 401: `passkey_invalid`, `sign_in_required`; 403: `user_locked`; 413: `validation_error` |
 | `POST /passkey/login/begin` | none |
-| `POST /passkey/login/complete` | 400: `challenge_invalid`, `validation_error`; 401: `passkey_invalid`, `passkey_unknown`; 403: `user_locked` |
+| `POST /passkey/login/complete` | 400: `challenge_invalid`, `validation_error`; 401: `passkey_invalid`, `passkey_unknown`; 403: `user_locked`; 413: `validation_error` |
 | `GET /passkey/devices` | 401: `sign_in_required`; 403: `user_locked` |
-| `PATCH /passkey/devices/{credentialId}` | 400: `invalid_name`, `validation_error`; 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found` |
+| `PATCH /passkey/devices/{credentialId}` | 400: `invalid_name`, `validation_error`; 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found`; 413: `validation_error` |
 | `DELETE /passkey/devices/{credentialId}` | 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found` |
 
 On your own routes, the [lock gate](/docs/backend/hooks/#the-lock-gate)
