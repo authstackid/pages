@@ -63,9 +63,10 @@ div.authstack-sign-in__divider {
 div.authstack-sign-in__divider::before,
 div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
 
-/* The hero ends on the package names, small text, and the band under it opens with its own padding: a full
-   band's padding on both sides of the border left a gap that read as empty. */
-.section-hero { padding-bottom: 2.5rem; }
+/* The home page's hero ends on the package names, small text, and the band under it opens with its own
+   padding: a full band's padding on both sides of the border left a gap that read as empty. Pricing's hero
+   keeps its own, which is the gap above its notes. */
+.section-hero--home { padding-bottom: 2.5rem; }
 /* An h2 keeps the browser's margin, 0.83em, which a flex column doesn't collapse: above the demo's heading it
    added to the band's padding. Below it, enough to match the hero's title over its subtitle. */
 .try-title { margin: 0 0 0.75rem; }
