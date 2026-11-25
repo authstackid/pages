@@ -82,29 +82,29 @@
                     </div>
 
                     <div class="try-panes">
-                        <div class="try-column try-backend">
-                            <p class="section-label try-caption">Backend</p>
-                            <div class="code-window try-code">
+                        <div class="rl-column rl-gap-m try-column try-backend">
+                            <p class="section-label rl-text-center try-caption">Backend</p>
+                            <div class="code-window rl-column rl-height-fill try-code">
                                 <div class="code-titlebar"><span class="code-filename">Program.cs</span></div>
                                 <div class="code-body" role="group" aria-label="Program.cs" tabindex="0"><span class="try-line">builder.Services</span><span class="try-line">    .AddAuthStack(builder.Configuration)</span><span class="try-line">    .AddAllStoresEfCore();</span><span class="try-line"> </span><span class="try-line">var app = builder.Build();</span><span class="try-line">app.MapOAuthRoutes(<span class="t-val">"authstack"</span>);</span></div>
                                 <div class="code-titlebar try-file"><span class="code-filename">appsettings.json</span></div>
-                                <div class="code-body try-scroll" role="group" aria-label="appsettings.json" tabindex="0" data-try-settings><span class="try-line"><span class="t-attr">"AuthStack"</span>: {</span><span class="try-line">    <span class="t-cmt">// JwtSecret, JwtIssuer,</span></span><span class="try-line">    <span class="t-cmt">// BackendUrl, FrontendUrl</span></span><span class="try-line">    <span class="t-attr">"Providers"</span>: {</span><span class="try-line">        <span class="t-attr">"github"</span>: {</span><span class="try-line">            <span class="t-attr">"Type"</span>: <span class="t-val">"oauth"</span>,</span><span class="try-line">            <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span></span><span class="try-line">        }</span><span class="try-line">    }</span><span class="try-line">}</span></div>
+                                <div class="code-body rl-height-fill try-scroll" role="group" aria-label="appsettings.json" tabindex="0" data-try-settings><span class="try-line"><span class="t-attr">"AuthStack"</span>: {</span><span class="try-line">    <span class="t-cmt">// JwtSecret, JwtIssuer,</span></span><span class="try-line">    <span class="t-cmt">// BackendUrl, FrontendUrl</span></span><span class="try-line">    <span class="t-attr">"Providers"</span>: {</span><span class="try-line">        <span class="t-attr">"github"</span>: {</span><span class="try-line">            <span class="t-attr">"Type"</span>: <span class="t-val">"oauth"</span>,</span><span class="try-line">            <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span></span><span class="try-line">        }</span><span class="try-line">    }</span><span class="try-line">}</span></div>
                             </div>
                         </div>
-                        <div class="try-column try-frontend">
-                            <p class="section-label try-caption">Frontend</p>
-                            <div class="code-window try-code">
+                        <div class="rl-column rl-gap-m try-column try-frontend">
+                            <p class="section-label rl-text-center try-caption">Frontend</p>
+                            <div class="code-window rl-column rl-height-fill try-code">
                                 <div class="code-titlebar"><span class="code-filename">main.ts</span></div>
-                                <div class="code-body try-scroll" role="group" aria-label="main.ts" tabindex="0" data-try-items><span class="try-line">configure({</span><span class="try-line">    <span class="t-cmt">// baseUrl and redirects</span></span><span class="try-line">    <span class="t-attr">signInItems</span>: [</span><span class="try-line">        {</span><span class="try-line">            <span class="t-attr">id</span>: <span class="t-val">'github'</span>,</span><span class="try-line">            <span class="t-attr">label</span>: <span class="t-val">'Continue with GitHub'</span>,</span><span class="try-line">        },</span><span class="try-line">    ],</span><span class="try-line">});</span></div>
+                                <div class="code-body rl-height-fill try-scroll" role="group" aria-label="main.ts" tabindex="0" data-try-items><span class="try-line">configure({</span><span class="try-line">    <span class="t-cmt">// baseUrl and redirects</span></span><span class="try-line">    <span class="t-attr">signInItems</span>: [</span><span class="try-line">        {</span><span class="try-line">            <span class="t-attr">id</span>: <span class="t-val">'github'</span>,</span><span class="try-line">            <span class="t-attr">label</span>: <span class="t-val">'Continue with GitHub'</span>,</span><span class="try-line">        },</span><span class="try-line">    ],</span><span class="try-line">});</span></div>
                                 <div class="code-titlebar try-file"><span class="code-filename">sign-in.html</span></div>
                                 <div class="code-body" role="group" aria-label="sign-in.html" tabindex="0"><span class="try-line try-context"><span class="t-tag">&lt;h1&gt;</span>Sign in<span class="t-tag">&lt;/h1&gt;</span></span><span class="try-line try-added"><span class="t-tag">&lt;authstack-sign-in&gt;&lt;/authstack-sign-in&gt;</span></span><span class="try-line try-context"><span class="t-tag">&lt;p&gt;</span></span><span class="try-line try-context">    By signing in, you agree to our</span><span class="try-line try-context">    <span class="t-tag">&lt;a</span> <span class="t-attr">href</span>=<span class="t-val">"/terms"</span><span class="t-tag">&gt;</span>terms<span class="t-tag">&lt;/a&gt;</span>.</span><span class="try-line try-context"><span class="t-tag">&lt;/p&gt;</span></span></div>
                             </div>
                         </div>
-                        <div class="try-column try-result">
-                            <p class="section-label try-caption">Result</p>
-                            <div class="code-window page-frame" data-sign-in-page>
+                        <div class="rl-column rl-gap-m try-column try-result">
+                            <p class="section-label rl-text-center try-caption">Result</p>
+                            <div class="code-window rl-column rl-height-fill page-frame" data-sign-in-page>
                                 <div class="code-titlebar"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">app.example.com/sign-in</span></div>
-                                <div class="rl-column rl-justify-center page-frame-body">
+                                <div class="rl-column rl-justify-center rl-height-fill page-frame-body">
                                     <div class="try-stage">
                                         <div class="rl-column rl-gap-l try-ghost" aria-hidden="true" inert>
                                             <p class="page-frame-heading">Sign in</p>

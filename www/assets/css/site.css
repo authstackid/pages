@@ -132,12 +132,10 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
         grid-template-areas: "backend frontend page";
     }
 }
-/* Each column is its caption over its window, which fills the rest of the row */
-.try-panes > *,
-.try-column > .code-window { min-width: 0; display: flex; flex-direction: column; }
-.try-column > .code-window { flex: 1; }
-.try-caption { margin: 0 0 0.625rem; text-align: center; }
-.try-panes .page-frame-body { flex: 1; }
+/* Each column is its caption over its window, which fills the rest of the row (relayout's classes, in
+   index.html). A grid item is at least as wide as its content unless told otherwise. */
+.try-panes > * { min-width: 0; }
+.try-caption { margin: 0; }
 /* position: relative makes it the lines' offsetParent, for scrolling a line just added into view. An edge with
    lines past it fades out (the classes are set in hero-preview.js), since a scrollbar that only shows while
    scrolling says nothing. */
@@ -146,7 +144,6 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
     --fade-bottom: 0px;
     box-sizing: border-box;
     height: calc(16lh + 28px);
-    flex: 1 0 auto;
     overflow-y: auto;
     position: relative;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
