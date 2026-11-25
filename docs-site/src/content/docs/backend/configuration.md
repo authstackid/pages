@@ -95,7 +95,7 @@ rules apply. The details are on [Providers](/docs/providers/).
 | `Scopes` | `openid email profile` | `google`, `microsoft`, any other id | | The scopes sent to the provider. GitHub always asks for `user:email` |
 | `IssuerOverride` | none | `google`, any other id | | The issuer to accept in place of the discovery document's |
 | `MetadataRefreshIntervalHours` | `12` | `google`, `microsoft`, any other id | | How often the discovery document and the signing keys are fetched again in the background |
-| `HttpTimeoutSeconds` | `60` | `google`, `microsoft`, any other id | | The timeout of the discovery document and signing-key fetches |
+| `HttpTimeoutSeconds` | `60` | all | From 1 to 2147483, the longest .NET's `HttpClient` takes | The timeout of each request AuthStack makes to the provider |
 | `EmailTrust` | the provider's strictest basis | all | Required for `microsoft`; not empty; only bases the provider can produce | Which proofs of the address this deployment accepts; see [Email verification](/docs/providers/#email-verification) |
 
 ## magic-link
