@@ -42,7 +42,7 @@ nothing.
 
 | Hook | Runs | Notes |
 |---|---|---|
-| `OnSignedInAsync(user, provider, isNew)` | After a person signs in, by any method, and the session is about to be created | `provider` is the provider id: `google`, `github`, `microsoft`, your own OIDC id, `magic-link` or `passkey`. `isNew` is `true` on a person's first sign-in, when their account is made: after they register, or on their first magic link |
+| `OnSignedInAsync(user, provider, isNew)` | After a person signs in, by any method, and the session is about to be created | `provider` is the provider id: `google`, `github`, `microsoft`, your own OIDC id, `magic-link` or `passkey`. `isNew` is `true` on a person's first sign-in, when their account is made: after they register, on their first magic link, or on their first sign-in from a [browser extension](/docs/concepts/auth-flow/#browser-extensions) |
 | `OnSignedOutAsync(userId, provider)` | After a person signs out at `/logout` and their session is revoked | `provider` is the method that session was signed in with. It runs for `/logout` only: not when a lock, an admin, a removed passkey or a stolen cookie ends a session, nor when a session expires |
 | `OnUserLockedAsync(userId, lockedBy, reason)` | After a user is locked and their sessions are deleted | Where to write your own audit trail |
 | `OnUserUnlockedAsync(userId, unlockedBy)` | After a user is unlocked | |
