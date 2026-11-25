@@ -69,7 +69,8 @@ Periods are UTC days, ISO weeks, months and years.
 When the area is turned on against users that already exist, the dashboard offers **Rebuild sign-up history**. It
 reads every user once and sets the sign-up counts from their creation dates and the number of locked users from
 their locks. On DynamoDB it also gives older user rows the attribute the
-[created index](/docs/backend/storage/#the-created-index) needs. Running it again changes nothing. It does not rebuild
+[created index](/docs/backend/storage/dynamodb/#the-created-index) needs.
+Running it again changes nothing. It does not rebuild
 the active users: only a user's latest sign-in is stored, so no scan can recover the periods they were active in, and
 active-user history starts when the counters do.
 
@@ -90,7 +91,8 @@ actions:
 
 Each action is recorded: `lock`, `unlock`, `sign_out_everywhere` and `revoke_session`, with who did it and when.
 The activity list also shows `passkey_removed`, when a person removes one of their own passkeys, and
-`passkey_counter_rejected`, when a passkey's signature counter went backwards.
+`passkey_counter_rejected`, when a passkey that keeps a signature counter
+reported one no higher than before.
 
 **Config.** The providers this deployment has set up, with their client ids and whether each is active, a short
 fingerprint of each client secret and never the secret, and the session and token settings. Compare a fingerprint

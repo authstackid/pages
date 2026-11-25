@@ -24,7 +24,11 @@ nothing: the app keeps the credential ID and decides what to do with the output.
 import { prfSupported, createPrfCredential, getPrfOutput } from '@authstackid/authstack-ui';
 ```
 
-In a page without a bundler, the UMD build has the same three on `window.AuthStack`.
+In a page without a bundler, the [script-tag
+build](/docs/frontend/script-tag/) has the same three on `window.AuthStack`.
+Their types, `PrfCredential`, `PrfUser`, `PrfOptions` and
+`PrfOutputHandler`, are exported by the package too; see
+[Exports](/docs/frontend/reference/#types).
 
 ## The output
 
@@ -83,18 +87,22 @@ second prompt. Turn on `EnablePrf` for the passkey provider:
 
 ```json
 "Providers": {
+  "github": { "Type": "oauth", "ClientId": "...", "ClientSecret": "..." },
   "passkey": { "RelyingPartyId": "example.com", "RelyingPartyName": "Example", "EnablePrf": true }
 }
 ```
 
-Then give `onPrfOutput` to the component that signs the user in. On `<authstack-passkey-sign-in>` it is a property. For
-the one `<authstack-sign-in>` draws, set it on the `passkey` item:
+Then give `prfOutputHandler` to the component that signs the user in. On
+`<authstack-passkey-sign-in>` it is a property. For the one
+`<authstack-sign-in>` draws, set it on the `passkey` item:
 
 ```ts
 AuthStack.configure({
     // ...
     signInItems: [
-        { id: 'passkey', onPrfOutput: async (output, credentialId) => {
+        { id: 'magic-link' },
+        { type: 'divider', label: 'or' },
+        { id: 'passkey', prfOutputHandler: async (output, credentialId) => {
             const appKey = await openKey(sealedFor(credentialId), await wrappingKey(output)); // your own code
             unlock(appKey);
         } },
@@ -102,8 +110,10 @@ AuthStack.configure({
 });
 ```
 
-`<authstack-passkey-register>`, which adds a passkey for a user who is signed in, takes the same `onPrfOutput`. So do
-`authManager.signInWithPasskey()` and `authManager.registerPasskey()`, as an option, for an app that draws its own sign-in.
+`<authstack-passkey-register>`, which adds a passkey for a user who is
+signed in, takes the same `prfOutputHandler`. So do
+`authManager.signInWithPasskey()` and `authManager.registerPasskey()`, as
+an option, for an app that draws its own sign-in.
 
 | Argument | What it is |
 |---|---|
@@ -112,22 +122,31 @@ AuthStack.configure({
 
 What to expect:
 
-- **When it runs.** After the backend has verified the passkey and the user is signed in, and before the page moves on.
-  AuthStack waits for the handler to finish, so a handler that is still sealing a key isn't cut off by the redirect.
-  With `reauthOnResume`, the `onPrfOutput` of the `passkey` item in `signInItems` also runs when the passkey prompt
-  unlocks the page after an expired session, so an app that seals a key with PRF gets the key back then too. A handler
-  set only as a property on a standalone `<authstack-passkey-sign-in>` is not called at an unlock.
+- **When it runs.** After the backend has verified the passkey and the user
+  is signed in, and before the page moves on. AuthStack waits for the
+  handler to finish, so a handler that is still sealing a key isn't cut off
+  by the redirect. With `reauthOnResume`, the `prfOutputHandler` of the
+  `passkey` item in `signInItems` also runs when the passkey prompt unlocks
+  the page after an expired session, so an app that seals a key with PRF
+  gets the key back then too. A handler set only as a property on a
+  standalone `<authstack-passkey-sign-in>` is not called at an unlock.
 - **The backend never sees the output.** AuthStack takes it out of what it sends the backend, which gets at most
   `prf.enabled`.
-- **One salt per app.** AuthStack uses the SHA-256 of `authstack-prf-v1:` followed by the RP ID, for sign-up and sign-in
-  alike, so a passkey gives the same output every time. It isn't secret. To ask the same passkey for the same output
-  later with `getPrfOutput`, pass that salt.
-- **Sign-up can ask twice.** Some authenticators return only "PRF is on" when they create a passkey. Then the output
-  takes one more prompt. If the person dismisses it, the passkey is still created and they are signed in, `onPrfOutput`
-  isn't called, and the next sign-in with that passkey gives the output.
-- **No PRF, no call.** A browser or authenticator without PRF signs in as usual and never calls `onPrfOutput`. Keep
-  whatever the app used before.
-- **`EnablePrf` off changes nothing.** The ceremony asks for no extension and `onPrfOutput` is never called.
+- **One salt per app.** AuthStack uses the SHA-256 of `authstack-prf-v1:`
+  followed by the RP ID, when a passkey is added and at sign-in alike, so a
+  passkey gives the same output every time. It isn't secret. To ask the
+  same passkey for the same output later with `getPrfOutput`, pass that
+  salt.
+- **Adding a passkey can ask twice.** Some authenticators return only
+  "PRF is on" when they create a passkey. Then the output takes one more
+  prompt. If the person dismisses it, the passkey is still added,
+  `prfOutputHandler` isn't called, and the next sign-in with that passkey
+  gives the output.
+- **No PRF, no call.** A browser or authenticator without PRF signs in as
+  usual and never calls `prfOutputHandler`. Keep whatever the app used
+  before.
+- **`EnablePrf` off changes nothing.** The ceremony asks for no extension
+  and `prfOutputHandler` is never called.
 - **A handler that throws.** The user is already signed in, but the sign-in call rejects and the component shows its
   generic error. Handle your own errors inside the handler. At an unlock on resume the page keeps its session
   instead of going to the sign-in screen.
@@ -184,7 +203,8 @@ The functions throw `PasskeyError`, whose `code` is one of:
 | `passkey_invalid` | The browser failed the ceremony for another reason |
 | `prf_unavailable` | The authenticator gave no PRF output on this device |
 
-A dismissed prompt is the person's own choice, not a fault to report.
+A dismissed prompt is the person's own choice, not a fault to report. Every
+error of the package is on [Errors](/docs/frontend/errors/).
 
 ## Things to weigh
 

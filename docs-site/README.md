@@ -23,22 +23,29 @@ authstack.local/docs or run `npm run preview`, and press Ctrl+K or click Search.
 
 ## The pages
 
-`astro.config.mjs` holds the sidebar. The docs are organised by layer, not by language: Backend pages for the .NET
-package, Frontend pages for `authstack-ui`, Passkeys, and the auth flow and providers between them.
+`astro.config.mjs` holds the sidebar. The docs are organised by layer, not
+by language: Backend pages for the .NET package, Frontend pages for
+`authstack-ui`, Passkeys, and the auth flow and providers between them.
+Going live covers hosting and production, and Reference holds the
+endpoints, the errors of both packages, the exports and the limits.
 
 | Page | Source of its facts |
 |---|---|
-| `index.mdx`, `start/quick-start.md` | The two package READMEs; the demo app |
-| `concepts/auth-flow.md`, `concepts/security.md` | `AuthEndpoints.cs`, `MagicLinkEndpoints.cs`, `PasskeyEndpoints.cs`, `AuthService.cs`, the UI's `auth-manager.ts` |
-| `backend/setup.md`, `providers.md` | `AuthStackOptions.cs`, `ProviderEntry.cs`, `MagicLinkOptions.cs`, `AuthStackOptionsValidator.cs`, `ServiceCollectionExtensions.cs` |
-| `backend/storage.md` | `Storage/`, the demo's `docker/dynamo.yml` for the DynamoDB schema, `AuthStackDbContext.cs` |
-| `backend/hooks.md` | `IAuthStackHooks.cs`, `IAuthStackUserAdmin.cs`, `ApplicationBuilderExtensions.cs`, the models |
-| `backend/email.md` | `Email/`, `MagicLinkOptions.cs`, `PasskeyEndpoints.cs` |
+| `index.mdx`, `start/introduction.md`, `start/quick-start.md` | The two package READMEs; the demo app |
+| `concepts/auth-flow.md`, `concepts/security.md` | The backend's `Endpoints/` and `Services/`, the UI's `auth-manager.ts` and `session.ts` |
+| `backend/setup.md`, `backend/configuration.md`, `providers.md` | `Configuration/`, `Extensions/ServiceCollectionExtensions.cs`, `Providers/` |
+| `backend/protect-api.md` | `Extensions/AuthenticationBuilderExtensions.cs`, `Services/AccessTokenValidation.cs`, `Endpoints/AuthCookies.cs` |
+| `backend/storage/` | `Storage/`, the demo's `docker/dynamo.yml` for the DynamoDB tables, `AuthStackDbContext.cs` |
+| `backend/hooks.md` | `IAuthStackHooks.cs`, `IAuthStackUserAdmin.cs`, `Services/SignInService.cs`, the models |
+| `backend/email.md` | `Email/`, `MagicLinkOptions.cs`, `MagicLinkEndpoints.cs` |
 | `backend/admin.md` | `AdminEndpoints.cs`, `AdminOptions.cs`, the UI's `src/admin/` |
-| `backend/endpoints.md` | `spec/openapi.yaml`, then the endpoint files: the code wins where they differ |
-| `frontend/setup.md`, `frontend/components.md`, `frontend/auth-manager.md` | The UI's `config.ts`, `auth-manager.ts`, `components/`, `browser.ts` |
-| `passkeys/sign-in.md`, `passkeys/manage.md`, `frontend/prf.md` | `PasskeyOptions.cs`, `PasskeyEndpoints.cs`, the UI's passkey components and `prf.ts` |
-| `tools/cli.md` | `authstack-cli/src` |
+| `backend/endpoints.md`, `backend/errors.md` | `spec/openapi.yaml`, then the `Endpoints/` files and `AuthStackErrorCodes.cs`: the code wins where they differ |
+| `backend/hosting.md`, `backend/production.md`, `backend/limits.md` | The code each section cites: `AuthCookies.cs`, `RoutePath.cs`, the validators, the stores |
+| `frontend/setup.md`, `frontend/components.md`, `frontend/routing.md`, `frontend/script-tag.md`, `frontend/reference.md` | The UI's `config.ts`, `navigate.ts`, `redirect.ts`, `components/`, `browser.ts`, `index.ts`, and `package.json` for the import paths |
+| `frontend/frameworks.md` | A sample app per framework, run against the backend in a browser; the UI's `components/` |
+| `frontend/auth-manager.md`, `frontend/errors.md` | The UI's `auth-manager.ts`, `session.ts`, `token-answers.ts`, `passkey-client.ts` |
+| `frontend/styling.md`, `frontend/wording.md` | The UI's `components/` for the classes, `messages.ts` for the keys |
+| `passkeys/sign-in.md`, `passkeys/manage.md`, `frontend/prf.md` | `PasskeyOptions.cs`, the passkey endpoints, the UI's passkey components and `prf.ts` |
 | `license.md` | `LICENSE`, the sign-in component's credit |
 
 Facts come from the code first and the READMEs second, and the two disagree in places. When a page and the code

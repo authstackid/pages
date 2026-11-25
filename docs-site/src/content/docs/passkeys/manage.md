@@ -27,10 +27,12 @@ same account.
 <authstack-passkey-register label="Add a passkey"></authstack-passkey-register>
 ```
 
-When the person clicks, the browser opens its passkey prompt. A device that already holds a passkey for the account
-answers `already_registered`, since the account lists its passkeys so the authenticator refuses a duplicate. When
-it is done, the button gives way to "Passkey added. Next time, sign in with it." and the element fires
-`authstack-passkey-added` on the document, with `bubbles` and `composed` set:
+When the person clicks, the browser opens its passkey prompt. A device that
+already holds a passkey for the account answers `already_registered`, since
+the account lists its passkeys so the authenticator refuses a duplicate.
+When it is done, the button gives way to "Passkey added. Next time, sign in
+with it." and the element fires `authstack-passkey-added` on itself, with
+`bubbles` and `composed` set, so a listener on the document hears it:
 
 ```ts
 document.addEventListener('authstack-passkey-added', () => {
@@ -38,8 +40,10 @@ document.addEventListener('authstack-passkey-added', () => {
 });
 ```
 
-The element renders nothing in a browser that cannot use passkeys. It takes `label` for its text and `onPrfOutput` for
-an app that wants the new passkey's PRF output; see [Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in).
+The element renders nothing in a browser that cannot use passkeys. It takes
+`label` for its text and `prfOutputHandler` for an app that wants the new
+passkey's PRF output; see
+[Unlock with a passkey](/docs/frontend/prf/#at-passkey-sign-in).
 
 ## The list
 
@@ -51,8 +55,14 @@ and when it was last used.
   list shows "Passkey" until then.
 - **Remove** asks first. The prompt reads "Remove it? Every device it signed in is signed out."
 
+**Rename** puts the cursor in the name field, where Enter saves and Escape
+cancels. **Remove** moves focus to **Keep**, so a stray Enter keeps the
+passkey. A rename or removal of a passkey that was removed meanwhile, from
+another device, shows "That passkey was already removed." and reloads the
+list. With nobody signed in, the element shows "Sign in first."
+
 The text of the list, its buttons and the prompt can be replaced with
-[`messages`](/docs/frontend/components/#change-the-wording).
+[`messages`](/docs/frontend/wording/#text-of-authstack-device-manager).
 
 After a removal the element fires `authstack-passkey-removed`, with the passkey's credential id as `event.detail`.
 It reloads its list on its own when an `<authstack-passkey-register>` on the page adds one, so the two work together
@@ -80,6 +90,8 @@ Removing a passkey is how a lost or stolen device loses access:
   signs that device out as well.
 - The removal is recorded in the person's activity as `passkey_removed`, visible in the
   [admin area](/docs/backend/admin/#what-it-shows).
+- The account stays. The person signs in the other way, by magic link or a
+  provider, and can add a new passkey.
 
 Another person's passkey answers like one that does not exist (`passkey_not_found`), so a credential id reveals nothing
 about whose it is.
@@ -105,8 +117,14 @@ ignored. The backend sends what the list needs, `rpId` and `userId`, with `GET /
 
 ## Without the components
 
-`authManager` has the calls: `listPasskeys()`, `renamePasskey(credentialId, name)`, `removePasskey(credentialId)` and
-`registerPasskey()`. They need a signed-in user, and throw `PasskeyError` with `sign_in_required` when there is none.
-`listPasskeys()` and `removePasskey()` send the signals above too, so an app with its own list needs nothing more.
-The routes behind them are `GET`, `PATCH` and `DELETE` on `/passkey/devices`. See
-[authManager](/docs/frontend/auth-manager/#passkeys) and [Endpoints](/docs/backend/endpoints/#passkeys).
+`authManager` has the calls: `listPasskeys()`, `renamePasskey(credentialId,
+name)`, `removePasskey(credentialId)` and `registerPasskey()`. They need a
+signed-in user, and throw `PasskeyError` with `sign_in_required` when there
+is none. `listPasskeys()` and `removePasskey()` send the signals above too,
+so an app with its own list needs nothing more. All four renew an access
+token that expired while the page sat open: on a `401` they refresh the
+session once and send the request again. The routes behind them are `GET`,
+`PATCH` and `DELETE` on `/passkey/devices`, and for `registerPasskey()`
+`POST /passkey/register/begin` and `/passkey/register/complete`. See
+[authManager](/docs/frontend/auth-manager/#passkeys) and
+[Endpoints](/docs/backend/endpoints/#passkeys).

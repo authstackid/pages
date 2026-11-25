@@ -46,7 +46,8 @@ Put the key from the portal in the backend's `LicenseKey` setting:
 ```
 
 Keep it out of the file you commit, as with `JwtSecret`: the environment variable `AuthStack__LicenseKey` or a user
-secret works too. See [Backend setup](/docs/backend/setup/#configuration) for the other settings.
+secret works too. See [Configuration reference](/docs/backend/configuration/)
+for the other settings.
 
 The backend checks the key once, when the app starts, and makes no network call. It reads the key's signature, the
 product it was issued for, its major version and its date. The `X-AuthStack` header of every response then says:

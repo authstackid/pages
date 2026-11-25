@@ -24,7 +24,7 @@ address that differs.
 | `microsoft` | `oidc` | `Tenant` and `EmailTrust` are required; see below |
 | anything else | `oidc` | Any provider with OpenID Connect discovery. `MetadataAddress` is required |
 | `magic-link` | none | Sign in by emailed link; see [Magic link](#magic-link) |
-| `passkey` | none | Sign in with a passkey; see [Passkey sign-in](/docs/passkeys/sign-in/) |
+| `passkey` | none | Sign in with a passkey, added once signed in another way. Needs `magic-link` or another provider beside it; see [Passkey sign-in](/docs/passkeys/sign-in/) |
 
 For `google`, `github` and `microsoft` the id selects the provider. For any other id the entry must have `Type` set
 to `oidc`, or it is ignored.
@@ -61,6 +61,12 @@ which admits every Entra tenant, and the safe `EmailTrust` depends on whom you m
 - `Tenant: "common"` with `["DomainOwnerVerified", "TenantRestricted"]` serves personal and organizational accounts
   from one entry.
 - `Tenant: "consumers"` with `["TenantRestricted"]` serves personal accounts only.
+- `Tenant` set to one tenant's id, with
+  `["DomainOwnerVerified", "TenantRestricted"]`, serves that organization
+  only: a token from any other tenant is refused, and an address from this
+  one is proven by the tenant. A token that carries `xms_edov` is proven
+  by `DomainOwnerVerified` first, so a set with `TenantRestricted` alone
+  would refuse it.
 
 `DomainOwnerVerified` needs **both** the `email` and `xms_edov` optional claims on the app registration (Token
 configuration, then optional claims, then ID). Until both are added, organizational accounts are refused, which is
@@ -78,14 +84,16 @@ does not own.
 }
 ```
 
-The id (`okta` here) is what you use in `signInItems`. Optional settings on an OIDC entry:
+The id (`okta` here) is what you use in `signInItems`. Optional settings
+on an OIDC entry, which apply to `google` and `microsoft` too, all but
+`IssuerOverride` on `microsoft`:
 
 | Setting | Default | What it does |
 |---|---|---|
 | `Scopes` | `openid email profile` | The scopes sent to the provider; change it for providers that need others |
 | `IssuerOverride` | none | The issuer to accept in place of the one in the discovery document, for providers whose tokens do not match their own metadata |
 | `MetadataRefreshIntervalHours` | `12` | How often the discovery document and the signing keys are fetched again in the background |
-| `HttpTimeoutSeconds` | `60` | Timeout for calls to the provider |
+| `HttpTimeoutSeconds` | `60` | The timeout of the discovery document and signing-key fetches |
 
 An `id_token` signed with a key AuthStack doesn't have yet makes it fetch the provider's keys again before the
 sign-in fails, at most once every 5 minutes. A provider's new keys work at once, without waiting for the background

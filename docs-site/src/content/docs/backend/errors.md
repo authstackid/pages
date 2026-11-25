@@ -1,0 +1,109 @@
+---
+title: Error codes
+description: "Every error code AuthStack's backend answers or redirects with, its HTTP status and routes, and the answers that carry no code, for clients and gateways."
+---
+
+## How a failure arrives
+
+**From a route the frontend calls with `fetch`**, a failure is a status
+and a body:
+
+```json
+{ "error": "rate_limited", "message": "Too many sign-in links for this address. Try again later." }
+```
+
+`error` is one of the codes below. The `message` is for logs: do not show
+it. The constants are in `AuthStackErrorCodes` in the
+`AuthStackId.AuthStack.Endpoints` namespace.
+
+**From a route a browser navigates to**, `/oauth/login` and
+`/oauth/callback`, a failure is a redirect to the frontend's callback
+route (`FrontendCallbackPath`) with the code in the query string:
+
+```text
+https://app.example.com/auth/callback?error=provider_denied&provider=github
+```
+
+`provider` is there when the failure comes after the provider is known:
+`provider_error`, `provider_denied`, `email_unverified`,
+`email_unverified_action_required` and `user_locked`. It is left out of
+`token_invalid`, `state_replayed`, `csrf_missing`, `csrf_invalid`,
+`provider_unknown` and `validation_error`, where the provider is unknown
+or came from the request. A sign-in an extension started goes to the
+extension's redirect URI with the same parameters, from the callback for
+every code but `token_invalid`, and from `/oauth/ext-connect` for
+`provider_error`.
+
+The wording the components show for each code is on
+[Wording](/docs/frontend/wording/), and the errors `authManager` throws
+are on [Errors](/docs/frontend/errors/).
+
+## Answers with no code
+
+Some answers carry no `error` body:
+
+- **A missing or malformed JSON body** gets a `400` with no body on the
+  routes that require one: `/register`, `/magic-link/send`,
+  `/passkey/register/complete`, `/passkey/login/complete` and
+  `PATCH /passkey/devices/{credentialId}`. The two passkey `begin` routes
+  take no body. `/exchange` and `/magic-link/verify` answer a missing body
+  with `validation_error`.
+- **A failure the route does not handle**, such as a store that cannot be
+  reached, is a `500` with no body.
+- **A route that is not mapped** is a `404`: the magic link routes without
+  a `magic-link` entry, the passkey routes without a `passkey` entry,
+  `/oauth/ext-connect` without `Extension` in `Flows`.
+- **With the built-in SMTP sender and `UseSsl`**, every request to
+  `/magic-link/send` is a `500` with no body; see
+  [Email](/docs/backend/email/#smtp).
+
+## The codes
+
+| Code | Status | Where | Meaning |
+|---|---|---|---|
+| `token_invalid` | 400, 404, redirect | `/exchange`, `/register`, callback | The nonce or state is unknown, malformed, expired or not ours, or `/register`'s state is missing or already used, or an extension's nonce came without its verifier or with a wrong one, or the nonce was already redeemed, or its user was locked or removed, or its session ended, between the callback and `/exchange`. In the callback redirect: the `state` token failed the same way |
+| `state_replayed` | redirect | callback | A valid `state` token used twice |
+| `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
+| `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
+| `provider_error` | redirect | callback, `/oauth/login`, `/oauth/ext-connect` | The code exchange failed, or the provider came back with an error other than `access_denied`, or with no code. From `/oauth/login` and `/oauth/ext-connect`: the provider could not be reached to start the sign-in, such as an OpenID Connect provider whose discovery document could not be fetched |
+| `provider_denied` | redirect | callback | The provider came back with `access_denied`: the person cancelled there, or the provider refused |
+| `email_unverified` | redirect | callback | The provider could not prove the address. Terminal for that provider |
+| `email_unverified_action_required` | redirect | callback | The same, and the person can fix it on their own account, such as a GitHub account with no verified primary address |
+| `link_expired` | 404 | `/magic-link/verify` | The link was spent, has expired, or is unknown |
+| `user_locked` | 401, 403, redirect | `/refresh` and the lock gate (401); `/register`, `/magic-link/verify` and the passkey routes (403); callback | The user is locked. `/refresh` deletes the user's sessions |
+| `invalid_email` | 400 | `/magic-link/send` | Not an email address, or not one on its own: a display name around it (`Ada <ada@example.com>`), a domain that ends in a dot, or more than 254 characters. The address is trimmed and lower-cased first |
+| `validation_error` | 400, redirect | `/register`, `/oauth/ext-connect`, `/exchange`, `/magic-link/verify`, `/oauth/login` | The name is empty or longer than 256 characters; or `state` is not an S256 challenge, or `redirect_uri` is not one of `ExtensionRedirectUris`; or `/exchange` had no `state`, `/magic-link/verify` no `token`, or `/oauth/login` no `provider` |
+| `registration_conflict` | 409 | `/register` | Another sign-up made the account for the address at the same moment. Start again |
+| `rate_limited` | 429 | `/magic-link/send` | Too many sign-in links for this address in the window. The same answer for every address |
+| `challenge_invalid` | 400 | passkey `complete` | The challenge is unknown, expired, used, or for the other ceremony. Start again |
+| `passkey_invalid` | 401 | passkey `complete` | The authenticator's response did not verify, including a passkey that keeps a signature counter reporting one no higher than before |
+| `passkey_unknown` | 401 | `/passkey/login/complete` | The passkey is not registered here, usually one removed on the server but still on the device |
+| `sign_in_required` | 401 | `/passkey/register/begin`, `/passkey/register/complete`, the devices routes, `/refresh` | A route that needs a signed-in user had none. From `/passkey/register/complete`: the user `begin` named was deleted since. From `/refresh`: no cookie, or its session is gone or expired, including one whose passkey was removed |
+| `session_revoked` | 401 | `/refresh` | The session was ended: a rotated cookie used again after the grace period, taken as stolen, or a session that a sign-in or refresh wrote while the passkey that signed it in was being removed |
+| `passkey_not_found` | 404 | the devices routes | No such passkey, or it belongs to another user. One code for both |
+| `invalid_name` | 400 | rename | The name is empty, over 64 characters or has a control character |
+| `server_error` | 500 | `/magic-link/send` | The email template threw, so there was no message to send. A failed delivery is not this: it answers `200`, and only the log says so; see [Email](/docs/backend/email/#when-a-send-fails) |
+
+## By route
+
+| Route | Codes |
+|---|---|
+| `GET /oauth/login` | redirect: `validation_error`, `provider_unknown`, `provider_error` |
+| `GET /oauth/callback` | redirect: `token_invalid`, `state_replayed`, `csrf_missing`, `csrf_invalid`, `provider_unknown`, `provider_error`, `provider_denied`, `email_unverified`, `email_unverified_action_required`, `user_locked` |
+| `GET /oauth/ext-connect` | 400: `validation_error`, `provider_unknown`; redirect: `provider_error` |
+| `POST /exchange` | 400: `validation_error`; 404: `token_invalid` |
+| `POST /register` | 400: `token_invalid`, `validation_error`; 403: `user_locked`; 409: `registration_conflict` |
+| `POST /refresh` | 401: `sign_in_required`, `session_revoked`, `user_locked` |
+| `POST /logout` | none: `204` whether or not there was a session |
+| `POST /magic-link/send` | 400: `invalid_email`; 429: `rate_limited`; 500: `server_error` |
+| `POST /magic-link/verify` | 400: `validation_error`; 403: `user_locked`; 404: `link_expired` |
+| `POST /passkey/register/begin` | 401: `sign_in_required`; 403: `user_locked` |
+| `POST /passkey/register/complete` | 400: `challenge_invalid`; 401: `passkey_invalid`, `sign_in_required`; 403: `user_locked` |
+| `POST /passkey/login/begin` | none |
+| `POST /passkey/login/complete` | 400: `challenge_invalid`; 401: `passkey_invalid`, `passkey_unknown`; 403: `user_locked` |
+| `GET /passkey/devices` | 401: `sign_in_required`; 403: `user_locked` |
+| `PATCH /passkey/devices/{credentialId}` | 400: `invalid_name`; 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found` |
+| `DELETE /passkey/devices/{credentialId}` | 401: `sign_in_required`; 403: `user_locked`; 404: `passkey_not_found` |
+
+On your own routes, the [lock gate](/docs/backend/hooks/#the-lock-gate)
+answers a locked user with `401` and `user_locked`.

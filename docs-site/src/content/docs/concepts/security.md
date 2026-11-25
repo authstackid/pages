@@ -32,9 +32,15 @@ which proof you accept. See [Email verification](/docs/providers/#email-verifica
   than 254 characters, is refused.
 - **Only an access token passes as one.** It is of type `at+jwt` and names a user, and the short-lived token that
   carries a sign-in to the provider and back is signed with a key of its own, derived from `JwtSecret`. Check the
-  access token on your own routes with [`AddAuthStackJwtBearer()`](/docs/backend/setup/#your-own-routes), which
-  checks it as AuthStack does.
+  access token on your own routes with
+  [`AddAuthStackJwtBearer()`](/docs/backend/protect-api/), which checks it
+  as AuthStack does.
 - **The claims in the token are for display.** Check authorization on the server, from your own data.
+- **With `UseAccessTokenCookie`, your routes are cookie-authenticated.**
+  The access token is then a cookie on the path `/`, `SameSite=Lax`, which
+  `AddAuthStackJwtBearer` reads, so a route of yours that changes state
+  needs antiforgery protection. See
+  [Cookie mode](/docs/backend/protect-api/#cookie-mode).
 
 See [Sessions and tokens](/docs/concepts/auth-flow/#sessions-and-tokens).
 
@@ -61,7 +67,8 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
 - The token is in the link's URL fragment, and the page posts it to the backend. No request log holds it, and a mail
   scanner that opens the link without running script does not use it up.
 - The send endpoint answers the same whether or not the address has an account, so it cannot be used to find out
-  who does.
+  who does. A locked address gets no email, and its answer comes after a
+  wait as long as a send takes, so the time does not tell it apart.
 - **Sends are limited per address**: 3 links per 10 minutes by default, so one address cannot be flooded with email.
   See [Limits](/docs/backend/email/#limits). A limit per client is yours to add.
 
@@ -71,9 +78,12 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
 - Passkeys are discoverable and always ask for the device's own check (a fingerprint, a face or a PIN).
 - Sign-in asks for no identifier, and its first answer is the same for everyone, so it reveals nothing about which
   addresses have accounts.
-- A passkey whose signature counter does not rise is refused, as a possible copy, and the attempt is recorded.
-- Sign-up proves the address with a 6-digit code: single use, 10 minutes, void after 5 wrong tries, at most 3 codes
-  per address per hour by default. A wrong, expired or used code all answer with one code, so a guess learns nothing.
+- A passkey that keeps a signature counter must report a higher one at each
+  sign-in, or it is refused as a possible copy, and the attempt is recorded.
+  Synced passkeys report 0 throughout, which is accepted.
+- A passkey is added only to an account that is signed in, by magic link
+  or a provider, which proved the address. Nobody can register a passkey
+  under an address they don't hold.
 - Removing a passkey ends the sessions it signed in, so a lost device is cut off at its next refresh.
 
 See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passkeys/manage/).
@@ -85,7 +95,8 @@ See [Passkey sign-in](/docs/passkeys/sign-in/) and [Manage passkeys](/docs/passk
   at once, using a replaced cookie again revokes all of that user's sessions.
 - **A session has an idle limit** (30 days by default) and can have an **absolute limit** from the first sign-in.
 - **A user can be locked.** A locked user is refused at every sign-in and at refresh, and their sessions are deleted.
-  Access tokens already issued last until they expire, unless you turn on the lock gate. See
+  Access tokens already issued last until they expire, and 5 minutes more
+  by the clock skew, unless you turn on the lock gate. See
   [Hooks and the lock](/docs/backend/hooks/#the-lock).
 
 ## Your logs
@@ -112,8 +123,9 @@ AuthStack's own log lines carry no token, nonce or session id. What your app's l
 - **Sensitive data.** `EnableSensitiveDataLogging()` on the EF Core stores writes the values of every query, session
   ids included, and `IdentityModelEventSource.ShowPII` makes the token libraries write token text into their errors.
   Both are for development: leave them off in production.
-- **Redis.** A session and a state are stored under the SHA-256 of their id and nonce, so a Redis exception that carries
-  a key carries no secret. The key of a send count or an email code names an address, and a passkey challenge's key its
+- **Redis.** A session and a state are stored under the SHA-256 of their id
+  and nonce, so a Redis exception that carries a key carries no secret. The
+  key of a send count names an address, and a passkey challenge's key its
   challenge id. DynamoDB's error messages do not carry an item's key.
 
 ## What AuthStack leaves to you
@@ -121,7 +133,9 @@ AuthStack's own log lines carry no token, nonce or session id. What your app's l
 - **Authorization.** AuthStack says who the person is, not what they may do.
 - **Rate limiting per client**, of the sign-in routes and of anything else you expose. AuthStack limits only how many
   emails one address is sent.
-- **CORS**, when the frontend is on another origin than the API. See [Backend setup](/docs/backend/setup/#cors).
+- **CORS**, when the frontend is on another origin than the API, and one
+  site for both, since the cookies are `SameSite=Lax`. See
+  [Origins, proxies and path bases](/docs/backend/hosting/).
 - **HTTPS.** The cookies are `Secure`, so the app has to be served over it. Browsers treat `localhost` as secure.
 - **Your secrets.** Keep `JwtSecret` and every `ClientSecret` out of the files you commit.
 - **Your logging settings.** See [Your logs](#your-logs).

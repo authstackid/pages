@@ -24,7 +24,7 @@ export default defineConfig({
                 {
                     label: 'Getting Started',
                     items: [
-                        { slug: 'index', label: 'Overview' },
+                        { slug: 'start/introduction', label: 'Introduction' },
                         { slug: 'start/quick-start', label: 'Quick start' },
                     ],
                 },
@@ -39,19 +39,34 @@ export default defineConfig({
                     label: 'Backend (.NET)',
                     items: [
                         { slug: 'backend/setup', label: 'Setup' },
-                        { slug: 'backend/storage', label: 'Storage' },
+                        { slug: 'backend/configuration', label: 'Configuration reference' },
+                        { slug: 'backend/protect-api', label: 'Protecting your API' },
+                        {
+                            label: 'Storage',
+                            items: [
+                                { slug: 'backend/storage', label: 'Choosing a store' },
+                                { slug: 'backend/storage/dynamodb', label: 'DynamoDB' },
+                                { slug: 'backend/storage/ef-core', label: 'EF Core' },
+                                { slug: 'backend/storage/redis', label: 'Redis' },
+                                { slug: 'backend/storage/custom', label: 'Your own store' },
+                            ],
+                        },
                         { slug: 'backend/hooks', label: 'Hooks and the lock' },
                         { slug: 'backend/email', label: 'Email' },
                         { slug: 'backend/admin', label: 'Admin area' },
-                        { slug: 'backend/endpoints', label: 'Endpoints' },
                     ],
                 },
                 {
                     label: 'Frontend',
                     items: [
                         { slug: 'frontend/setup', label: 'Setup' },
+                        { slug: 'frontend/frameworks', label: 'React, Vue and Angular' },
                         { slug: 'frontend/components', label: 'Components' },
+                        { slug: 'frontend/routing', label: 'Routing and redirects' },
+                        { slug: 'frontend/styling', label: 'Styling' },
+                        { slug: 'frontend/wording', label: 'Wording' },
                         { slug: 'frontend/auth-manager', label: 'authManager' },
+                        { slug: 'frontend/script-tag', label: 'Without a bundler' },
                     ],
                 },
                 { slug: 'providers', label: 'Providers' },
@@ -64,8 +79,21 @@ export default defineConfig({
                     ],
                 },
                 {
-                    label: 'Tools',
-                    items: [{ slug: 'tools/cli', label: 'The CLI' }],
+                    label: 'Going live',
+                    items: [
+                        { slug: 'backend/hosting', label: 'Origins, proxies and path bases' },
+                        { slug: 'backend/production', label: 'Going to production' },
+                    ],
+                },
+                {
+                    label: 'Reference',
+                    items: [
+                        { slug: 'backend/endpoints', label: 'Endpoints' },
+                        { slug: 'backend/errors', label: 'HTTP error codes' },
+                        { slug: 'frontend/errors', label: 'JavaScript errors' },
+                        { slug: 'frontend/reference', label: 'Exports' },
+                        { slug: 'backend/limits', label: 'Limits and lifetimes' },
+                    ],
                 },
                 { slug: 'license', label: 'License' },
             ],

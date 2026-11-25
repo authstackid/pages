@@ -42,8 +42,8 @@ nothing.
 
 | Hook | Runs | Notes |
 |---|---|---|
-| `OnSignedInAsync(user, provider, isNew)` | After a person signs in, by any method, and the session is about to be created | `provider` is the provider id: `google`, `github`, `microsoft`, your own OIDC id, `magic-link` or `passkey`. `isNew` is `true` on a person's first sign-in, after they have registered |
-| `OnSignedOutAsync(userId, provider)` | After a person signs out and their session is revoked | `provider` is the method that session was signed in with |
+| `OnSignedInAsync(user, provider, isNew)` | After a person signs in, by any method, and the session is about to be created | `provider` is the provider id: `google`, `github`, `microsoft`, your own OIDC id, `magic-link` or `passkey`. `isNew` is `true` on a person's first sign-in, when their account is made: after they register, on their first magic link, or on their first sign-in from a [browser extension](/docs/concepts/auth-flow/#browser-extensions) |
+| `OnSignedOutAsync(userId, provider)` | After a person signs out at `/logout` and their session is revoked | `provider` is the method that session was signed in with. It runs for `/logout` only: not when a lock, an admin, a removed passkey or a stolen cookie ends a session, nor when a session expires |
 | `OnUserLockedAsync(userId, lockedBy, reason)` | After a user is locked and their sessions are deleted | Where to write your own audit trail |
 | `OnUserUnlockedAsync(userId, unlockedBy)` | After a user is unlocked | |
 
@@ -61,6 +61,36 @@ every hook and every sign-in method: the person is signed in and lands where the
 is signed out, or the user is locked or unlocked. A hook whose work the app relies on, such as making its own record for a new user,
 catches and handles its own errors.
 
+### Changing the user
+
+The `user` that `OnSignedInAsync` receives is already stored when the
+hook runs, and nothing saves it after, so setting its `Name` there changes
+nothing that is kept. To rename a user, such as one a magic link sign-up
+named after their address, read them again from
+`IAuthStackUserStore` and save them:
+
+```csharp
+public class AppAuthHooks(IAuthStackUserStore users) : IAuthStackHooks
+{
+    public async Task<AuthStackResult> OnSignedInAsync(AuthStackUser user, string provider, bool isNew)
+    {
+        if (isNew && await users.GetAsync(user.UserId) is { } stored)
+        {
+            stored.Name = "…";   // from your own records
+            await users.SaveAsync(stored);
+        }
+        return AuthStackResult.Default();
+    }
+
+    // …
+}
+```
+
+`SaveAsync` writes the whole record, so save one you have just read: a
+lock an admin set meanwhile stays. The access token issued with that
+sign-in can still carry the old name; the next `/refresh` issues one with
+the new.
+
 ## Users
 
 A user is an `AuthStackUser`:
@@ -69,15 +99,15 @@ A user is an `AuthStackUser`:
 |---|---|
 | `UserId` | A GUID without hyphens, fixed for the account |
 | `Email` | The verified address. It is the identity and the lookup key |
-| `Name` | The display name. For a magic link or passkey sign-up it starts as the email address, and your `OnSignedInAsync` can update it |
+| `Name` | The display name. For a magic link sign-up it starts as the email address; see [Changing the user](#changing-the-user) to rename it |
 | `CreatedAt`, `LastLoginAt` | ISO 8601 timestamps. `LastLoginAt` changes on sign-in, not on refresh |
 | `Identities` | Which provider identity each OAuth or OIDC sign-in used, with first and last seen. Evidence only: when the same address arrives under a different provider identity than last time, it is logged. It is never the lookup key |
 | `LockedAt`, `LockedBy`, `LockReason` | Set while the user is locked; `null` otherwise |
 
 **The email address is the identity**: the same verified address from Google and from GitHub is one user, with no
 linking step. That is why every provider has to prove the address; see
-[Email verification](/docs/providers/#email-verification). A user created by magic link or passkey has no
-`Identities`, which is normal.
+[Email verification](/docs/providers/#email-verification). A user created
+by magic link has no `Identities`, which is normal.
 
 ## The lock
 
@@ -112,7 +142,9 @@ Locking:
   again, so one made by a sign-in that finished after the first lock is ended. `UnlockAsync` on an account that is
   not locked does nothing.
 - Refuses the user at every sign-in: the OAuth callback, a magic link, registration and passkeys. The frontend shows
-  its locked message. The magic link request still answers `200`, so an address cannot be probed, but sends nothing.
+  its locked message. A request for a magic link still answers `200`,
+  after a wait as long as sending one takes, so an address cannot be
+  probed, but sends nothing.
 - Refuses `/refresh`, which deletes any session that slipped through and clears the cookie.
 - Refuses the user from listing, renaming or removing passkeys.
 - Refuses to lock the user who is acting, with `CannotLockSelf`, so an admin cannot lock themselves out.
@@ -124,16 +156,21 @@ store. There is no command for it.
 
 ### The lock gate
 
-A lock deletes sessions, but an access token already issued stays valid until it expires, 15 minutes by default. For
-a lock that takes effect on the next request, add the gate to your pipeline:
+A lock deletes sessions, but an access token already issued stays valid
+until it expires: 15 minutes by default, and 5 more of clock skew; see
+[The claims](/docs/backend/protect-api/#the-claims). For a lock that takes
+effect within seconds, add the gate to your pipeline:
 
 ```csharp
 app.UseAuthentication();
 app.UseAuthStackLockGate();   // after authentication, before the endpoints it should protect
 ```
 
-It reads the user id from the token's `sub` claim, as [`AddAuthStackJwtBearer()`](/docs/backend/setup/#your-own-routes)
-keeps it, or from `NameIdentifier` where a JWT setup of your own remaps it, and
+It reads the user id from the token's `sub` claim, as
+[`AddAuthStackJwtBearer()`](/docs/backend/protect-api/) keeps it, or from
+`NameIdentifier` where a JWT setup of your own remaps it, and
 answers a locked user with `401` and `{ "error": "user_locked", "message": "…" }`. A "not locked" answer is trusted for 15 seconds per
 process, so a lock takes effect within that time and a request costs one cached lookup. Pass a different
-`TimeSpan` to change it. The gate protects your own routes. AuthStack's routes already refuse a locked user without it.
+`TimeSpan` to change it. The gate protects your own routes. AuthStack's
+sign-in routes, `/refresh` and the passkey routes already refuse a locked
+user without it.

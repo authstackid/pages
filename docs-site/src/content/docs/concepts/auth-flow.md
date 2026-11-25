@@ -36,8 +36,10 @@ Here `{baseUrl}` is the `baseUrl` you pass to `configure()` on the frontend, suc
    screen share, cannot finish the registration or read the address from another browser. The page keeps the state
    in memory only, never in storage, so a refresh of the register page starts the sign-in again.
 
-A sign-in that fails arrives at the same `/auth/callback` route with `?error=<code>` in place of the nonce, and
-creates no account and no session. `<authstack-callback>` draws the failure itself; the codes are on the
+A sign-in that fails arrives at the same `/auth/callback` route with
+`?error=<code>` in place of the nonce, and `&provider=<id>` once the
+provider is known, and creates no account and no session.
+`<authstack-callback>` draws the failure itself; the codes are on the
 [Components](/docs/frontend/components/#failed-sign-ins) page.
 
 Registration is opt-in for OAuth and OIDC: no user record exists until the person confirms. Your
@@ -53,7 +55,9 @@ Registration is opt-in for OAuth and OIDC: no user record exists until the perso
    receives it, and `<authstack-callback>` posts it to `{baseUrl}/magic-link/verify`. The backend consumes the token,
    so a second click fails.
 4. The backend answers as a completed exchange does: it sets the refresh cookie and returns the access token, and the
-   browser goes to `redirects.signedIn`. There is no nonce to redeem.
+   browser goes to `redirects.signedIn`, or to the `redirectUrl` your
+   `OnSignedInAsync` hook chose, when that is a path on your app or a URL
+   on its own origin, as after a provider. There is no nonce to redeem.
 
 Opening the link proves the address, so a new person is created on the spot, with no registration step; their
 name starts out as their email address. The backend limits how many links one address is sent: 3 per 10 minutes by
@@ -66,13 +70,15 @@ A passkey signs in with the device's own check (a fingerprint, a face, a PIN) an
 The browser and the backend run a short exchange, and no redirect is involved: the frontend calls the backend
 directly and gets the tokens back in the response.
 
-- **Sign-up.** The person types an email address and the backend emails a 6-digit code. Entering it proves the
-  address, the way a magic link does. The browser then creates the passkey, and the backend creates the account if the
-  address is new and signs the person in.
-- **Sign-in.** No email and no name: the browser offers whichever passkeys it holds for the site, in the email
-  field's autofill or in its own prompt. The backend checks the signature and signs the person in.
-- **Adding one.** A person signed in another way can add a passkey from their account page. From then on they can
-  sign in either way, to the same account.
+- **Adding one.** A person never signs up with a passkey. They sign in by
+  magic link or a provider, which proves their address, then add a passkey
+  from a page of yours. The browser creates it, and the backend stores it
+  on their account. From then on they can sign in either way, to the same
+  account, so a `passkey` entry always goes beside another sign-in method.
+- **Sign-in.** No email and no name: the browser offers whichever passkeys
+  it holds for the site, in the autofill of the magic link's email field or
+  in its own prompt. The backend checks the signature and signs the person
+  in.
 
 The same session follows, with the provider recorded as `passkey`. The steps, the settings and the components are on
 [Passkey sign-in](/docs/passkeys/sign-in/).
@@ -94,7 +100,9 @@ extension makes the calls.
 3. The person signs in with the provider, as in steps 2 to 4 above. An extension's sign-in creates the user
    straight away, with no registration step.
 4. The backend redirects to the extension's redirect URI with `?nonce=…`, or `?error=<code>` when the sign-in
-   failed. `launchWebAuthFlow` hands that URL to the extension, and no server receives it. The one failure that can't reach it is
+   failed, with `&provider=<id>` once the provider is known.
+   `launchWebAuthFlow` hands that URL to the extension, and no server
+   receives it. The one failure that can't reach it is
    `token_invalid`: the redirect URI travels inside the state token, so when that token can't be read, such as
    after its 5 minutes run out at the provider, the backend can't tell whose sign-in it was and sends the browser to
    your frontend's `/auth/callback?error=token_invalid`. `launchWebAuthFlow` then rejects once the person closes
@@ -110,7 +118,9 @@ extension's, in the person's own browser, and the link's author never sees it.
 ## Sessions and tokens
 
 - The **access token** is a JWT, valid for 15 minutes by default (`AccessTokenMinutes`). The frontend holds it in
-  memory only, never in `localStorage` or `sessionStorage`, and sends it as `Authorization: Bearer`.
+  memory only, never in `localStorage` or `sessionStorage`, and sends it
+  as `Authorization: Bearer`. The backend accepts it for 5 minutes past
+  its expiry, the default clock skew.
 - The **refresh token** is an HttpOnly cookie, `auth_rt` unless you rename it. Script cannot read it. It is
   `Secure` and `SameSite=Lax`, and its path is the route prefix (`/authstack/`), so the browser sends it only to
   AuthStack's own routes. Browsers treat `localhost` as secure, so development over plain HTTP still works there.
@@ -120,9 +130,12 @@ extension's, in the person's own browser, and the link's author never sees it.
   the first sign-in (`SessionAbsoluteMinutes`).
 - A rotated cookie that is used again after a short grace period (`RotationGraceSeconds`, 10 by default) is
   treated as stolen, and the user's sessions are revoked. The grace period covers two tabs refreshing at once.
+  Inside it, an old cookie is forwarded through at most five rotations to
+  the live session; one further back is treated as stolen too.
 
 - A **locked** user is refused at every sign-in, and at `/refresh`, where their sessions are deleted; see
   [Hooks and the lock](/docs/backend/hooks/#the-lock).
 
-The options are in [Backend setup](/docs/backend/setup/#configuration). What each part protects against is on
-[Security](/docs/concepts/security/).
+The options are in [Configuration reference](/docs/backend/configuration/),
+and every lifetime is on [Limits and lifetimes](/docs/backend/limits/).
+What each part protects against is on [Security](/docs/concepts/security/).
