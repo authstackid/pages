@@ -44,14 +44,11 @@ entry needs an OAuth or OIDC provider beside it; see
 | `Sender.Port` | `587` | The port |
 | `Sender.UseStartTls` | `false` | Upgrade the connection with STARTTLS. Use it with port 587 |
 | `Sender.Username`, `Sender.Password` | none | Credentials, if the server needs them |
-| `Sender.UseSsl` | `false` | Implicit SSL, port 465. **The built-in sender does not support it**: with it set, every email request fails |
+| `Sender.UseSsl` | `false` | Implicit SSL, port 465. **The built-in sender does not support it**, and the app does not start with it set |
 
-The app stops at startup when `Host` is empty. `UseSsl`, alone or with
-`UseStartTls`, is refused each time the built-in sender is made, which is
-on every request to `/magic-link/send`: it answers `500` with no body, and
-sends and counts nothing. Leave `UseSsl`
-off, and check the sender with a real email before you deploy. For port
-465, use your own sender (below).
+The app stops at startup when `Host` is empty, or when `UseSsl` is set,
+alone or with `UseStartTls`. Check the sender with a real email before you
+deploy. For port 465, use your own sender (below).
 
 ## Amazon SES
 
@@ -82,7 +79,7 @@ builder.Services.AddAuthStack(builder.Configuration)
 builder.Services.AddScoped<IEmailSender, PostmarkEmailSender>();   // after AddAuthStack, so it replaces the built-in
 ```
 
-AuthStack checks the `Sender` entry at startup, so keep a valid one in configuration (`smtp` with any host will do).
+AuthStack checks the `Sender` entry at startup, so keep a valid one in configuration (`smtp` with any host, and `UseSsl` off, will do).
 The `IEmailSender` you register last is the one that sends. `Text` is `null` when the message has no plain-text part;
 the built-in senders then make one by stripping the HTML.
 

@@ -53,9 +53,6 @@ Some answers carry no `error` body:
 - **A route that is not mapped** is a `404`: the magic link routes without
   a `magic-link` entry, the passkey routes without a `passkey` entry,
   `/oauth/ext-connect` without `Extension` in `Flows`.
-- **With the built-in SMTP sender and `UseSsl`**, every request to
-  `/magic-link/send` is a `500` with no body; see
-  [Email](/docs/backend/email/#smtp).
 
 ## The codes
 

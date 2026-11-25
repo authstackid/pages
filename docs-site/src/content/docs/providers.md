@@ -159,7 +159,7 @@ token in the fragment, so the app does not start with neither set.
 | `TokenTtlMinutes` | `15` | How long a link works |
 | `SendLimit.MaxSends`, `SendLimit.WindowMinutes` | `3`, `10` | How many links one address is sent in a window. See [Limits](/docs/backend/email/#limits) |
 | `Sender.Type` | `smtp` | `smtp` or `ses` |
-| `Sender.Host`, `Port`, `UseStartTls`, `Username`, `Password` | port `587` | For `smtp`. `UseSsl` (implicit SSL, port 465) exists but the built-in sender does not support it |
+| `Sender.Host`, `Port`, `UseStartTls`, `Username`, `Password` | port `587` | For `smtp`. The built-in sender does not support `UseSsl` (implicit SSL, port 465), and the app does not start with it set |
 | `Sender.Region` | none | For `ses`. Credentials come from the AWS chain |
 
 The sender, the built-in messages and how to replace them are on [Email](/docs/backend/email/). In the frontend, add
