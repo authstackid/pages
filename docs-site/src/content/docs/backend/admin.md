@@ -57,6 +57,11 @@ page tells them to sign in to the app and reopen it, and links to your app's add
 when that is empty). If they are signed in and `AllowAccess` says no, the page says the account has no access, and the
 API answers `403`.
 
+A locked person is refused before `AllowAccess` is asked: the API answers
+`403` with `{ "status": "user_locked" }`. It reads the user on every call,
+so an admin who is locked loses the area at their next call, although
+their access token is still valid.
+
 The page itself is code with no data, so anyone can load it. Everything it shows comes from the API behind the check.
 Every admin response is sent with security headers.
 

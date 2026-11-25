@@ -147,6 +147,8 @@ Locking:
   probed, but sends nothing.
 - Refuses `/refresh`, which deletes any session that slipped through and clears the cookie.
 - Refuses the user from listing, renaming or removing passkeys.
+- Refuses the user at the admin API from their next call, with `403` and
+  `user_locked`, so an admin who is locked loses the admin area at once.
 - Refuses to lock the user who is acting, with `CannotLockSelf`, so an admin cannot lock themselves out.
 
 The reason is free text. Only admins see it; the locked person sees a generic message.
@@ -172,5 +174,5 @@ It reads the user id from the token's `sub` claim, as
 answers a locked user with `401` and `{ "error": "user_locked", "message": "…" }`. A "not locked" answer is trusted for 15 seconds per
 process, so a lock takes effect within that time and a request costs one cached lookup. Pass a different
 `TimeSpan` to change it. The gate protects your own routes. AuthStack's
-sign-in routes, `/refresh` and the passkey routes already refuse a locked
-user without it.
+sign-in routes, `/refresh`, the passkey routes and the admin API already
+refuse a locked user without it.
