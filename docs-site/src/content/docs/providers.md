@@ -86,14 +86,15 @@ does not own.
 
 The id (`okta` here) is what you use in `signInItems`. Optional settings
 on an OIDC entry, which apply to `google` and `microsoft` too, all but
-`IssuerOverride` on `microsoft`:
+`IssuerOverride` on `microsoft`. `HttpTimeoutSeconds` applies to `github`
+as well:
 
 | Setting | Default | What it does |
 |---|---|---|
 | `Scopes` | `openid email profile` | The scopes sent to the provider; change it for providers that need others |
 | `IssuerOverride` | none | The issuer to accept in place of the one in the discovery document, for providers whose tokens do not match their own metadata |
 | `MetadataRefreshIntervalHours` | `12` | How often the discovery document and the signing keys are fetched again in the background |
-| `HttpTimeoutSeconds` | `60` | The timeout of the discovery document and signing-key fetches |
+| `HttpTimeoutSeconds` | `60` | The timeout of each request AuthStack makes to the provider: for an OIDC entry the discovery document, the signing keys and the token; for `github` the token, the profile and the email addresses |
 
 An `id_token` signed with a key AuthStack doesn't have yet makes it fetch the provider's keys again before the
 sign-in fails, at most once every 5 minutes. A provider's new keys work at once, without waiting for the background
