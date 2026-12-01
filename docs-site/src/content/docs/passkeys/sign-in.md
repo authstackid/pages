@@ -45,7 +45,7 @@ A provider your app registers itself counts too.
 The app also refuses to start on a configuration no sign-in could pass:
 an empty `RelyingPartyName`, a `RelyingPartyId` that has a scheme, a port
 or a path, a `ChallengeTtlMinutes` below 1, no origin to accept (set
-`Origins`, `FrontendUrl` or `BackendUrl`), or an origin that is not on the
+`Origins`, `FrontendUrl` or `BackendUrl`, or `Sites`), or an origin that is not on the
 `RelyingPartyId`. A passkey for `example.com` works on `app.example.com`,
 and not the other way round.
 

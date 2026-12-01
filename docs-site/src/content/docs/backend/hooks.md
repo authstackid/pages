@@ -52,9 +52,8 @@ leaves the destination to the frontend's `redirects.signedIn`. `AuthStackResult.
 `url` instead, and the components navigate there on their own.
 
 The destination is a path on your app (`/onboarding`) or a URL on its own origin, `FrontendUrl`'s, or with `Sites`
-the origin of the site the sign-in is on. AuthStack drops
-any other, so a `url` built from something the person supplied, such as a `returnTo` parameter, cannot send them to
-another site: they land on `redirects.signedIn` instead (`redirects.registered` after a registration), and your
+the origin of the site the sign-in is on. AuthStack drops any other, so a `url` built from something the person
+supplied, such as a `returnTo` parameter, cannot send them to another site: they land on `redirects.signedIn` instead (`redirects.registered` after a registration), and your
 log has a warning that names the origin it ignored. The components check again before they navigate, and follow a URL on the page's own origin as its path.
 
 **When a hook throws.** The exception is logged, and the flow carries on as if the hook had returned the default, for

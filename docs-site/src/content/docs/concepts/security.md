@@ -55,8 +55,9 @@ See [Sessions and tokens](/docs/concepts/auth-flow/#sessions-and-tokens).
 | `FrontendUrl` or `BackendUrl` required at startup, or each site's `BackendUrl` with `Sites` | Redirects built from a spoofed `Host` header |
 | `BackendUrl` required at startup with an OAuth or OIDC provider, or each site's with `Sites` | A callback address built from a spoofed `Host` header |
 
-A failed callback always redirects to the frontend with an error code, but on an app with `Sites` a request on an address no site names, which has no frontend to go to and gets a `400`. No message text is put in the URL, so a
-link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/#failed-sign-ins).
+A failed callback redirects to the frontend with an error code. On an app with `Sites`, a callback on an address no
+site names has no frontend to go to, and answers `400`. No message text is put in the URL, so a link cannot be made
+to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/#failed-sign-ins).
 
 ## Magic link
 

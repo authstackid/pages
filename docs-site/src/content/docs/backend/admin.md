@@ -54,8 +54,8 @@ local request, so behind one, write a check of your own.
 There is no separate login. The page calls `{prefix}/refresh` with the person's own session cookie and uses the access
 token it gets back, so the person has to be signed in to your app first, in the same browser. If they are not, the
 page tells them to sign in to the app and reopen it, and links to your app's address (`FrontendUrl`, or `BackendUrl`
-when that is empty; with `Sites`, the frontend of the site the page is served on, or of the first site). If they are signed in and `AllowAccess` says no, the page says the account has no access, and the
-API answers `403`.
+when that is empty; with `Sites`, the frontend of the site the page is served on, or of the first site). If they
+are signed in and `AllowAccess` says no, the page says the account has no access, and the API answers `403`.
 
 A locked person is refused before `AllowAccess` is asked: the API answers
 `403` with `{ "status": "user_locked" }`. It reads the user on every call,

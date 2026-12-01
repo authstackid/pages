@@ -96,9 +96,11 @@ forwarded-headers setup for AuthStack. An app on several sites does; see
 [Several sites, one backend](#several-sites-one-backend).
 
 - **HTTPS.** The cookies are `Secure`, so the browser must reach the site
-  over HTTPS; browsers treat `localhost` as secure. AuthStack does not
-  look at the scheme of the request it receives, so the proxy can end TLS
-  and forward plain HTTP.
+  over HTTPS; browsers treat `localhost` as secure. For an app on one
+  site, AuthStack does not look at the scheme of the request it receives,
+  so the proxy can end TLS and forward plain HTTP. With `Sites` it can
+  too, if it sends the scheme in `X-Forwarded-Proto`; see
+  [Several sites, one backend](#several-sites-one-backend).
 - **The admin area.** `AccessChecks.LocalRequestsOnly` refuses every
   request a proxy forwards with `Forwarded`, `X-Real-IP` or an
   `X-Forwarded-` header, and lets through one from a proxy that adds none.
@@ -150,13 +152,20 @@ needs that frontend in the CORS policy, as in [CORS](#cors). The sample
 there reads `FrontendUrl`, which is unset with `Sites`, so list each such
 frontend instead. A site with both on one origin, as above, needs no CORS.
 
-When the proxy reaches the backend at an address of its own, such as
-CloudFront in front of API Gateway, the backend sees the proxy's address,
-not the browser's, so every request would be on no site. Set the proxy up
-to send the browser's host in `X-Forwarded-Host`: CloudFront sends none
-by default, so give each site's distribution an origin custom header,
-`X-Forwarded-Host` with that site's host. The app reads it with ASP.NET
-Core's forwarded headers, before `MapOAuthRoutes`:
+Behind a proxy, the backend has to see the address the browser used,
+scheme and host, or every request is on no site:
+
+- **A proxy that ends TLS** passes plain HTTP on, so it sends the
+  browser's scheme in `X-Forwarded-Proto`. Most do; nginx, for one, only
+  with `proxy_set_header X-Forwarded-Proto $scheme`.
+- **A proxy that reaches the backend at an address of its own**, such as
+  CloudFront in front of API Gateway, also sends the browser's host in
+  `X-Forwarded-Host`. CloudFront sends none by default, so give each
+  site's distribution an origin custom header, `X-Forwarded-Host` with
+  that site's host.
+
+The app reads both with ASP.NET Core's forwarded headers, before
+`MapOAuthRoutes`:
 
 ```csharp
 var forwarded = new ForwardedHeadersOptions
