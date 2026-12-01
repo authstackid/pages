@@ -132,9 +132,10 @@ A tile in the IdP's dashboard can work two ways:
   once the response passes its checks, the browser is sent to the login URL. The IdP already has the person's
   session, so it answers at once, and the person is signed in as if the tile had started there.
 
-An IdP that answers the restarted sign-in without naming the request again ignores your app's requests. The sign-in
-then ends with `provider_setup_error` and the reason `request`, rather than going round again: set the IdP to
-answer sign-ins your app starts.
+An IdP that answers the restarted sign-ins three times in a row without naming the request ignores your app's
+requests. The sign-in then ends with `provider_setup_error` and the reason `request`, rather than going round again:
+set the IdP to answer sign-ins your app starts. A person who gives up at a prompt the restart led to and clicks the
+tile again, or who opens the tile twice, is restarted as before.
 
 ## In the frontend
 
@@ -189,7 +190,7 @@ the expected and received values, and for the clock, how many seconds off.
 | `signature` | Not signed, signed with SHA-1, or signed by a certificate the app doesn't trust | Signing is on at the IdP. With `IdpCertificate`, it is the IdP's current certificate; the log names the thumbprints |
 | `clock` | The assertion is outside its validity window, beyond 2 minutes either way | The servers' clocks: the log gives the difference in seconds |
 | `name_id` | No address: a transient NameID, no address in the NameID or the attributes, or the IdP refused the NameID format asked for | The IdP sends the EmailAddress format, or a persistent NameID with an `email` attribute and `NameIdFormat` set to `persistent`. A transient NameID is refused whatever its attributes |
-| `request` | The IdP answered without naming the request it was sent | The IdP answers sign-ins your app starts, not only its own tile's |
+| `request` | The IdP answered three restarted sign-ins in a row without naming the request it was sent | The IdP answers sign-ins your app starts, not only its own tile's |
 
 Some mistakes on the IdP's side never reach your app: an IdP that doesn't know `SpEntityId`, doesn't have the
 callback URL, or hasn't assigned the person shows its own error page, and the browser never comes back.
