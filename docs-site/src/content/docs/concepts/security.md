@@ -52,10 +52,10 @@ See [Sessions and tokens](/docs/concepts/auth-flow/#sessions-and-tokens).
 | A signed `state` token, valid for 5 minutes and accepted once | A replayed or forged callback |
 | A cookie bound to the `state` token, checked by hash | Login CSRF: an attacker sending the victim a callback from the attacker's own sign-in |
 | An OIDC nonce, checked against the `id_token` | A replayed `id_token` |
-| `FrontendUrl` or `BackendUrl` required at startup | Redirects built from a spoofed `Host` header |
-| `BackendUrl` required at startup with an OAuth or OIDC provider | A callback address built from a spoofed `Host` header |
+| `FrontendUrl` or `BackendUrl` required at startup, or each site's `BackendUrl` with `Sites` | Redirects built from a spoofed `Host` header |
+| `BackendUrl` required at startup with an OAuth or OIDC provider, or each site's with `Sites` | A callback address built from a spoofed `Host` header |
 
-A failed callback always redirects to the frontend with an error code. No message text is put in the URL, so a
+A failed callback always redirects to the frontend with an error code, but on an app with `Sites` a request on an address no site names, which has no frontend to go to and gets a `400`. No message text is put in the URL, so a
 link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/#failed-sign-ins).
 
 ## Magic link

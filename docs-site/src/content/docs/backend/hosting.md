@@ -115,7 +115,8 @@ forwarded-headers setup for AuthStack. An app on several sites does; see
 An app made of several sites that share one backend, such as
 `example.com` and `vault.example.com` each forwarding `/authstack` to the
 same API, lists them in `Sites` in place of `FrontendUrl` and
-`BackendUrl`:
+`BackendUrl`. A site here is an origin the app is served on, so these two
+are two sites, though they are one in the sense of [Same site](#same-site):
 
 ```json
 "AuthStack": {
@@ -130,7 +131,7 @@ Each request is on the site whose `BackendUrl` is the address the browser
 used, its scheme and host, and a sign-in begun on a site ends on it. The
 link in a magic-link email, the return from a provider, the provider
 callback and the one origin a hook's redirect may name all come from that
-site. Register each site's callback, `{BackendUrl}/authstack/oauth/callback`,
+site. Register each site's callback, `{BackendUrl}/{prefix}/oauth/callback`,
 with every provider, on the same client. Each site keeps its own session:
 its refresh cookie stays on the site that set it.
 
@@ -144,10 +145,18 @@ Passkeys accept every site's frontend origin, unless `Origins` lists
 them. A `RelyingPartyId` that is a parent of every site's host, such as
 `example.com`, lets one passkey sign in on each.
 
+A site whose `FrontendUrl` is on another origin than its `BackendUrl`
+needs that frontend in the CORS policy, as in [CORS](#cors). The sample
+there reads `FrontendUrl`, which is unset with `Sites`, so list each such
+frontend instead. A site with both on one origin, as above, needs no CORS.
+
 When the proxy reaches the backend at an address of its own, such as
-CloudFront in front of API Gateway, it passes the browser's host in
-`X-Forwarded-Host`, and the app reads it with ASP.NET Core's forwarded
-headers, before `MapOAuthRoutes`:
+CloudFront in front of API Gateway, the backend sees the proxy's address,
+not the browser's, so every request would be on no site. Set the proxy up
+to send the browser's host in `X-Forwarded-Host`: CloudFront sends none
+by default, so give each site's distribution an origin custom header,
+`X-Forwarded-Host` with that site's host. The app reads it with ASP.NET
+Core's forwarded headers, before `MapOAuthRoutes`:
 
 ```csharp
 var forwarded = new ForwardedHeadersOptions
