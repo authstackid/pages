@@ -6,7 +6,7 @@ description: "Send AuthStack's magic link emails over SMTP or Amazon SES, replac
 AuthStack sends one kind of email, the **sign-in link** of a magic link,
 through the settings of the `magic-link` provider. Without the
 `magic-link` entry there is no email and no magic link, and a `passkey`
-entry needs an OAuth or OIDC provider beside it; see
+entry needs an OAuth, OIDC or SAML provider beside it; see
 [Passkey sign-in](/docs/passkeys/sign-in/#backend).
 
 ## Settings

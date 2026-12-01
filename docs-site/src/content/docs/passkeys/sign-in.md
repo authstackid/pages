@@ -4,7 +4,7 @@ description: "Let people add a passkey once signed in and sign in with it: the b
 ---
 
 A passkey signs a person in with the device's own check, a fingerprint, a face or a PIN, with no password and no email
-round trip. AuthStack supports passkeys as a sign-in method next to OAuth, OIDC and magic link, and a person ends up
+round trip. AuthStack supports passkeys as a sign-in method next to OAuth, OIDC, SAML and magic link, and a person ends up
 in the same account whichever they use.
 
 A person never signs up with a passkey. They sign in by magic link or a
@@ -16,7 +16,7 @@ their way in on a device or browser without the passkey. See
 ## Backend
 
 Add a `passkey` entry under `Providers`, beside a `magic-link` entry or an
-OAuth or OIDC provider:
+OAuth, OIDC or SAML provider:
 
 ```json
 "Providers": {
@@ -29,7 +29,7 @@ The routes exist only when `RelyingPartyId` is set. With a `passkey` entry
 and no other sign-in method, the app refuses to start:
 
 ```
-AuthStack passkey needs another sign-in method beside it: add a magic-link entry, or an OAuth or OIDC provider, under AuthStack:Providers. A person signs in with that method first, which proves their address, then adds a passkey.
+AuthStack passkey needs another sign-in method beside it: add a magic-link entry, or an OAuth, OIDC or SAML provider, under AuthStack:Providers. A person signs in with that method first, which proves their address, then adds a passkey.
 ```
 
 A provider your app registers itself counts too.

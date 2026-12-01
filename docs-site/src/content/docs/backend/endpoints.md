@@ -39,8 +39,8 @@ Mapped whatever is configured: a SAML provider is looked up when the request com
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/saml/{id}/login` | Sends the browser to the IdP with an AuthnRequest, and sets the request's CSRF cookie. A request it can't serve redirects to the frontend's callback route: `?error=provider_unknown` for an id with no SAML provider, `?error=provider_error&provider={id}` when the IdP's metadata can't be fetched |
-| POST | `/saml/{id}/callback` | Where the IdP posts its response, the assertion consumer service. Answers as `/oauth/callback` does: the nonce in the URL fragment when it worked, `?error=<code>&provider={id}` when it did not, and for a setup that doesn't match, `?error=provider_setup_error` with `&reason=` naming the check. A response nobody asked for, from a tile in the IdP's dashboard, redirects to `/saml/{id}/login` instead |
+| GET | `/saml/{id}/login` | Sends the browser to the IdP with an AuthnRequest, and sets the request's CSRF cookie. A request it can't serve redirects to the frontend's callback route: `?error=provider_unknown` for an id with no SAML provider, `?error=provider_error&provider={id}` when the IdP's metadata can't be fetched. On an app with `Sites`, a request on an address no site names answers `400` with `validation_error` |
+| POST | `/saml/{id}/callback` | Where the IdP posts its response, the assertion consumer service. Answers as `/oauth/callback` does: the nonce in the URL fragment when it worked, `?error=<code>&provider={id}` when it did not, and for a setup that doesn't match, `?error=provider_setup_error` with `&reason=` naming the check. A response nobody asked for, from a tile in the IdP's dashboard, redirects to `/saml/{id}/login` instead. On an app with `Sites`, a callback on an address no site names answers `400` with `validation_error` |
 | GET | `/saml/{id}/metadata` | The SP metadata XML the IdP imports, `application/samlmetadata+xml`. An id with no SAML provider answers `404` with `provider_unknown` |
 
 `/exchange` answers `200` with a `status`:

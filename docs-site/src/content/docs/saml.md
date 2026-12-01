@@ -43,10 +43,15 @@ provider's routes. Use it in the frontend's `signInItems`.
 The IdP's metadata is fetched at the first sign-in, not at startup, so an IdP that can't be reached doesn't stop
 your app. A fetch that fails keeps the copy fetched before; with none, the sign-in ends with `provider_error`.
 
-The app refuses to start on an entry that can't work, and the message names the setting: no `SpEntityId`, neither
-`MetadataUrl` nor all three of `IdpEntityId`, `SsoUrl` and `IdpCertificate`, both at once, no `EmailDomains`, a
-certificate that can't be read, `SignRequests` without a certificate and key that belong together, or a
-`NameIdFormat` other than the two above. An `IdpCertificate` that expires within 30 days is a warning in the log at
+The app refuses to start on an entry that can't work, and the message names the setting:
+
+- an id that isn't lower-case letters, digits and hyphens
+- no `SpEntityId`
+- neither `MetadataUrl` nor all three of `IdpEntityId`, `SsoUrl` and `IdpCertificate`, or both at once
+- a `MetadataUrl` or `SsoUrl` that isn't `https`, but on the same machine
+- no `EmailDomains`, or an entry in it with `@` or a wildcard
+- a certificate that can't be read, or `SignRequests` without a certificate and key that belong together
+- a `NameIdFormat` other than the two above, or a `MetadataRefreshIntervalHours` of zero or less An `IdpCertificate` that expires within 30 days is a warning in the log at
 startup.
 
 ## What to give the IdP
@@ -64,8 +69,8 @@ each site has its own callback, and the IdP needs all of them; the metadata list
 What your app expects back:
 
 - **The address** as the NameID with the EmailAddress format, or a persistent NameID with the address in an
-  attribute named `email`, `mail`,
-  `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress` or `urn:oid:0.9.2342.19200300.100.1.3`.
+  attribute, the first of `mail`, `email`,
+  `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress` and `urn:oid:0.9.2342.19200300.100.1.3`.
   A transient NameID is refused: it is a new id at every sign-in.
 - **The name**, if you want one, in `displayName`, or `givenName` and `sn`, or their Microsoft claim URIs, or
   `firstName` and `lastName`. Without one, the name is the address, and the person can change it when they confirm
@@ -83,8 +88,8 @@ In the Okta Admin Console, an Integrator Free Plan org included:
 2. Name the app, then in **Configure SAML**:
    - **Single sign-on URL**: the callback URL. Leave **Use this for Recipient URL and Destination URL** selected.
    - **Audience URI (SP Entity ID)**: `SpEntityId`.
-   - **Name ID format**: `EmailAddress`, and **Application username**: `Email`. The format has to be the one your
-     app asks for: Okta's default, `Unspecified`, ends the sign-in with the `name_id` setup error.
+   - **Name ID format**: `EmailAddress`, and **Application username**: `Email`. The format has to match the one
+     your app asks for, and Okta's default is `Unspecified`.
 3. Finish, then on the app's **Sign On** tab copy the **Metadata URL** into `MetadataUrl`. A display name, if you
    want one, is an attribute statement on the same tab, such as `displayName`.
 4. On the **Assignments** tab, assign the people or groups who may sign in.
@@ -151,7 +156,8 @@ magic link signs in to that account. Without a limit, the admin of one company's
 another company, by stating their address. So each SAML entry lists the domains its IdP may sign in, and a sign-in
 with an address in any other domain is refused with `email_unverified`.
 
-- A domain matches itself only: `acme.com` lets in `ann@acme.com`, not `ann@eu.acme.com`. List each one.
+- A domain matches itself only: `acme.com` lets in `ann@acme.com`, not `ann@eu.acme.com`. List each one; a
+  wildcard such as `*.acme.com` stops the app at startup.
 - An app with one IdP lists its own domain.
 - The address is proven by the basis `IdpAsserted`: the IdP you configured stated it in a signed assertion. See
   [Email verification](/docs/providers/#email-verification).
@@ -183,7 +189,7 @@ the expected and received values, and for the clock, how many seconds off.
 | `issuer` | The response comes from another IdP than the configured one | `MetadataUrl` or `IdpEntityId` is this IdP's, not another app's or tenant's |
 | `signature` | Not signed, signed with SHA-1, or signed by a certificate the app doesn't trust | Signing is on at the IdP. With `IdpCertificate`, it is the IdP's current certificate; the log names the thumbprints |
 | `clock` | The assertion is outside its validity window, beyond 2 minutes either way | The servers' clocks: the log gives the difference in seconds |
-| `name_id` | No address: a transient NameID, no address in the NameID or the attributes, or the IdP refused the NameID format asked for | The IdP sends the EmailAddress format, or an `email` attribute, or `NameIdFormat` matches what it sends |
+| `name_id` | No address: a transient NameID, no address in the NameID or the attributes, or the IdP refused the NameID format asked for | The IdP sends the EmailAddress format, or a persistent NameID with an `email` attribute and `NameIdFormat` set to `persistent`. A transient NameID is refused whatever its attributes |
 | `request` | The IdP answered without naming the request it was sent | The IdP answers sign-ins your app starts, not only its own tile's |
 
 Some mistakes on the IdP's side never reach your app: an IdP that doesn't know `SpEntityId`, doesn't have the

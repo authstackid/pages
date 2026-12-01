@@ -53,12 +53,25 @@ See [Sessions and tokens](/docs/concepts/auth-flow/#sessions-and-tokens).
 | A cookie bound to the `state` token, checked by hash | Login CSRF: an attacker sending the victim a callback from the attacker's own sign-in |
 | An OIDC nonce, checked against the `id_token` | A replayed `id_token` |
 | `FrontendUrl` or `BackendUrl` required at startup, or each site's `BackendUrl` with `Sites` | Redirects built from a spoofed `Host` header |
-| `BackendUrl` required at startup with an OAuth or OIDC provider, or each site's with `Sites` | A callback address built from a spoofed `Host` header |
+| `BackendUrl` required at startup with an OAuth, OIDC or SAML provider, or each site's with `Sites` | A callback address built from a spoofed `Host` header |
 
 A failed callback redirects to the frontend with an error code. On an app with `Sites`, a callback on an address no
 site names has no frontend to go to, and answers `400`. No message text is put in the URL, so a link cannot be made
 to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/#failed-sign-ins).
 
+
+## SAML
+
+| Protection | What it stops |
+|---|---|
+| A signature over the response or the assertion, by a certificate you configured or the IdP's metadata names, with SHA-256 or stronger; the signature's reference must be the element read | A forged response, and signature wrapping: a valid signature over a decoy while another element is read |
+| XML read with DTDs prohibited, and exactly one assertion directly in the response | XML external entities, and a second assertion slipped in |
+| The AuthnRequest's id, which comes back inside the signed response, taken once, and a `SameSite=None` cookie bound to it, checked by hash | A replayed response, and login CSRF |
+| A response nobody asked for signs no one in: the sign-in restarts from your app | Login CSRF through an IdP's tile: someone at the same IdP having their own response posted from a victim's browser |
+| Audience, destination, recipient and times checked against your setup | A response meant for another app or site, or an old one |
+| `EmailDomains` on each entry | One company's IdP signing in as another company's people |
+
+See [SAML single sign-on](/docs/saml/).
 ## Magic link
 
 - The link carries 32 random bytes. Only a hash of the token is stored, so a copy of the table cannot sign anyone in.

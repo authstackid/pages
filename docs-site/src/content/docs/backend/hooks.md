@@ -102,7 +102,7 @@ A user is an `AuthStackUser`:
 | `Email` | The verified address. It is the identity and the lookup key |
 | `Name` | The display name. For a magic link sign-up it starts as the email address; see [Changing the user](#changing-the-user) to rename it |
 | `CreatedAt`, `LastLoginAt` | ISO 8601 timestamps. `LastLoginAt` changes on sign-in, not on refresh |
-| `Identities` | Which provider identity each OAuth or OIDC sign-in used, with first and last seen. Evidence only: when the same address arrives under a different provider identity than last time, it is logged. It is never the lookup key |
+| `Identities` | Which provider identity each OAuth, OIDC or SAML sign-in used (for SAML, the NameID), with first and last seen. Evidence only: when the same address arrives under a different provider identity than last time, it is logged. It is never the lookup key |
 | `LockedAt`, `LockedBy`, `LockReason` | Set while the user is locked; `null` otherwise |
 
 **The email address is the identity**: the same verified address from Google and from GitHub is one user, with no

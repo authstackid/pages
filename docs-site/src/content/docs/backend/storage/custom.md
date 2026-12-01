@@ -29,7 +29,7 @@ records back.
 | `IAuthStackUserQuery` | Listing and finding users | Magic link, which finds a locked address with it, and the admin area |
 | `IAuthStackSessionStore` | Sessions and rotation markers | Every sign-in |
 | `IAuthStackSessionQuery` | A user's active sessions | The admin area |
-| `IAuthStackStateStore` | A sign-in through a provider, and spent state token ids | OAuth and OIDC. Register one in every app: their routes are always mapped |
+| `IAuthStackStateStore` | A sign-in through a provider, and spent state token ids | OAuth, OIDC and SAML. Register one in every app: their routes are always mapped |
 | `IAuthStackMagicLinkStore` | Magic link tokens and send counts | Magic link |
 | `IAuthStackCredentialStore` | Passkey credentials | Passkeys |
 | `IAuthStackChallengeStore` | Passkey challenges | Passkeys |
