@@ -91,8 +91,9 @@ To serve the routes under a path of your own, make it the prefix:
 AuthStack builds every address it sends out, the provider callback, the
 frontend's callback route and the link in a magic-link email, from
 `BackendUrl` and `FrontendUrl`, never from the request's `Host`, scheme or
-`X-Forwarded-` headers. A proxy in front needs no forwarded-headers setup
-for AuthStack.
+`X-Forwarded-` headers. For an app on one site, a proxy in front needs no
+forwarded-headers setup for AuthStack. An app on several sites does; see
+[Several sites, one backend](#several-sites-one-backend).
 
 - **HTTPS.** The cookies are `Secure`, so the browser must reach the site
   over HTTPS; browsers treat `localhost` as secure. AuthStack does not
@@ -108,3 +109,54 @@ for AuthStack.
   [Your logs](/docs/concepts/security/#your-logs).
 - **Rate limits per client** belong here, in the proxy or gateway, where
   the client is visible. AuthStack counts only emails per address.
+
+## Several sites, one backend
+
+An app made of several sites that share one backend, such as
+`example.com` and `vault.example.com` each forwarding `/authstack` to the
+same API, lists them in `Sites` in place of `FrontendUrl` and
+`BackendUrl`:
+
+```json
+"AuthStack": {
+  "Sites": [
+    { "FrontendUrl": "https://example.com", "BackendUrl": "https://example.com" },
+    { "FrontendUrl": "https://vault.example.com", "BackendUrl": "https://vault.example.com" }
+  ]
+}
+```
+
+Each request is on the site whose `BackendUrl` is the address the browser
+used, its scheme and host, and a sign-in begun on a site ends on it. The
+link in a magic-link email, the return from a provider, the provider
+callback and the one origin a hook's redirect may name all come from that
+site. Register each site's callback, `{BackendUrl}/authstack/oauth/callback`,
+with every provider, on the same client. Each site keeps its own session:
+its refresh cookie stays on the site that set it.
+
+A request on an address no site names gets no link, no redirect and no
+provider start: `/oauth/login`, `/oauth/callback`, `/oauth/ext-connect`
+and `/magic-link/send` answer `400` `validation_error`, and the log names
+the address and `Sites`. The addresses still come from configuration
+only, so a forged `Host` can at most pick another of the app's own sites.
+
+Passkeys accept every site's frontend origin, unless `Origins` lists
+them. A `RelyingPartyId` that is a parent of every site's host, such as
+`example.com`, lets one passkey sign in on each.
+
+When the proxy reaches the backend at an address of its own, such as
+CloudFront in front of API Gateway, it passes the browser's host in
+`X-Forwarded-Host`, and the app reads it with ASP.NET Core's forwarded
+headers, before `MapOAuthRoutes`:
+
+```csharp
+var forwarded = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto,
+};
+// The proxy's address isn't known in advance, so it isn't checked: let
+// only the proxy reach the backend, such as with a secret header it adds.
+forwarded.KnownIPNetworks.Clear();
+forwarded.KnownProxies.Clear();
+app.UseForwardedHeaders(forwarded);
+```

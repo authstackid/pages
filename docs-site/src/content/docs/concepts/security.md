@@ -63,7 +63,8 @@ link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/
 - The link carries 32 random bytes. Only a hash of the token is stored, so a copy of the table cannot sign anyone in.
 - A token works once and expires after 15 minutes by default.
 - The link is built on `FrontendUrl`, or `BackendUrl` when that is empty, never on the request's `Host` header. A
-  request with a forged `Host` cannot have a genuine email carry someone's token to another site.
+  request with a forged `Host` cannot have a genuine email carry someone's token to another site. With `Sites`, the
+  request's address only picks one of the sites you configured, so a forged `Host` can at most pick another of yours.
 - The token is in the link's URL fragment, and the page posts it to the backend. No request log holds it, and a mail
   scanner that opens the link without running script does not use it up.
 - The send endpoint answers the same whether or not the address has an account, so it cannot be used to find out
