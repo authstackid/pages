@@ -52,18 +52,20 @@ See [Sessions and tokens](/docs/concepts/auth-flow/#sessions-and-tokens).
 | A signed `state` token, valid for 5 minutes and accepted once | A replayed or forged callback |
 | A cookie bound to the `state` token, checked by hash | Login CSRF: an attacker sending the victim a callback from the attacker's own sign-in |
 | An OIDC nonce, checked against the `id_token` | A replayed `id_token` |
-| `FrontendUrl` or `BackendUrl` required at startup | Redirects built from a spoofed `Host` header |
-| `BackendUrl` required at startup with an OAuth or OIDC provider | A callback address built from a spoofed `Host` header |
+| `FrontendUrl` or `BackendUrl` required at startup, or each site's `BackendUrl` with `Sites` | Redirects built from a spoofed `Host` header |
+| `BackendUrl` required at startup with an OAuth or OIDC provider, or each site's with `Sites` | A callback address built from a spoofed `Host` header |
 
-A failed callback always redirects to the frontend with an error code. No message text is put in the URL, so a
-link cannot be made to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/#failed-sign-ins).
+A failed callback redirects to the frontend with an error code. On an app with `Sites`, a callback on an address no
+site names has no frontend to go to, and answers `400`. No message text is put in the URL, so a link cannot be made
+to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/#failed-sign-ins).
 
 ## Magic link
 
 - The link carries 32 random bytes. Only a hash of the token is stored, so a copy of the table cannot sign anyone in.
 - A token works once and expires after 15 minutes by default.
 - The link is built on `FrontendUrl`, or `BackendUrl` when that is empty, never on the request's `Host` header. A
-  request with a forged `Host` cannot have a genuine email carry someone's token to another site.
+  request with a forged `Host` cannot have a genuine email carry someone's token to another site. With `Sites`, the
+  request's address only picks one of the sites you configured, so a forged `Host` can at most pick another of yours.
 - The token is in the link's URL fragment, and the page posts it to the backend. No request log holds it, and a mail
   scanner that opens the link without running script does not use it up.
 - The send endpoint answers the same whether or not the address has an account, so it cannot be used to find out

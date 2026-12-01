@@ -31,10 +31,12 @@ itself, so an operator reaches the page through an SSH tunnel or a development b
 ```
 
 A reverse proxy on the same machine connects from the machine too, so every request it passes on would look local.
-`LocalRequestsOnly` refuses a request that carries `Forwarded`, `X-Real-IP` or any `X-Forwarded-` header, the
-headers a proxy adds to say who it is forwarding for. Caddy adds `X-Forwarded-For` by default; nginx adds one only
-when its configuration sets it with `proxy_set_header`. A proxy that adds none of them can't be told apart from a
-local request, so behind one, write a check of your own.
+`LocalRequestsOnly` refuses a request that carries `Forwarded`, `X-Real-IP` or any `X-Forwarded-` header, the headers
+a proxy adds to say who it is forwarding for. It also refuses one that carries an `X-Original-` header: an app on
+[several sites](/docs/backend/hosting/#several-sites-one-backend) reads the scheme and host with ASP.NET Core's
+forwarded headers, which leave one in place of each `X-Forwarded-` header they read. Caddy adds `X-Forwarded-For` by
+default; nginx adds one only when its configuration sets it with `proxy_set_header`. A proxy that adds none of them
+can't be told apart from a local request, so behind one, write a check of your own.
 
 ### Requirements
 
@@ -54,8 +56,8 @@ local request, so behind one, write a check of your own.
 There is no separate login. The page calls `{prefix}/refresh` with the person's own session cookie and uses the access
 token it gets back, so the person has to be signed in to your app first, in the same browser. If they are not, the
 page tells them to sign in to the app and reopen it, and links to your app's address (`FrontendUrl`, or `BackendUrl`
-when that is empty). If they are signed in and `AllowAccess` says no, the page says the account has no access, and the
-API answers `403`.
+when that is empty; with `Sites`, the frontend of the site the page is served on, or of the first site). If they
+are signed in and `AllowAccess` says no, the page says the account has no access, and the API answers `403`.
 
 A locked person is refused before `AllowAccess` is asked: the API answers
 `403` with `{ "status": "user_locked" }`. It reads the user on every call,

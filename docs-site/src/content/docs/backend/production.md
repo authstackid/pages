@@ -36,7 +36,9 @@ each instance has its own. Choose a store that keeps them; see
 - **`BackendUrl` and `FrontendUrl`** are the public origins, on `https`,
   and `BackendUrl` has no path. Register
   `{BackendUrl}/{prefix}/oauth/callback` with each provider exactly as it
-  comes out.
+  comes out. An app on several sites sets them for each site in `Sites`,
+  and registers each site's callback; see
+  [Several sites, one backend](/docs/backend/hosting/#several-sites-one-backend).
 - **HTTPS**: the cookies are `Secure`, so the browser must reach the site
   over it.
 - **One site**: the frontend and the API on the same registrable domain,
@@ -90,8 +92,8 @@ process:
 - [ ] A store that keeps its records, set up as its page says.
 - [ ] `JwtSecret` random, the same on every instance, out of the repository.
 - [ ] `LicenseKey` set.
-- [ ] `BackendUrl` and `FrontendUrl` the public `https` origins, and each
-  provider's callback registered.
+- [ ] `BackendUrl` and `FrontendUrl` the public `https` origins, or each
+  site's in `Sites`, and each provider's callback registered.
 - [ ] CORS with credentials, if the frontend is on another origin.
 - [ ] A real email sent and received, if magic link is on.
 - [ ] A rate limit per client on the sign-in routes.
