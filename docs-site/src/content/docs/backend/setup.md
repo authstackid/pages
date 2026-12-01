@@ -96,7 +96,7 @@ The app does not start unless these hold:
 | `JwtSecret` | At least 32 characters. Startup checks only the length, so take it from a cryptographically random source |
 | `JwtIssuer` | Not empty |
 | `FrontendUrl` or `BackendUrl` | At least one is set, unless `Sites` is, so the browser is never redirected to an address taken from the request's `Host` header |
-| `BackendUrl`, with any OAuth or OIDC provider | Set, unless `Sites` is. The callback address sent to a provider is built from it, never from the request's `Host` header, which whoever sends the request chooses |
+| `BackendUrl`, with any OAuth, OIDC or SAML provider | Set, unless `Sites` is. The callback address sent to a provider is built from it, never from the request's `Host` header, which whoever sends the request chooses |
 | `Sites`, when set | Neither `FrontendUrl` nor `BackendUrl` set beside it. Each site has a `BackendUrl`, each URL follows the rules below, and no two sites share a backend origin. See [Several sites, one backend](/docs/backend/hosting/#several-sites-one-backend) |
 | `BackendUrl` and `FrontendUrl`, and each site's, when set | An absolute `http` or `https` URL with no query or fragment, such as `https://api.example.com`. A trailing slash is trimmed, so `https://api.example.com/` gives the same addresses. Anything else stops startup, and the message names the setting. `BackendUrl` is an origin: a path stops startup too, and goes in the prefix instead; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes) |
 | `ExtensionRedirectUris`, when `Flows` includes `Extension` | At least one entry, each an absolute `https` URI with no fragment. See [Browser extensions](#browser-extensions) |

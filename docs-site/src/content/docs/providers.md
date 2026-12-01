@@ -1,11 +1,11 @@
 ---
 title: Providers
-description: "Configure Google, GitHub, Microsoft, any OIDC provider, magic link and passkeys in AuthStack, and how each one proves the person's email address."
+description: "Configure Google, GitHub, Microsoft, any OIDC or SAML provider, magic link and passkeys in AuthStack, and how each one proves the person's email address."
 ---
 
 Providers are entries under `AuthStack:Providers`, keyed by id. The key is the id you use in the frontend's
-`signInItems`. An entry without a `ClientId` and a `ClientSecret` is skipped, so a provider can sit in the file
-until its credentials arrive.
+`signInItems`. An OAuth or OIDC entry without a `ClientId` and a `ClientSecret` is skipped, so a provider can sit
+in the file until its credentials arrive.
 
 For each provider you register an OAuth application on the provider's side, with this redirect address:
 
@@ -13,10 +13,10 @@ For each provider you register an OAuth application on the provider's side, with
 {BackendUrl}/{prefix}/oauth/callback
 ```
 
-`BackendUrl` is the backend setting, which the app does not start without once an OAuth or OIDC provider is configured
-(with `Sites`, each site has its own, and each site's callback is registered), and `prefix` is the one you passed to
-`MapOAuthRoutes`, `authstack` by default. Register it exactly as it comes out; most providers reject a callback
-address that differs.
+`BackendUrl` is the backend setting, which the app does not start without once an OAuth, OIDC or SAML provider is
+configured (with `Sites`, each site has its own, and each site's callback is registered), and `prefix` is the one you
+passed to `MapOAuthRoutes`, `authstack` by default. Register it exactly as it comes out; most providers reject a
+callback address that differs.
 
 | Id | `Type` | Notes |
 |---|---|---|
@@ -24,16 +24,15 @@ address that differs.
 | `github` | `oauth` | |
 | `microsoft` | `oidc` | `Tenant` and `EmailTrust` are required; see below |
 | anything else | `oidc` | Any provider with OpenID Connect discovery. `MetadataAddress` is required |
+| anything else | `saml` | A SAML 2.0 identity provider, such as Okta or Entra ID; see [SAML single sign-on](/docs/saml/) |
 | `magic-link` | none | Sign in by emailed link; see [Magic link](#magic-link) |
 | `passkey` | none | Sign in with a passkey, added once signed in another way. Needs `magic-link` or another provider beside it; see [Passkey sign-in](/docs/passkeys/sign-in/) |
 
 For `google`, `github` and `microsoft` the id selects the provider. For any other id the entry must have `Type` set
-to `oidc`, or it is ignored.
+to `oidc` or `saml`, or it is ignored.
 
 `magic-link` and `passkey` are not OAuth applications: they take the settings below and on their own pages, not a
 client id and secret, and they send nothing to a provider's authorization page.
-
-SAML is in the OpenAPI contract but is not part of the backend yet, so there is nothing to configure for it.
 
 ## Google and GitHub
 
@@ -114,6 +113,7 @@ account or session exists; see [Failed sign-ins](/docs/frontend/components/#fail
 | `DomainOwnerVerified` | Microsoft's `xms_edov` claim: the tenant provably owns the address's domain |
 | `VerifiedByApi` | Confirmed through the provider's own API (GitHub's primary, verified address) |
 | `TenantRestricted` | Sign-in is limited to an audience someone trusted vouches for: Microsoft's consumer tenant, or one named Entra tenant |
+| `IdpAsserted` | A SAML identity provider you configured stated the address in a signed assertion, and the address is in one of the entry's `EmailDomains` |
 
 `EmailTrust` on an entry names which bases that deployment accepts. Each provider defaults to the strictest basis it
 can produce, so you only set it to narrow that:
@@ -124,6 +124,7 @@ can produce, so you only set it to narrow that:
 | `github` | `VerifiedByApi` | `["VerifiedByApi"]` |
 | Any other OIDC | `VerifiedClaim` | `["VerifiedClaim"]` |
 | `microsoft` | `DomainOwnerVerified`, `TenantRestricted` | none: it must be stated |
+| Any SAML entry | `IdpAsserted` | `["IdpAsserted"]` |
 
 A generic OIDC provider's `id_token` has to carry the `email` claim, which is what `email_verified` vouches for; a
 username is not taken for an address. Microsoft alone falls back to `preferred_username` when the token has no

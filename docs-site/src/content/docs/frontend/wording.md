@@ -90,6 +90,7 @@ answers a magic link's token with. A code that has no key here shows
 | `provider_unknown` | That sign-in option is no longer available. Please choose another. |
 | `provider_error` | Sign-in could not be completed. Please try again. |
 | `provider_denied` | Sign-in was cancelled or refused at the provider. Choose how to sign in. |
+| `provider_setup_error` | Single sign-on is not set up correctly, so sign-in could not be completed. |
 | `link_expired` | This sign-in link has expired or was already used. Please request a new one. |
 | `user_locked` | This account has been locked. Contact support for help. |
 
@@ -131,6 +132,13 @@ screen and the passkey steps.
 | `callback.back` | Back to sign in |  |
 | `callback.no_token` | No authentication nonce or link token found in URL. |  |
 | `callback.error` | Authentication failed. Please try again. |  |
+| `callback.setup_audience` | Single sign-on is not set up correctly: the identity provider names another audience (entity ID) than this app. |  |
+| `callback.setup_recipient` | Single sign-on is not set up correctly: the identity provider sent the response to another address than the callback URL of this app. |  |
+| `callback.setup_issuer` | Single sign-on is not set up correctly: the response came from another identity provider than the one this app trusts. |  |
+| `callback.setup_signature` | Single sign-on is not set up correctly: the response is not signed with a certificate and an algorithm this app trusts (SHA-256 or stronger). |  |
+| `callback.setup_clock` | Single sign-on is not set up correctly: the response is outside its time window. Check the clocks of both servers. |  |
+| `callback.setup_name_id` | Single sign-on is not set up correctly: the identity provider sent no usable email address. Send the EmailAddress NameID format, or a persistent NameID with an email attribute. |  |
+| `callback.setup_request` | Single sign-on is not set up correctly: the identity provider ignored the sign-in request of this app. Allow sign-ins started from the app. |  |
 
 ### Text of `<authstack-sign-in>`
 

@@ -70,6 +70,7 @@ export default defineConfig({
                     ],
                 },
                 { slug: 'providers', label: 'Providers' },
+                { slug: 'saml', label: 'SAML single sign-on' },
                 {
                     label: 'Passkeys',
                     items: [

@@ -38,7 +38,7 @@ See [License](/docs/license/#setting-the-license-key).
 | `SessionIdleMinutes` | `43200` (30 days) | Above 0 | How long a session lasts after its last use. Each `/refresh` extends it |
 | `SessionAbsoluteMinutes` | none | Above 0, and not less than `SessionIdleMinutes` | A hard limit from the first sign-in, whatever the activity |
 | `RotationGraceSeconds` | `10` | 0 to 60 | How long after a rotation the old refresh cookie is still accepted, for two tabs refreshing at once. Past it, reuse is treated as theft |
-| `BackendUrl` | none | Set when any OAuth or OIDC provider is and `Sites` is not; an absolute `http` or `https` URL with no path, query or fragment | The backend's origin, such as `https://api.example.com`. To serve the routes under a path, put it in the prefix; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes). The base of the provider callback, `{BackendUrl}/{prefix}/oauth/callback`, and of the frontend addresses when `FrontendUrl` is empty. An app with magic link alone, with or without passkeys, can leave it out when `FrontendUrl` is set |
+| `BackendUrl` | none | Set when any OAuth, OIDC or SAML provider is and `Sites` is not; an absolute `http` or `https` URL with no path, query or fragment | The backend's origin, such as `https://api.example.com`. To serve the routes under a path, put it in the prefix; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes). The base of the provider callback, `{BackendUrl}/{prefix}/oauth/callback`, and of the frontend addresses when `FrontendUrl` is empty. An app with magic link alone, with or without passkeys, can leave it out when `FrontendUrl` is set |
 | `FrontendUrl` | `BackendUrl` | An absolute `http` or `https` URL with no query or fragment, when set. `FrontendUrl` or `BackendUrl` must be set, unless `Sites` is | The frontend's origin, exactly: scheme, host and port; for Vite in development that is the Vite port, not the API's. Where every sign-in ends and the link in a magic-link email goes, and the only origin a hook's redirect may name |
 | `Sites` | none | Not with `FrontendUrl` or `BackendUrl`. Each site has a `BackendUrl`, with the rules above, and no two share its origin | For an app that signs in on several sites with one backend: a list of sites, each a `BackendUrl` and a `FrontendUrl` as above. Each request is on the site whose `BackendUrl` is the address the browser used, and a sign-in begun there ends there; see [Several sites, one backend](/docs/backend/hosting/#several-sites-one-backend) |
 | `FrontendCallbackPath` | `/auth/callback` | Starts with a single `/`, with no query or fragment | The frontend route every sign-in ends on, where `<authstack-callback>` is mounted. With `UseHashCallback` it goes after `/#` |
@@ -62,14 +62,18 @@ The session settings apply to every sign-in method, passkeys included.
 
 ## Cookies
 
-The cookie settings set the names. Every cookie is `HttpOnly`, `Secure`
-and `SameSite=Lax`, which no setting changes. With the default prefix:
+The cookie settings set the names. Every cookie is `HttpOnly` and
+`Secure`, and `SameSite=Lax` but for the two of a SAML sign-in, which are
+`SameSite=None`: the IdP returns with a cross-site form post, which
+carries no Lax cookie. No setting changes these. With the default prefix:
 
 | Cookie | Path | Lasts | Set by |
 |---|---|---|---|
 | Refresh, `auth_rt` | `/authstack/` | `SessionIdleMinutes` | Every answer that hands out a session, and each `/refresh`. Cleared by `/logout`, and by a `/refresh` that ends the session it finds, such as a locked user's or a replayed one. A `/refresh` that finds no session leaves it |
 | Access token, `auth_at` | `/` | `AccessTokenMinutes` | The same answers, with `UseAccessTokenCookie` only. Cleared by `/logout` |
 | CSRF, `auth_state_csrf_` and 16 hex characters | `/authstack/oauth/callback` | 10 minutes | `/oauth/login` and `/oauth/ext-connect`, one per sign-in. Deleted by the callback |
+| SAML CSRF, `auth_state_csrf_` and 16 hex characters | `/authstack/saml/{id}/callback` | 10 minutes | `/saml/{id}/login`, one per sign-in. Deleted by the callback |
+| SAML restart, `auth_state_csrf_saml_restart` | `/authstack/saml/{id}/callback` | 2 minutes | The SAML callback, when it restarts a response nobody asked for. Deleted by the next callback |
 | Registration, `auth_registration` | `/authstack/` | 10 minutes | The callback, for a new person. Deleted by `/register` |
 
 The paths come from the prefix you pass to `MapOAuthRoutes`; with an empty
