@@ -84,8 +84,7 @@ What your app expects back:
 
 In the Okta Admin Console, an Integrator Free Plan org included:
 
-1. **Applications and Resources** > **Applications** > **Create App Integration**. If Okta offers a choice of
-   experience, take **Classic experience**. Pick **SAML 2.0** as the sign-in method.
+1. **Applications** > **Applications** > **Create App Integration**, and pick **SAML 2.0** as the sign-in method.
 2. Name the app, then in **Configure SAML**:
    - **Single sign-on URL**: the callback URL. Leave **Use this for Recipient URL and Destination URL** selected.
    - **Audience URI (SP Entity ID)**: `SpEntityId`.
