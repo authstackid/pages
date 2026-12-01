@@ -70,15 +70,14 @@ authstack-passkey-register, authstack-device-manager {
 
 /* Each component a column. The credit of <authstack-sign-in> joins its column. */
 authstack-sign-in, authstack-passkey-sign-in, authstack-passkey-register,
-.authstack-sign-in__ml, .authstack-register, .authstack-callback,
-.authstack-callback__alternatives {
+.authstack-sign-in__ml, .authstack-register, .authstack-callback {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
 }
 authstack-callback, authstack-register, authstack-device-manager { display: block; }
 
-/* Buttons. The callback's provider buttons, the passkey button and "Add a passkey" carry
+/* Buttons. The callback's retry, the passkey button and "Add a passkey" carry
    authstack-sign-in__btn too, so they look like the sign-in buttons. */
 .authstack-sign-in__btn,
 .authstack-sign-in__ml-submit,
@@ -310,9 +309,7 @@ the button it is in. The provider icons keep their owners' colors, and an
 | `authstack-callback--pending`, `authstack-callback--error` | Working, and the exchange failed. Each holds its text in a bare `<span>` |
 | `authstack-callback--refused`, `authstack-callback--failed` | A refusal code and any other failure code, so the two can be styled apart |
 | `authstack-callback__message` | The wording for the code |
-| `authstack-callback__provider` | A button that restarts sign-in with a provider. It carries `authstack-sign-in__btn` as well, and its text is in an `authstack-sign-in__label` span, so styles for your sign-in buttons apply |
-| `authstack-callback__provider--retry` | The same-provider retry, when the person can act on a refusal |
-| `authstack-callback__alternatives` | The wrapper around the other providers |
+| `authstack-callback__provider`, `authstack-callback__provider--retry` | The retry, when the person can act on a refusal: a button that restarts sign-in with the same provider. It carries `authstack-sign-in__btn` as well, and its text is in an `authstack-sign-in__label` span, so styles for your sign-in buttons apply |
 | `authstack-callback__back` | The link back, to `redirects.signedOut` or `/` |
 
 ### `<authstack-passkey-sign-in>`

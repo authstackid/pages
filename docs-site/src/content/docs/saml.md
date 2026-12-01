@@ -146,8 +146,7 @@ signInItems: [
 ],
 ```
 
-The button opens `/oauth/login?provider=acme`, which the backend forwards to the provider's login URL, and a failed
-sign-in's screen offers it again the same way.
+The button opens `/oauth/login?provider=acme`, which the backend forwards to the provider's login URL.
 
 ## Email domains
 
