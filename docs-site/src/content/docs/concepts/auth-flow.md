@@ -42,7 +42,7 @@ provider is known, and creates no account and no session.
 `<authstack-callback>` draws the failure itself; the codes are on the
 [Components](/docs/frontend/components/#failed-sign-ins) page.
 
-Registration is opt-in for OAuth and OIDC: no user record exists until the person confirms. Your
+Registration is opt-in for OAuth, OIDC and SAML: no user record exists until the person confirms. Your
 [`OnSignedInAsync` hook](/docs/backend/hooks/) runs after that, with `isNew` set to `true`.
 
 ## SAML single sign-on

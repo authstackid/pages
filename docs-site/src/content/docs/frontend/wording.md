@@ -137,7 +137,7 @@ screen and the passkey steps.
 | `callback.setup_issuer` | Single sign-on is not set up correctly: the response came from another identity provider than the one this app trusts. |  |
 | `callback.setup_signature` | Single sign-on is not set up correctly: the response is not signed with a certificate and an algorithm this app trusts (SHA-256 or stronger). |  |
 | `callback.setup_clock` | Single sign-on is not set up correctly: the response is outside its time window. Check the clocks of both servers. |  |
-| `callback.setup_name_id` | Single sign-on is not set up correctly: the response names no email address. Send it as the NameID or as an email attribute. |  |
+| `callback.setup_name_id` | Single sign-on is not set up correctly: the identity provider sent no usable email address. Send the EmailAddress NameID format, or a persistent NameID with an email attribute. |  |
 | `callback.setup_request` | Single sign-on is not set up correctly: the identity provider ignored the sign-in request of this app. Allow sign-ins started from the app. |  |
 
 ### Text of `<authstack-sign-in>`

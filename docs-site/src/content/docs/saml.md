@@ -48,11 +48,12 @@ The app refuses to start on an entry that can't work, and the message names the 
 - an id that isn't lower-case letters, digits and hyphens
 - no `SpEntityId`
 - neither `MetadataUrl` nor all three of `IdpEntityId`, `SsoUrl` and `IdpCertificate`, or both at once
-- a `MetadataUrl` or `SsoUrl` that isn't `https`, but on the same machine
+- a `MetadataUrl` or `SsoUrl` that is neither an `https` URL nor `http` on the same machine
 - no `EmailDomains`, or an entry in it with `@` or a wildcard
 - a certificate that can't be read, or `SignRequests` without a certificate and key that belong together
-- a `NameIdFormat` other than the two above, or a `MetadataRefreshIntervalHours` of zero or less An `IdpCertificate` that expires within 30 days is a warning in the log at
-startup.
+- a `NameIdFormat` other than the two above, or a `MetadataRefreshIntervalHours` of zero or less
+
+An `IdpCertificate` that expires within 30 days is a warning in the log at startup.
 
 ## What to give the IdP
 

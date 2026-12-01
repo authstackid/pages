@@ -115,25 +115,23 @@ A session is an `AuthStackSession`, which a store reads and writes:
 `IAuthStackStateStore` keeps a sign-in through a provider, in five kinds
 with operations of their own: the PKCE verifier (`SaveCodeVerifierAsync`,
 `TakeCodeVerifierAsync`), the SAML request sent to an IdP
-(`SaveSamlRequestAsync`, `TakeSamlRequestAsync`), the finished sign-in (`SaveSignInAsync`,
-`TakeSignInAsync`), the same for a browser extension
+(`SaveSamlRequestAsync`, `TakeSamlRequestAsync`), the finished sign-in
+(`SaveSignInAsync`, `TakeSignInAsync`), the same for a browser extension
 (`SaveExtensionSignInAsync`, `TakeExtensionSignInAsync`) and the new
 person's registration (`SaveRegistrationAsync`, `GetRegistrationAsync`,
 `MarkEmailRevealedAsync`, `TakeRegistrationAsync`).
 
 - A state store keeps its five kinds apart: a key saved as a verifier, a
-  SAML request, a sign-in, an extension's sign-in or a registration is
-  found only as that kind. An extension's key can be worked out from its nonce and its PKCE
-  challenge, neither of them secret, so a store that took it for a web
-  sign-in would hand the sign-in to anyone with both, without the
+  SAML request, a sign-in, an extension's sign-in or a registration is found
+  only as that kind. An extension's key can be worked out from its nonce and
+  its PKCE challenge, neither of them secret, so a store that took it for a
+  web sign-in would hand the sign-in to anyone with both, without the
   extension's verifier. The built-in stores put each kind under a key prefix
-  of its own.
-- A state lives 10 minutes, and one past that is not handed out, however
-  late the store deletes it.
-- `GetRegistrationAsync` reads a registration and leaves it, since
-  `/exchange` answers with it before `/register` takes it.
-- `TryMarkStateJtiConsumedAsync` records a spent state token's id for the
-  5 minutes the token is valid.
+  of its own. - A state lives 10 minutes, and one past that is not handed
+  out, however late the store deletes it. - `GetRegistrationAsync` reads a
+  registration and leaves it, since `/exchange` answers with it before
+  `/register` takes it. - `TryMarkStateJtiConsumedAsync` records a spent
+  state token's id for the 5 minutes the token is valid.
 
 A state store keeps three records, beside the PKCE verifier, which is a string:
 

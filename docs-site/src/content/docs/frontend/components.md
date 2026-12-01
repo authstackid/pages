@@ -94,7 +94,7 @@ Refusals, where the identity could not be proven or the account may not sign in.
 
 | Code | Meaning | The screen offers |
 |---|---|---|
-| `email_unverified` | The provider could not prove the email address | The other providers, and a way back to sign in |
+| `email_unverified` | The provider could not prove the email address. For SAML: the address is outside the entry's `EmailDomains` | The other providers, and a way back to sign in |
 | `email_unverified_action_required` | The same, but the person can fix it on their own account. Today that is GitHub, for an account whose primary address is unverified or a noreply alias | A retry with the same provider, and the above |
 | `user_locked` | The account exists and the identity is proven, but an admin has locked it | The other providers, and a way back to sign in |
 

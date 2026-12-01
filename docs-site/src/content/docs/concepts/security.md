@@ -59,7 +59,6 @@ A failed callback redirects to the frontend with an error code. On an app with `
 site names has no frontend to go to, and answers `400`. No message text is put in the URL, so a link cannot be made
 to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/#failed-sign-ins).
 
-
 ## SAML
 
 | Protection | What it stops |
@@ -72,6 +71,7 @@ to say anything on your domain. See [Failed sign-ins](/docs/frontend/components/
 | `EmailDomains` on each entry | One company's IdP signing in as another company's people |
 
 See [SAML single sign-on](/docs/saml/).
+
 ## Magic link
 
 - The link carries 32 random bytes. Only a hash of the token is stored, so a copy of the table cannot sign anyone in.
