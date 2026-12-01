@@ -38,8 +38,9 @@ See [License](/docs/license/#setting-the-license-key).
 | `SessionIdleMinutes` | `43200` (30 days) | Above 0 | How long a session lasts after its last use. Each `/refresh` extends it |
 | `SessionAbsoluteMinutes` | none | Above 0, and not less than `SessionIdleMinutes` | A hard limit from the first sign-in, whatever the activity |
 | `RotationGraceSeconds` | `10` | 0 to 60 | How long after a rotation the old refresh cookie is still accepted, for two tabs refreshing at once. Past it, reuse is treated as theft |
-| `BackendUrl` | none | Set when any OAuth or OIDC provider is; an absolute `http` or `https` URL with no path, query or fragment | The backend's origin, such as `https://api.example.com`. To serve the routes under a path, put it in the prefix; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes). The base of the provider callback, `{BackendUrl}/{prefix}/oauth/callback`, and of the frontend addresses when `FrontendUrl` is empty. An app with magic link alone, with or without passkeys, can leave it out when `FrontendUrl` is set |
-| `FrontendUrl` | `BackendUrl` | An absolute `http` or `https` URL with no query or fragment, when set. `FrontendUrl` or `BackendUrl` must be set | The frontend's origin, exactly: scheme, host and port; for Vite in development that is the Vite port, not the API's. Where every sign-in ends and the link in a magic-link email goes, and the only origin a hook's redirect may name |
+| `BackendUrl` | none | Set when any OAuth or OIDC provider is and `Sites` is not; an absolute `http` or `https` URL with no path, query or fragment | The backend's origin, such as `https://api.example.com`. To serve the routes under a path, put it in the prefix; see [The path of the routes](/docs/backend/hosting/#the-path-of-the-routes). The base of the provider callback, `{BackendUrl}/{prefix}/oauth/callback`, and of the frontend addresses when `FrontendUrl` is empty. An app with magic link alone, with or without passkeys, can leave it out when `FrontendUrl` is set |
+| `FrontendUrl` | `BackendUrl` | An absolute `http` or `https` URL with no query or fragment, when set. `FrontendUrl` or `BackendUrl` must be set, unless `Sites` is | The frontend's origin, exactly: scheme, host and port; for Vite in development that is the Vite port, not the API's. Where every sign-in ends and the link in a magic-link email goes, and the only origin a hook's redirect may name |
+| `Sites` | none | Not with `FrontendUrl` or `BackendUrl`. Each site has a `BackendUrl`, with the rules above, and no two share its origin | For an app that signs in on several sites with one backend: a list of sites, each a `BackendUrl` and a `FrontendUrl` as above. Each request is on the site whose `BackendUrl` is the address the browser used, and a sign-in begun there ends there; see [Several sites, one backend](/docs/backend/hosting/#several-sites-one-backend) |
 | `FrontendCallbackPath` | `/auth/callback` | Starts with a single `/`, with no query or fragment | The frontend route every sign-in ends on, where `<authstack-callback>` is mounted. With `UseHashCallback` it goes after `/#` |
 | `UseHashCallback` | `false` | | Send the browser to `/#/auth/callback` instead of `/auth/callback`, and put the nonce or token after its `?`, for hash-routed apps |
 | `Flows` | `Web` | | `Web`, `Extension` or `Web,Extension`. `Extension` adds `GET /oauth/ext-connect`; see [Browser extensions](/docs/backend/setup/#browser-extensions) |
@@ -52,9 +53,10 @@ See [License](/docs/license/#setting-the-license-key).
 | `LicenseKey` | empty | Never stops the app | The license key from the portal, checked once at startup with no network call. See [License](/docs/license/#setting-the-license-key) |
 | `Providers` | none | See below | The providers, keyed by id, and the `magic-link` and `passkey` entries |
 
-`BackendUrl` and `FrontendUrl` lose surrounding whitespace and trailing
-slashes before the check, so `https://api.example.com/` gives the same
-addresses as `https://api.example.com`.
+`BackendUrl` and `FrontendUrl`, and each site's, lose surrounding
+whitespace and trailing slashes before the check, so
+`https://api.example.com/` gives the same addresses as
+`https://api.example.com`.
 
 The session settings apply to every sign-in method, passkeys included.
 
@@ -127,7 +129,7 @@ or OIDC provider: without one the app does not start. See
 |---|---|---|---|
 | `RelyingPartyId` | none | A bare domain, with no scheme, port or path | The domain passkeys are bound to. Changing it later strands every passkey |
 | `RelyingPartyName` | none | Not empty | The name the browser shows in its prompt |
-| `Origins` | `FrontendUrl`, else `BackendUrl` | At least one, each on `RelyingPartyId` | The origins the ceremonies may run on |
+| `Origins` | `FrontendUrl`, else `BackendUrl`; with `Sites`, each site's | At least one, each on `RelyingPartyId` | The origins the ceremonies may run on |
 | `ChallengeTtlMinutes` | `5` | Above 0 | How long a sign-in challenge, or one for adding a passkey, stays valid |
 | `EnablePrf` | `false` | | Also ask the passkey for its PRF output |
 

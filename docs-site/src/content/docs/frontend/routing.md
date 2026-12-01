@@ -92,8 +92,9 @@ this check:
   and neither is anything else: the person lands on the configured route
   instead.
 
-The backend checks the URL too, against `FrontendUrl`, before it sends it;
-this is the second check. See [Hooks and the lock](/docs/backend/hooks/).
+The backend checks the URL too, against `FrontendUrl` (with `Sites`, the
+frontend of the site the sign-in is on), before it sends it; this is the
+second check. See [Hooks and the lock](/docs/backend/hooks/).
 
 The destination is kept for the sign-in that just completed, and
 `authManager.takeRedirectUrl()` hands it over once. An app that navigates
