@@ -118,8 +118,9 @@ key `callback.failed`, never as a refusal. That includes `validation_error`,
 which is not a key of its own. You can [replace](/docs/frontend/wording/)
 `callback.failed`.
 
-Apart from that retry, the screen shows no sign-in buttons: the way back
-leads to the sign-in page, which has every option.
+Apart from the retry of `email_unverified_action_required`, the screen shows
+no sign-in buttons: the way back leads to the sign-in page, which has every
+option.
 
 ## `<authstack-register>`
 

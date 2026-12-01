@@ -106,7 +106,7 @@ own message.
 
 | Component | It shows |
 |---|---|
-| `<authstack-callback>` | For a failure code, on the URL or in a refused magic link: the code's wording, with the providers to try. For any other error: its message, in the error state. With no nonce or token in the URL: `callback.no_token` |
+| `<authstack-callback>` | For a failure code, on the URL or in a refused magic link: the code's wording and a link back to sign in, with a retry of the same provider for `email_unverified_action_required`. For any other error: its message, in the error state. With no nonce or token in the URL: `callback.no_token` |
 | `<authstack-register>` | A registration it can't load: the error's message, with a link back to sign in. A registration that fails on submit: the message under the form, which stays |
 | `<authstack-sign-in>`, the magic link form | `invalid_email` and `magic_link.rate_limited` for those answers, and `magic_link.failed` for anything else, a request that never arrived included |
 | The passkey components | The key of the `PasskeyError`'s code, or `passkey.failed` for a code with no key and for any other error. `cancelled` shows nothing |
