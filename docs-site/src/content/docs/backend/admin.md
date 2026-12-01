@@ -31,10 +31,12 @@ itself, so an operator reaches the page through an SSH tunnel or a development b
 ```
 
 A reverse proxy on the same machine connects from the machine too, so every request it passes on would look local.
-`LocalRequestsOnly` refuses a request that carries `Forwarded`, `X-Real-IP` or any `X-Forwarded-` header, the
-headers a proxy adds to say who it is forwarding for. Caddy adds `X-Forwarded-For` by default; nginx adds one only
-when its configuration sets it with `proxy_set_header`. A proxy that adds none of them can't be told apart from a
-local request, so behind one, write a check of your own.
+`LocalRequestsOnly` refuses a request that carries `Forwarded`, `X-Real-IP` or any `X-Forwarded-` header, the headers
+a proxy adds to say who it is forwarding for. It also refuses one that carries an `X-Original-` header: an app on
+[several sites](/docs/backend/hosting/#several-sites-one-backend) reads the scheme and host with ASP.NET Core's
+forwarded headers, which leave one in place of each `X-Forwarded-` header they read. Caddy adds `X-Forwarded-For` by
+default; nginx adds one only when its configuration sets it with `proxy_set_header`. A proxy that adds none of them
+can't be told apart from a local request, so behind one, write a check of your own.
 
 ### Requirements
 

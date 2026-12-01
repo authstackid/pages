@@ -103,8 +103,10 @@ forwarded-headers setup for AuthStack. An app on several sites does; see
   [Several sites, one backend](#several-sites-one-backend).
 - **The admin area.** `AccessChecks.LocalRequestsOnly` refuses every
   request a proxy forwards with `Forwarded`, `X-Real-IP` or an
-  `X-Forwarded-` header, and lets through one from a proxy that adds none.
-  Behind a proxy, write a check of your own; see
+  `X-Forwarded-` header, also once the forwarded-headers setup of [Several
+  sites, one backend](#several-sites-one-backend) has read that header and
+  left an `X-Original-` one in its place, and lets through one from a
+  proxy that adds none. Behind a proxy, write a check of your own; see
   [Admin area](/docs/backend/admin/#turn-it-on).
 - **Access logs.** The proxy's log holds the query string of
   `/oauth/callback`, which a copy can't use; see
