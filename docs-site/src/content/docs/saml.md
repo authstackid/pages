@@ -89,10 +89,12 @@ In the Okta Admin Console, an Integrator Free Plan org included:
 2. Name the app, then in **Configure SAML**:
    - **Single sign-on URL**: the callback URL. Leave **Use this for Recipient URL and Destination URL** selected.
    - **Audience URI (SP Entity ID)**: `SpEntityId`.
-   - **Name ID format**: `EmailAddress`, and **Application username**: `Email`. The format has to match the one
-     your app asks for, and Okta's default is `Unspecified`.
-3. Finish, then on the app's **Sign On** tab copy the **Metadata URL** into `MetadataUrl`. A display name, if you
-   want one, is an attribute statement on the same tab, such as `displayName`.
+   - **Name ID format**: `EmailAddress`, and **Application username**: `Email`. Okta's default is `Unspecified`,
+     and Okta sends the format chosen here whatever your app asks for.
+3. Finish, then on the app's **Sign On** tab copy the **Metadata URL** into `MetadataUrl`. A name, if you want one,
+   goes in **Attribute statements** > **Add expression** on the same tab: `firstName` with `user.profile.firstName`,
+   and `lastName` with `user.profile.lastName`. With a `Persistent` NameID, add `email` with `user.profile.email`
+   there too, and set `NameIdFormat` to `persistent`.
 4. On the **Assignments** tab, assign the people or groups who may sign in.
 
 For an app on several sites, add the other sites' callbacks under **Show Advanced Settings** > **Other Requestable
@@ -109,7 +111,8 @@ In the Microsoft Entra admin center:
    - **Identifier (Entity ID)**: `SpEntityId`.
    - **Reply URL (Assertion Consumer Service URL)**: the callback URL. On an app with several sites, add each
      site's, and mark the first as the default.
-   - **Sign on URL**: the login URL, so the app's tile in My Apps starts the sign-in in your app.
+   - **Sign on URL**: the login URL, so the app's tile in My Apps starts the sign-in in your app. Entra takes only
+     an `https` address here.
 3. In **Attributes & Claims**, the **Unique User Identifier (Name ID)** comes from `user.userprincipalname`. Where a
    person's user principal name isn't their email address, set its source to `user.mail`. Entra already sends the
    given name and surname, which become the person's name.
