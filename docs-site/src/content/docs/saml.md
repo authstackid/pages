@@ -127,11 +127,10 @@ A tile in the IdP's dashboard can work two ways:
   (**General** > **App Settings** > **Do not display application icon to users**) and add a **Bookmark App** whose
   URL is the login URL.
 - **It posts a response nobody asked for.** This is what Okta's SAML tile does, and Entra's when no Sign on URL is
-  set. AuthStack
-  signs no one in from such a response: anyone with an account at the same IdP could have their own response posted
-  from someone else's browser, and the victim would then work in the attacker's account. Instead, once the response
-  passes its checks, the browser is sent to the login URL. The IdP already has the person's session, so it answers
-  at once, and the person is signed in as if the tile had started there.
+  set. AuthStack signs no one in from such a response: anyone with an account at the same IdP could have their own
+  response posted from someone else's browser, and the victim would then work in the attacker's account. Instead,
+  once the response passes its checks, the browser is sent to the login URL. The IdP already has the person's
+  session, so it answers at once, and the person is signed in as if the tile had started there.
 
 An IdP that answers the restarted sign-in without naming the request again ignores your app's requests. The sign-in
 then ends with `provider_setup_error` and the reason `request`, rather than going round again: set the IdP to
