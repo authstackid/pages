@@ -108,6 +108,7 @@ Failures, where the flow broke and starting again usually works:
 | `provider_unknown` | The state token, or `/oauth/login`, named a provider that is not registered |
 | `provider_error` | The code exchange failed, the provider came back with an error other than a cancel or with no code, or the provider could not be reached to start the sign-in |
 | `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says so, and offers every provider again, that one included |
+| `provider_setup_error` | A SAML provider's setup and the app's don't match. The screen names the check that failed, from the `reason` the backend added, for the IT admin trying the setup; see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match) |
 | `validation_error` | `/oauth/login` was opened without a provider |
 | `link_expired` | The magic link was already used, has expired, or is unknown. The screen says "This sign-in link has expired or was already used. Please request a new one." |
 

@@ -16,9 +16,10 @@ and a body:
 it. The constants are in `AuthStackErrorCodes` in the
 `AuthStackId.AuthStack.Endpoints` namespace.
 
-**From a route a browser navigates to**, `/oauth/login` and
-`/oauth/callback`, a failure is a redirect to the frontend's callback
-route (`FrontendCallbackPath`) with the code in the query string:
+**From a route a browser navigates to**, `/oauth/login`,
+`/oauth/callback`, `/saml/{id}/login` and `/saml/{id}/callback`, a
+failure is a redirect to the frontend's callback route
+(`FrontendCallbackPath`) with the code in the query string:
 
 ```text
 https://app.example.com/auth/callback?error=provider_denied&provider=github
@@ -32,7 +33,13 @@ https://app.example.com/auth/callback?error=provider_denied&provider=github
 or came from the request. A sign-in an extension started goes to the
 extension's redirect URI with the same parameters, from the callback for
 every code but `token_invalid`, and from `/oauth/ext-connect` for
-`provider_error`.
+`provider_error`. The SAML callback adds `provider` to every code but
+`provider_unknown`, and `provider_setup_error` adds `reason`, the check
+that failed (see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match)):
+
+```text
+https://app.example.com/auth/callback?error=provider_setup_error&provider=acme&reason=audience
+```
 
 The wording the components show for each code is on
 [Wording](/docs/frontend/wording/), and the errors `authManager` throws
@@ -57,7 +64,8 @@ Some answers carry no `error` body:
 | `csrf_missing`, `csrf_invalid` | redirect | callback | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | 400, redirect | `/oauth/ext-connect`, `/oauth/login`, callback | The provider is not registered. In the callback redirect: the `state` token named one |
 | `provider_error` | redirect | callback, `/oauth/login`, `/oauth/ext-connect` | The code exchange failed, or the provider came back with an error other than `access_denied`, or with no code. From `/oauth/login` and `/oauth/ext-connect`: the provider could not be reached to start the sign-in, such as an OpenID Connect provider whose discovery document could not be fetched |
-| `provider_denied` | redirect | callback | The provider came back with `access_denied`: the person cancelled there, or the provider refused |
+| `provider_denied` | redirect | callback | The provider came back with `access_denied`: the person cancelled there, or the provider refused. From the SAML callback: the IdP answered `RequestDenied` or `AuthnFailed` |
+| `provider_setup_error` | redirect | SAML callback | A SAML provider's setup and the app's don't match, on either side. `reason` names the check: `audience`, `recipient`, `issuer`, `signature`, `clock`, `name_id` or `request`; see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match) |
 | `email_unverified` | redirect | callback | The provider could not prove the address. Terminal for that provider |
 | `email_unverified_action_required` | redirect | callback | The same, and the person can fix it on their own account, such as a GitHub account with no verified primary address |
 | `link_expired` | 404 | `/magic-link/verify` | The link was spent, has expired, or is unknown |
@@ -82,6 +90,9 @@ Some answers carry no `error` body:
 | `GET /oauth/login` | redirect: `validation_error`, `provider_unknown`, `provider_error` |
 | `GET /oauth/callback` | redirect: `token_invalid`, `state_replayed`, `csrf_missing`, `csrf_invalid`, `provider_unknown`, `provider_error`, `provider_denied`, `email_unverified`, `email_unverified_action_required`, `user_locked` |
 | `GET /oauth/ext-connect` | 400: `validation_error`, `provider_unknown`; redirect: `provider_error` |
+| `GET /saml/{id}/login` | redirect: `provider_unknown`, `provider_error` |
+| `POST /saml/{id}/callback` | redirect: `token_invalid`, `state_replayed`, `csrf_missing`, `csrf_invalid`, `provider_unknown`, `provider_error`, `provider_denied`, `provider_setup_error`, `email_unverified`, `user_locked` |
+| `GET /saml/{id}/metadata` | 404: `provider_unknown` |
 | `POST /exchange` | 400: `validation_error`; 404: `token_invalid`; 413: `validation_error` |
 | `POST /register` | 400: `token_invalid`, `validation_error`; 403: `user_locked`; 409: `registration_conflict`; 413: `validation_error` |
 | `POST /refresh` | 401: `sign_in_required`, `session_revoked`, `user_locked` |

@@ -112,17 +112,18 @@ A session is an `AuthStackSession`, which a store reads and writes:
 
 ## States
 
-`IAuthStackStateStore` keeps a sign-in through a provider, in four kinds
+`IAuthStackStateStore` keeps a sign-in through a provider, in five kinds
 with operations of their own: the PKCE verifier (`SaveCodeVerifierAsync`,
-`TakeCodeVerifierAsync`), the finished sign-in (`SaveSignInAsync`,
+`TakeCodeVerifierAsync`), the SAML request sent to an IdP
+(`SaveSamlRequestAsync`, `TakeSamlRequestAsync`), the finished sign-in (`SaveSignInAsync`,
 `TakeSignInAsync`), the same for a browser extension
 (`SaveExtensionSignInAsync`, `TakeExtensionSignInAsync`) and the new
 person's registration (`SaveRegistrationAsync`, `GetRegistrationAsync`,
 `MarkEmailRevealedAsync`, `TakeRegistrationAsync`).
 
-- A state store keeps its four kinds apart: a key saved as a verifier, a
-  sign-in, an extension's sign-in or a registration is found only as that
-  kind. An extension's key can be worked out from its nonce and its PKCE
+- A state store keeps its five kinds apart: a key saved as a verifier, a
+  SAML request, a sign-in, an extension's sign-in or a registration is
+  found only as that kind. An extension's key can be worked out from its nonce and its PKCE
   challenge, neither of them secret, so a store that took it for a web
   sign-in would hand the sign-in to anyone with both, without the
   extension's verifier. The built-in stores put each kind under a key prefix
@@ -134,11 +135,12 @@ person's registration (`SaveRegistrationAsync`, `GetRegistrationAsync`,
 - `TryMarkStateJtiConsumedAsync` records a spent state token's id for the
   5 minutes the token is valid.
 
-A state store keeps two records, beside the PKCE verifier, which is a string:
+A state store keeps three records, beside the PKCE verifier, which is a string:
 
 | Record | Properties |
 |---|---|
 | `CompletedSignIn` | A finished sign-in, the web flow's or an extension's: `UserId`; `SessionId`, the session the refresh cookie gets; `RedirectUrl`, the hook's destination or `null` |
+| `PendingSamlRequest` | `Provider`, the SAML provider the request went to; `CsrfHash`, the SHA-256 in hex of the token in the request's CSRF cookie. Kept under the AuthnRequest's id |
 | `PendingRegistration` | `Provider`; `Identity`, the `AuthStackUserInfo` the provider returned (`Email`, `Name`, `VerifiedBy`, `Subject`); `IsEmailRevealed`, set once `/exchange` has answered with the address |
 
 ## Magic links

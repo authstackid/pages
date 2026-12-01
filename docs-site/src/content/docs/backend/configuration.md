@@ -62,14 +62,18 @@ The session settings apply to every sign-in method, passkeys included.
 
 ## Cookies
 
-The cookie settings set the names. Every cookie is `HttpOnly`, `Secure`
-and `SameSite=Lax`, which no setting changes. With the default prefix:
+The cookie settings set the names. Every cookie is `HttpOnly` and
+`Secure`, and `SameSite=Lax` but for the two of a SAML sign-in, which are
+`SameSite=None`: the IdP returns with a cross-site form post, which
+carries no Lax cookie. No setting changes these. With the default prefix:
 
 | Cookie | Path | Lasts | Set by |
 |---|---|---|---|
 | Refresh, `auth_rt` | `/authstack/` | `SessionIdleMinutes` | Every answer that hands out a session, and each `/refresh`. Cleared by `/logout`, and by a `/refresh` that ends the session it finds, such as a locked user's or a replayed one. A `/refresh` that finds no session leaves it |
 | Access token, `auth_at` | `/` | `AccessTokenMinutes` | The same answers, with `UseAccessTokenCookie` only. Cleared by `/logout` |
 | CSRF, `auth_state_csrf_` and 16 hex characters | `/authstack/oauth/callback` | 10 minutes | `/oauth/login` and `/oauth/ext-connect`, one per sign-in. Deleted by the callback |
+| SAML CSRF, `auth_state_csrf_` and 16 hex characters | `/authstack/saml/{id}/callback` | 10 minutes | `/saml/{id}/login`, one per sign-in. Deleted by the callback |
+| SAML restart, `auth_state_csrf_saml_restart` | `/authstack/saml/{id}/callback` | 2 minutes | The SAML callback, when it restarts a response nobody asked for. Deleted by the next callback |
 | Registration, `auth_registration` | `/authstack/` | 10 minutes | The callback, for a new person. Deleted by `/register` |
 
 The paths come from the prefix you pass to `MapOAuthRoutes`; with an empty

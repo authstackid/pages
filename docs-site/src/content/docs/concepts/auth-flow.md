@@ -1,6 +1,6 @@
 ---
 title: Auth flow
-description: "What happens between the sign-in button and a session in AuthStack, for OAuth and OIDC, magic link, passkeys and browser extensions, and how sessions last."
+description: "What happens between the sign-in button and a session in AuthStack, for OAuth and OIDC, SAML, magic link, passkeys and extensions, and how sessions last."
 ---
 
 Every sign-in ends the same way: the frontend holds a short-lived access token in memory, and the backend holds a
@@ -44,6 +44,21 @@ provider is known, and creates no account and no session.
 
 Registration is opt-in for OAuth and OIDC: no user record exists until the person confirms. Your
 [`OnSignedInAsync` hook](/docs/backend/hooks/) runs after that, with `isNew` set to `true`.
+
+## SAML single sign-on
+
+1. The person clicks the SAML provider's button. The browser navigates to `{baseUrl}/oauth/login?provider=acme`,
+   which forwards to `{BackendUrl}/authstack/saml/acme/login`.
+2. The backend sends the browser to the IdP with an AuthnRequest, and sets a CSRF cookie named after the request.
+3. The person signs in at the IdP, which posts the browser to `{BackendUrl}/authstack/saml/acme/callback` with a
+   signed response. That post comes from another site, so the CSRF cookie is `SameSite=None`.
+4. The backend checks the response, takes the request it answers, once, and checks the cookie. The address must be
+   in one of the entry's `EmailDomains`.
+5. From here it goes as an OAuth sign-in from step 5: the nonce, `/exchange`, and registration for a new person.
+
+A tile in the IdP's dashboard posts a response nobody asked for. The backend signs no one in from it: it restarts
+the sign-in at step 2, and the IdP, where the person already has a session, answers at once. Setup is on
+[SAML single sign-on](/docs/saml/).
 
 ## Magic link
 
