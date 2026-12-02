@@ -238,7 +238,7 @@ person.
 | Request not found, within 10 minutes of its start, or with no start in the record | How the app runs | Several app instances on the in-memory store, or the IdP posting to another site than the one the sign-in started on |
 | Request not found, answered later | Neither side | The person took longer than 10 minutes |
 | The same answer posted twice | Neither side | Such as by the browser's back button. The first one counted |
-| Another sign-in's cookie | Neither side | Another sign-in in the same browser: trying again works |
+| Sign-in cookie changed | Neither side | The sign-in's cookie came back with another value than your app set: changed in the browser or on the way. Trying again works |
 | Account locked | Neither side | The account is locked in the admin area |
 | Unreadable response | Neither side | Malformed, more than one assertion, or no bearer confirmation. The log names what was wrong, and SAML-tracer shows what the IdP sent |
 | Sign-in cookie missing | The app | Your app isn't served over HTTPS (the cookie is `Secure`), or the sign-in started on another host than the callback's site, such as `www` against the bare domain |

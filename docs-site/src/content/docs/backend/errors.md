@@ -38,7 +38,7 @@ every code but `token_invalid`, and from `/oauth/ext-connect` for
 that failed (see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match)).
 With the admin area on, it may add `ref` too, the attempt's reference,
 which finds the attempt on the provider's admin page. There is none when
-the attempt couldn't be kept:
+the attempt couldn't be kept. A redirect with one:
 
 ```text
 https://app.example.com/auth/callback?error=provider_setup_error&provider=acme&reason=audience&ref=042Xk3ab
