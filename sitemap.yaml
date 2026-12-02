@@ -25,7 +25,7 @@ pages:
   - path: /
     canonical: https://authstack.id/
     title: "AuthStack — Auth as config"
-    description: "Sign-in for ASP.NET Core apps, set up in configuration. GitHub, Google, Microsoft or any OIDC provider, with redirects, token exchange and sessions handled."
+    description: "Sign-in for ASP.NET Core apps, set up in configuration: OAuth, OIDC, SAML, passkeys and magic links, with redirects, token exchange and sessions handled."
     index: true
 
   - path: /license
