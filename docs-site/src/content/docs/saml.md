@@ -1,6 +1,6 @@
 ---
 title: SAML single sign-on
-description: "Sign people in through Okta, Entra ID or any SAML 2.0 identity provider: the settings, what to give the IdP, the dashboard tile and setup errors."
+description: "Sign people in through Okta, Entra ID or any SAML 2.0 identity provider: the settings, what to give the IdP, the dashboard tile, and finding a setup's mistake."
 ---
 
 A company that runs Okta, Entra ID or another SAML 2.0 identity provider (IdP) can have its people sign in to
@@ -181,8 +181,10 @@ certificate, so give the IdP the new metadata.
 
 A SAML setup is two systems typed in separately, and a mismatch shows only at the first sign-in. When the response
 doesn't match the setup, the browser goes to `/auth/callback?error=provider_setup_error&reason=…`, and
-`<authstack-callback>` shows one line naming the check, for the IT admin trying the setup. The log has the details:
-the expected and received values, and for the clock, how many seconds off.
+`<authstack-callback>` shows one line naming the check, for the IT admin trying the setup. With the admin area on,
+the redirect also carries `ref`, the attempt's reference, which the screen shows for the IT admin to quote to you
+(see [Finding the misconfigured side](#finding-the-misconfigured-side)). The log has the details: the expected and
+received values, and for the clock, how many seconds off.
 
 | `reason` | What failed | Check |
 |---|---|---|
@@ -196,3 +198,53 @@ the expected and received values, and for the clock, how many seconds off.
 
 Some mistakes on the IdP's side never reach your app: an IdP that doesn't know `SpEntityId`, doesn't have the
 callback URL, or hasn't assigned the person shows its own error page, and the browser never comes back.
+
+## Finding the misconfigured side
+
+With the [admin area](/docs/backend/admin/) on, AuthStack keeps a record of each SAML sign-in attempt, from the
+request your app sends to the IdP's answer, or its absence. The admin area has a page for each SAML provider: open
+**Config** and select the provider's name. It shows:
+
+- **Give these to the IdP:** `SpEntityId`, each site's callback URL and the SP metadata URL.
+- **What the app trusts:** the IdP's entity ID and sign-in URL, your `EmailDomains`, and the IdP's signing
+  certificates with their dates.
+- **Recent attempts:** the last 200, newest first, with a count of each outcome. Each refused or unanswered attempt
+  has a line naming the side to fix and what to change, and **What the IdP sent** beside what your app expected.
+- **Find by reference:** the `ref` the error screen showed.
+
+A request with no answer 10 minutes after it went out shows as **No answer**. That is how the mistakes that never
+reach your app show up: the IdP showed the person its own error page. A pattern says more than one attempt, so look
+at the counts first: when no request comes back at all, the IdP's setup is wrong; when most come back, it is the
+person.
+
+| What the page shows | Side to fix | What to change |
+|---|---|---|
+| No request comes back | The IdP | At the IdP, an app with entity ID `SpEntityId` exists, its callback (Okta: Single sign-on URL; Entra: Reply URL) includes the site's callback URL, and the person is assigned to the app. The IdP's own error page names the cause (Entra: an `AADSTS` code) |
+| Most come back, some don't | The IdP | Those people aren't assigned to the app at the IdP, or gave up on its sign-in page |
+| Setup error `audience` | Both disagree | Set the IdP's audience (Okta: Audience URI; Entra: Identifier) to `SpEntityId`, or change `SpEntityId` if the IdP's value is the one meant |
+| Setup error `recipient` | The app | The post reached your app, so the address the IdP used works and your app's idea of its own address is wrong: `BackendUrl`, the site in `Sites`, or the proxy's forwarded headers |
+| Setup error `issuer` | The app | `MetadataUrl` or `IdpEntityId` points at another IdP app or tenant |
+| Setup error `signature`, signed by a certificate newer than the one trusted | The app | The IdP rotated its certificate: use `MetadataUrl`, or put the new certificate, whose thumbprint is shown, in `IdpCertificate` |
+| Setup error `signature`, signed by another certificate | The app | The configured certificate or metadata belongs to another IdP app |
+| Setup error `signature`, signed by the trusted certificate | The IdP | The signature doesn't verify: set the IdP to sign with SHA-256 |
+| Setup error `signature`, nothing signed | The IdP | Turn signing on (Okta: Assertion Signature; Entra: Signing Option) |
+| Setup error `clock` | How the app runs | Check NTP on your app's servers first. The page shows by how many seconds; when every attempt is off by about the same, it's a clock |
+| Setup error `name_id` | Both disagree | Set the IdP to send the EmailAddress format or an `email` attribute, or change `NameIdFormat` |
+| Setup error `request` | The IdP | It is set for sign-ins from its dashboard only, and ignores your app's requests |
+| An address outside `EmailDomains`, and no one gets through | The app | Add the domain to `EmailDomains`, if it belongs to that company |
+| An address outside `EmailDomains`, while others sign in | Neither | That person's address isn't one of the company's domains, as for a guest account |
+| Request not found, within 10 minutes of its start, or with no start in the record | How the app runs | Several app instances on the in-memory store, or the IdP posting to another site than the one the sign-in started on |
+| Request not found, answered later | Neither | The person took longer than 10 minutes |
+| The same answer posted twice | Neither | Such as by the browser's back button. The first one counted |
+| Sign-in cookie missing | The app | Your app isn't served over HTTPS (the cookie is `Secure`), or the sign-in started on another host than the callback's site, such as `www` against the bare domain |
+| The IdP answered with another status | The IdP | Its status and message are shown |
+| The assertion is encrypted | The IdP | Turn assertion encryption off |
+| The IdP's metadata couldn't be fetched | The app | Check `MetadataUrl`, and that your app can reach it |
+
+The record holds what the checks compare, never what the IdP said about the person: no assertion XML, no attribute
+value, no NameID value, no token or cookie. It keeps the names of the attributes sent, the address's domain, and the
+account a sign-in reached. To see a response itself, use a browser extension such as SAML-tracer in your own browser.
+
+Each provider keeps 200 attempts, and a new one replaces the oldest, so a flood of requests to the login or the
+callback can push real attempts out, but never grows the record. Without the admin area nothing is recorded, and the
+log is what's left. The record is kept by your store: see [Storage](/docs/backend/storage/) for its table or keys.

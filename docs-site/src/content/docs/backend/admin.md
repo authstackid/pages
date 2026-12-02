@@ -48,6 +48,8 @@ can't be told apart from a local request, so behind one, write a check of your o
 - **A store that keeps statistics and the audit log**, for the dashboard's numbers and the User page's activity.
   `AddDynamoStores`, `AddAllStoresEfCore` and `AddInMemoryStores` do. Without one the pages still open, with no
   counters and no activity. See [Storage](/docs/backend/storage/).
+- **A store that keeps the record of SAML attempts**, for a SAML provider's page. Every built-in registration but
+  `AddUserStoreEfCore` alone does. Without one the page shows the provider's setup and no attempts.
 - **Bearer tokens.** The page reads the access token from the response to `/refresh`, so `UseAccessTokenCookie`, which
   keeps the token out of the response body, makes the area unusable.
 
@@ -108,6 +110,11 @@ reported one no higher than before.
 fingerprint of each client secret and never the secret, and the session and token settings. Compare a fingerprint
 across two environments to tell whether they load the same secret, without either showing it. A provider shown as
 *Configured, not active* has credentials but a `Type` AuthStack does not recognise.
+
+**SAML.** A SAML provider's name on the Config page opens its page: the values to give the IdP, what the app trusts,
+and its last 200 sign-in attempts, each refused or unanswered one with the side to fix and what to change, and a form
+that finds an attempt by the reference its error screen showed. See
+[Finding the misconfigured side](/docs/saml/#finding-the-misconfigured-side).
 
 ## Linking to it
 
