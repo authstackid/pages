@@ -36,8 +36,9 @@ every code but `token_invalid`, and from `/oauth/ext-connect` for
 `provider_error`. The SAML callback adds `provider` to every code but
 `provider_unknown`, and `provider_setup_error` adds `reason`, the check
 that failed (see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match)).
-With the admin area on, it adds `ref` too, the attempt's reference, which
-finds the attempt on the provider's admin page:
+With the admin area on, it may add `ref` too, the attempt's reference,
+which finds the attempt on the provider's admin page. There is none when
+the attempt couldn't be kept:
 
 ```text
 https://app.example.com/auth/callback?error=provider_setup_error&provider=acme&reason=audience&ref=042Xk3ab
@@ -67,7 +68,7 @@ Some answers carry no `error` body:
 | `provider_unknown` | 400, 404, redirect | `/oauth/ext-connect`, `/oauth/login`, callback, the SAML routes | The provider is not registered. In the callback redirect: the `state` token named one. From the SAML routes: no SAML provider has the id in the path, a redirect from `/saml/{id}/login` and the callback, a `404` from `/saml/{id}/metadata` |
 | `provider_error` | redirect | callback, `/oauth/login`, `/oauth/ext-connect`, `/saml/{id}/login`, SAML callback | The code exchange failed, or the provider came back with an error other than `access_denied`, or with no code. From `/oauth/login` and `/oauth/ext-connect`: the provider could not be reached to start the sign-in, such as an OpenID Connect provider whose discovery document could not be fetched. From the SAML routes: the IdP's metadata could not be fetched, the IdP answered with a status other than Success (and not a denial or a refused NameID format), or it encrypted the assertion |
 | `provider_denied` | redirect | callback | The provider came back with `access_denied`: the person cancelled there, or the provider refused. From the SAML callback: the IdP answered `RequestDenied` or `AuthnFailed` |
-| `provider_setup_error` | redirect | SAML callback | A SAML provider's setup and the app's don't match, on either side. `reason` names the check: `audience`, `recipient`, `issuer`, `signature`, `clock`, `name_id` or `request`, and `ref`, with the admin area on, the attempt's reference; see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match) |
+| `provider_setup_error` | redirect | SAML callback | A SAML provider's setup and the app's don't match, on either side. `reason` names the check: `audience`, `recipient`, `issuer`, `signature`, `clock`, `name_id` or `request`, and `ref`, the attempt's reference when the admin area kept the attempt; see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match) |
 | `email_unverified` | redirect | callback, SAML callback | The provider could not prove the address. Terminal for that provider. From the SAML callback: the address is outside the entry's `EmailDomains` |
 | `email_unverified_action_required` | redirect | callback | The same, and the person can fix it on their own account, such as a GitHub account with no verified primary address |
 | `link_expired` | 404 | `/magic-link/verify` | The link was spent, has expired, or is unknown |

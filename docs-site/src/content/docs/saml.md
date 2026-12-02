@@ -182,9 +182,9 @@ certificate, so give the IdP the new metadata.
 A SAML setup is two systems typed in separately, and a mismatch shows only at the first sign-in. When the response
 doesn't match the setup, the browser goes to `/auth/callback?error=provider_setup_error&reason=…`, and
 `<authstack-callback>` shows one line naming the check, for the IT admin trying the setup. With the admin area on,
-the redirect also carries `ref`, the attempt's reference, which the screen shows for the IT admin to quote to you
-(see [Finding the misconfigured side](#finding-the-misconfigured-side)). The log has the details: the expected and
-received values, and for the clock, how many seconds off.
+the redirect may also carry `ref`, the attempt's reference, which the screen shows for the IT admin to quote to you
+(see [Finding the misconfigured side](#finding-the-misconfigured-side)). There is none when the attempt couldn't be
+kept. The log has the details: the expected and received values, and for the clock, how many seconds off.
 
 | `reason` | What failed | Check |
 |---|---|---|
@@ -202,8 +202,9 @@ callback URL, or hasn't assigned the person shows its own error page, and the br
 ## Finding the misconfigured side
 
 With the [admin area](/docs/backend/admin/) on, AuthStack keeps a record of each SAML sign-in attempt, from the
-request your app sends to the IdP's answer, or its absence. The admin area has a page for each SAML provider: open
-**Config** and select the provider's name. It shows:
+request your app sends to the IdP's answer, or its absence. Every built-in store keeps it; a
+[store of your own](/docs/backend/storage/custom/#saml-attempts) keeps it when it has an attempt store. The admin
+area has a page for each SAML provider: open **Config** and select the provider's name. It shows:
 
 - **Give these to the IdP:** `SpEntityId`, each site's callback URL and the SP metadata URL.
 - **What the app trusts:** the IdP's entity ID and sign-in URL, your `EmailDomains`, and the IdP's signing
@@ -222,8 +223,8 @@ person.
 | No request comes back | The IdP | At the IdP, an app with entity ID `SpEntityId` exists, its callback (Okta: Single sign-on URL; Entra: Reply URL) includes the site's callback URL, and the person is assigned to the app. The IdP's own error page names the cause (Entra: an `AADSTS` code) |
 | Most come back, some don't | The IdP | Those people aren't assigned to the app at the IdP, or gave up on its sign-in page |
 | Setup error `audience` | Both disagree | Set the IdP's audience (Okta: Audience URI; Entra: Identifier) to `SpEntityId`, or change `SpEntityId` if the IdP's value is the one meant |
-| Setup error `recipient`, the Destination differs | The app | The post reached your app, so the address the IdP used works and your app's idea of its own address is wrong: `BackendUrl`, the site in `Sites`, or the proxy's forwarded headers |
-| Setup error `recipient`, the Destination is right and the Recipient differs | The IdP | Set the IdP's recipient to the callback URL (Okta: Recipient URL, or Use this for Recipient URL and Destination URL) |
+| Setup error `recipient`, the Destination differs, or there is none | The app | The post reached your app, so the address the IdP used works and your app's idea of its own address is wrong: `BackendUrl`, the site in `Sites`, or the proxy's forwarded headers |
+| Setup error `recipient`, the Destination is right and the Recipient differs or is missing | The IdP | Set the IdP's recipient to the callback URL (Okta: Recipient URL, or Use this for Recipient URL and Destination URL) |
 | Setup error `issuer` | The app | `MetadataUrl` or `IdpEntityId` points at another IdP app or tenant |
 | Setup error `signature`, signed by a certificate newer than the one trusted | The app | The IdP rotated its certificate: use `MetadataUrl`, or put the new certificate, whose thumbprint is shown, in `IdpCertificate` |
 | Setup error `signature`, signed by another certificate | The app | The configured certificate or metadata belongs to another IdP app |
