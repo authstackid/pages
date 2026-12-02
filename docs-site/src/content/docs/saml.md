@@ -91,8 +91,8 @@ instance of your app, with no change of settings and no redeploy. It needs:
 - `AuthStack:Saml:SpEntityId` set, and `BackendUrl`, or `Sites`, since each provider's callback is built from them.
 - A store that keeps the providers. `AddDynamoStores`, `AddInMemoryStores`, `AddUserStoreEfCore` and
   `AddAllStoresEfCore` register one, and `AddEphemeralStoresRedis` when no store call before it registered one;
-  `AddEphemeralStoresEfCore` doesn't. See [Storage](/docs/backend/storage/). A [store of your own](/docs/backend/storage/custom/#saml-providers) needs an
-  `IAuthStackSamlProviderStore`.
+  `AddEphemeralStoresEfCore` doesn't. See [Storage](/docs/backend/storage/). A
+  [store of your own](/docs/backend/storage/custom/#saml-providers) needs an `IAuthStackSamlProviderStore`.
 
 Open **SAML** in the admin area and select **Add a SAML provider**. The form shows the values to give the IdP first
 (see [What to give the IdP](#what-to-give-the-idp)), filled in with the id you type, so you set up both sides in one
