@@ -71,7 +71,8 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
    padding: a full band's padding on both sides of the border left a gap that read as empty. Pricing's hero
    keeps its own, which is the gap above its notes. */
 .section-hero--home { padding-bottom: 2.5rem; }
-/* The intro's sentences wrap into even lines on a phone, not a full line over its last word or two. */
+/* On a phone the intro's first sentence wraps into even lines, not a full line over "is ready.". A browser
+   balances only the text before a paragraph's first <br>, so the two sentences after it wrap as usual. */
 .section-hero--home .section-body { text-wrap: balance; }
 /* An h2 keeps the browser's margin, 0.83em, which a flex column doesn't collapse: above the demo's heading it
    added to the band's padding. Below it, enough to match the hero's title over its subtitle. */
