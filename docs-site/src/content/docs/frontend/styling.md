@@ -26,7 +26,7 @@ no custom properties to set: target the classes with ordinary CSS.
   from the text color around it. Your stylesheet does not reach into it.
 - **Field ids are generated for each instance**, so two components on one
   page never share an id. Style by class, never by id.
-- **The button icons are inline SVG**, 18 pixels square. The mail and
+- **The button icons are inline SVG**, 18 pixels square. The mail, key and
   passkey icons take the button's text color. An `icon` URL you set on a
   provider item is an `<img>` that carries `authstack-sign-in__icon` itself,
   where a built-in icon is an `<svg>` inside a `<span>` with that class.
@@ -70,7 +70,7 @@ authstack-passkey-register, authstack-device-manager {
 
 /* Each component a column. The credit of <authstack-sign-in> joins its column. */
 authstack-sign-in, authstack-passkey-sign-in, authstack-passkey-register,
-.authstack-sign-in__ml, .authstack-register, .authstack-callback {
+.authstack-sign-in__ml, .authstack-sign-in__sso, .authstack-register, .authstack-callback {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -156,10 +156,13 @@ div.authstack-sign-in__divider::after {
 
 /* Fields */
 .authstack-sign-in__ml-field,
+.authstack-sign-in__sso-field,
 .authstack-register__field { display: flex; flex-direction: column; gap: 0.375rem; }
 .authstack-sign-in__ml-label,
+.authstack-sign-in__sso-label,
 .authstack-register__label { font-size: 0.875rem; font-weight: 500; color: var(--as-muted); }
 .authstack-sign-in__ml-input,
+.authstack-sign-in__sso-input,
 .authstack-passkey__input,
 .authstack-register__input {
     width: 100%;
@@ -173,11 +176,13 @@ div.authstack-sign-in__divider::after {
     border-radius: var(--as-radius);
 }
 .authstack-sign-in__ml-input::placeholder,
+.authstack-sign-in__sso-input::placeholder,
 .authstack-passkey__input::placeholder { color: var(--as-subtle); }
 .authstack-register__input--email { color: var(--as-muted); }
 
 /* Messages */
 .authstack-sign-in__ml-error,
+.authstack-sign-in__sso-error,
 .authstack-passkey__error,
 .authstack-register__error,
 .authstack-missing-config { margin: 0; font-size: 0.875rem; color: var(--as-danger); }
@@ -277,7 +282,7 @@ the button it is in. The provider icons keep their owners' colors, and an
 | Class | Element |
 |---|---|
 | `authstack-sign-in__btn` | A provider button |
-| `authstack-sign-in__btn--loading`, `authstack-sign-in__btn--disabled` | Its loading and disabled states. While a provider button or the magic link form is busy, every provider button is disabled |
+| `authstack-sign-in__btn--loading`, `authstack-sign-in__btn--disabled` | Its loading and disabled states. While a provider button, the magic link form or the **Sign in with SSO** form is busy, every provider button is disabled |
 | `authstack-sign-in__icon`, `authstack-sign-in__label`, `authstack-sign-in__spinner` | Parts of a button; the magic link submit has the same three. A busy button shows the spinner in place of its icon, or before its label when it has no icon |
 | `authstack-sign-in__divider` | A divider between items: a `<div>` holding a `<span>` with the label when the item has a `label`, and an `<hr>` when it has none |
 | `authstack-sign-in__ml` | The magic link form |
@@ -287,6 +292,11 @@ the button it is in. The provider icons keep their owners' colors, and an
 | `authstack-sign-in__ml-sent` | The confirmation shown in place of the form after sending |
 | `authstack-sign-in__ml-sent-icon`, `authstack-sign-in__ml-sent-title`, `authstack-sign-in__ml-sent-body` | Its envelope icon, its title ("Check your inbox") and the line with the address |
 | `authstack-sign-in__ml-retry` | Its **Send again** button |
+| `authstack-sign-in__sso-open` | The **Sign in with SSO** button, shown in place of its form when a magic link's field is beside it. It carries `authstack-sign-in__btn` too, with the icon and label of a provider button |
+| `authstack-sign-in__sso` | The **Sign in with SSO** form |
+| `authstack-sign-in__sso-field` | The wrapper around its label and email input |
+| `authstack-sign-in__sso-label`, `authstack-sign-in__sso-input`, `authstack-sign-in__sso-error` | Its label, email input and error message |
+| `authstack-sign-in__sso-submit` | Its submit button. It carries `authstack-sign-in__btn` too, so it is drawn as a sign-in button |
 | `authstack-missing-config` | The line shown when `configure()` has not run. A disabled **Sign in** button with `authstack-sign-in__btn` and `authstack-sign-in__btn--disabled` follows it |
 
 ### `<authstack-register>`

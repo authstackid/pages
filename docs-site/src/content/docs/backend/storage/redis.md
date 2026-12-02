@@ -19,7 +19,10 @@ builder.Services.AddAuthStack(builder.Configuration)
 Register `IConnectionMultiplexer` yourself. `AddEphemeralStoresRedis` covers
 sessions, states, magic links, passkey challenges and the record of SAML
 attempts, never users, so pair
-it with a user store: `AddUserStoreEfCore`, as above, or your own.
+it with a user store: `AddUserStoreEfCore`, as above, or your own. It keeps
+the SAML providers added in the admin area only when no store call before it
+registered a store for them; `AddUserStoreEfCore` registers one, so above
+they go in EF Core, whichever is called first.
 Statistics and the audit log go nowhere in this pairing; see
 [Storage](/docs/backend/storage/).
 
@@ -38,7 +41,8 @@ Statistics and the audit log go nowhere in this pairing; see
   script.
 - **The records stay in Redis only.** A session lasts as long as Redis
   keeps its key, so a Redis that loses its data on a restart signs
-  everyone out.
+  everyone out. When Redis keeps the SAML providers added in the admin
+  area, it must persist its data, or a restart loses them.
 
 ## Keys
 
@@ -61,6 +65,7 @@ nonce.
 | `passkey_challenge:<challengeId>` | A passkey challenge |
 | `saml_attempts:<provider>` | A SAML provider's last 200 sign-in attempts, with the admin area on: a hash with three fields per slot. It never grows past that, so it has no expiry |
 | `saml_attempts_next:<provider>` | The counter that picks the next slot |
+| `saml_providers` | The SAML providers added in the admin area, when Redis keeps them: a hash with two fields per provider, `<id>` with the provider as JSON and `<id>:version`. No expiry |
 
 The `magiclink_sends:` key carries an address, and a
 `passkey_challenge:` key its challenge id; see

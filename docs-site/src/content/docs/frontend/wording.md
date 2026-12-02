@@ -155,6 +155,12 @@ screen and the passkey steps.
 | `magic_link.sent_title` | Check your inbox |  |
 | `magic_link.sent_body` | We sent a sign-in link to {email}. | `{email}` |
 | `magic_link.send_again` | Send again |  |
+| `sso.label` | Sign in with SSO |  |
+| `sso.email_label` | Work email |  |
+| `sso.placeholder` | you@company.com |  |
+| `sso.submit` | Continue with SSO |  |
+| `sso_not_found` | Single sign-on is not set up for this email address. Sign in another way. |  |
+| `sso.failed` | Something went wrong. Please try again. |  |
 
 `sign_in.signing_in` is the name a screen reader reads on a provider button
 while it signs in. `invalid_email` is the magic link form's text for an
@@ -162,6 +168,12 @@ address the backend refused, a failure code like those above, and
 `magic_link.rate_limited` its text once the address has had its links for
 the window. `magic_link.failed` is the text for any other failure to send a
 link.
+
+The `sso` keys are the **Sign in with SSO** item's: `sso.label` is its
+button and the name of its form, and `sso_not_found` its text for an address
+whose domain no SAML provider has, a failure code like `invalid_email`,
+which it shows for an address the backend refused. `sso.failed` is the text
+for any other failure to look the address up.
 
 ### Text of `<authstack-passkey-sign-in>`
 
