@@ -33,6 +33,10 @@
 }
 .authstack-sign-in__btn:hover,
 .authstack-sign-in__ml-submit:hover { border-color: var(--text-subtle); }
+/* The home page's preview answers hover, but nothing in it is a link or a control (hero-preview.js). */
+[data-hero-preview] .authstack-sign-in__btn,
+[data-hero-preview] .authstack-sign-in__ml-submit,
+[data-hero-preview] .authstack-sign-in__ml-input { cursor: default; }
 .authstack-sign-in__icon { width: 1.125rem; height: 1.125rem; flex: none; }
 
 /* The magic link form, a labelled email field over a button, and the passkey item, a button. */
@@ -67,6 +71,8 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
    padding: a full band's padding on both sides of the border left a gap that read as empty. Pricing's hero
    keeps its own, which is the gap above its notes. */
 .section-hero--home { padding-bottom: 2.5rem; }
+/* The intro's sentences wrap into even lines on a phone, not a full line over its last word or two. */
+.section-hero--home .section-body { text-wrap: balance; }
 /* An h2 keeps the browser's margin, 0.83em, which a flex column doesn't collapse: above the demo's heading it
    added to the band's padding. Below it, enough to match the hero's title over its subtitle. */
 .try-title { margin: 0 0 0.75rem; }

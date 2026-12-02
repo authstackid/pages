@@ -127,11 +127,13 @@ person's registration (`SaveRegistrationAsync`, `GetRegistrationAsync`,
   its PKCE challenge, neither of them secret, so a store that took it for a
   web sign-in would hand the sign-in to anyone with both, without the
   extension's verifier. The built-in stores put each kind under a key prefix
-  of its own. - A state lives 10 minutes, and one past that is not handed
-  out, however late the store deletes it. - `GetRegistrationAsync` reads a
-  registration and leaves it, since `/exchange` answers with it before
-  `/register` takes it. - `TryMarkStateJtiConsumedAsync` records a spent
-  state token's id for the 5 minutes the token is valid.
+  of its own.
+- A state lives 10 minutes, and one past that is not handed out, however
+  late the store deletes it.
+- `GetRegistrationAsync` reads a registration and leaves it, since
+  `/exchange` answers with it before `/register` takes it.
+- `TryMarkStateJtiConsumedAsync` records a spent state token's id for the 5
+  minutes the token is valid.
 
 A state store keeps three records, beside the PKCE verifier, which is a string:
 

@@ -84,15 +84,16 @@ What your app expects back:
 
 In the Okta Admin Console, an Integrator Free Plan org included:
 
-1. **Applications and Resources** > **Applications** > **Create App Integration**. If Okta offers a choice of
-   experience, take **Classic experience**. Pick **SAML 2.0** as the sign-in method.
+1. **Applications** > **Applications** > **Create App Integration**, and pick **SAML 2.0** as the sign-in method.
 2. Name the app, then in **Configure SAML**:
    - **Single sign-on URL**: the callback URL. Leave **Use this for Recipient URL and Destination URL** selected.
    - **Audience URI (SP Entity ID)**: `SpEntityId`.
-   - **Name ID format**: `EmailAddress`, and **Application username**: `Email`. The format has to match the one
-     your app asks for, and Okta's default is `Unspecified`.
-3. Finish, then on the app's **Sign On** tab copy the **Metadata URL** into `MetadataUrl`. A display name, if you
-   want one, is an attribute statement on the same tab, such as `displayName`.
+   - **Name ID format**: `EmailAddress`, and **Application username**: `Email`. Okta's default is `Unspecified`,
+     and Okta sends the format chosen here whatever your app asks for.
+3. Finish, then on the app's **Sign On** tab copy the **Metadata URL** into `MetadataUrl`. A name, if you want one,
+   goes in **Attribute statements** > **Add expression** on the same tab: `firstName` with `user.profile.firstName`,
+   and `lastName` with `user.profile.lastName`. With a `Persistent` NameID, add `email` with `user.profile.email`
+   there too, and set `NameIdFormat` to `persistent`.
 4. On the **Assignments** tab, assign the people or groups who may sign in.
 
 For an app on several sites, add the other sites' callbacks under **Show Advanced Settings** > **Other Requestable
@@ -109,7 +110,8 @@ In the Microsoft Entra admin center:
    - **Identifier (Entity ID)**: `SpEntityId`.
    - **Reply URL (Assertion Consumer Service URL)**: the callback URL. On an app with several sites, add each
      site's, and mark the first as the default.
-   - **Sign on URL**: the login URL, so the app's tile in My Apps starts the sign-in in your app.
+   - **Sign on URL**: the login URL, so the app's tile in My Apps starts the sign-in in your app. Entra takes only
+     an `https` address here.
 3. In **Attributes & Claims**, the **Unique User Identifier (Name ID)** comes from `user.userprincipalname`. Where a
    person's user principal name isn't their email address, set its source to `user.mail`. Entra already sends the
    given name and surname, which become the person's name.
@@ -127,15 +129,15 @@ A tile in the IdP's dashboard can work two ways:
   (**General** > **App Settings** > **Do not display application icon to users**) and add a **Bookmark App** whose
   URL is the login URL.
 - **It posts a response nobody asked for.** This is what Okta's SAML tile does, and Entra's when no Sign on URL is
-  set. AuthStack
-  signs no one in from such a response: anyone with an account at the same IdP could have their own response posted
-  from someone else's browser, and the victim would then work in the attacker's account. Instead, once the response
-  passes its checks, the browser is sent to the login URL. The IdP already has the person's session, so it answers
-  at once, and the person is signed in as if the tile had started there.
+  set. AuthStack signs no one in from such a response: anyone with an account at the same IdP could have their own
+  response posted from someone else's browser, and the victim would then work in the attacker's account. Instead,
+  once the response passes its checks, the browser is sent to the login URL. The IdP already has the person's
+  session, so it answers at once, and the person is signed in as if the tile had started there.
 
-An IdP that answers the restarted sign-in without naming the request again ignores your app's requests. The sign-in
-then ends with `provider_setup_error` and the reason `request`, rather than going round again: set the IdP to
-answer sign-ins your app starts.
+An IdP that answers the restarted sign-ins three times in a row without naming the request ignores your app's
+requests. The sign-in then ends with `provider_setup_error` and the reason `request`, rather than going round again:
+set the IdP to answer sign-ins your app starts. A person who gives up at a prompt the restart led to and clicks the
+tile again, or who opens the tile twice, is restarted as before.
 
 ## In the frontend
 
@@ -147,8 +149,7 @@ signInItems: [
 ],
 ```
 
-The button opens `/oauth/login?provider=acme`, which the backend forwards to the provider's login URL, and a failed
-sign-in's screen offers it again the same way.
+The button opens `/oauth/login?provider=acme`, which the backend forwards to the provider's login URL.
 
 ## Email domains
 
@@ -191,7 +192,7 @@ the expected and received values, and for the clock, how many seconds off.
 | `signature` | Not signed, signed with SHA-1, or signed by a certificate the app doesn't trust | Signing is on at the IdP. With `IdpCertificate`, it is the IdP's current certificate; the log names the thumbprints |
 | `clock` | The assertion is outside its validity window, beyond 2 minutes either way | The servers' clocks: the log gives the difference in seconds |
 | `name_id` | No address: a transient NameID, no address in the NameID or the attributes, or the IdP refused the NameID format asked for | The IdP sends the EmailAddress format, or a persistent NameID with an `email` attribute and `NameIdFormat` set to `persistent`. A transient NameID is refused whatever its attributes |
-| `request` | The IdP answered without naming the request it was sent | The IdP answers sign-ins your app starts, not only its own tile's |
+| `request` | The IdP answered three restarted sign-ins in a row without naming the request it was sent | The IdP answers sign-ins your app starts, not only its own tile's |
 
 Some mistakes on the IdP's side never reach your app: an IdP that doesn't know `SpEntityId`, doesn't have the
 callback URL, or hasn't assigned the person shows its own error page, and the browser never comes back.

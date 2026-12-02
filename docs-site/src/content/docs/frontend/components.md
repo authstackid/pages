@@ -94,11 +94,12 @@ Refusals, where the identity could not be proven or the account may not sign in.
 
 | Code | Meaning | The screen offers |
 |---|---|---|
-| `email_unverified` | The provider could not prove the email address. For SAML: the address is outside the entry's `EmailDomains` | The other providers, and a way back to sign in |
-| `email_unverified_action_required` | The same, but the person can fix it on their own account. Today that is GitHub, for an account whose primary address is unverified or a noreply alias | A retry with the same provider, and the above |
-| `user_locked` | The account exists and the identity is proven, but an admin has locked it | The other providers, and a way back to sign in |
+| `email_unverified` | The provider could not prove the email address. For SAML: the address is outside the entry's `EmailDomains` | A way back to sign in |
+| `email_unverified_action_required` | The same, but the person can fix it on their own account. Today that is GitHub, for an account whose primary address is unverified or a noreply alias | A retry with the same provider, and a way back to sign in |
+| `user_locked` | The account exists and the identity is proven, but an admin has locked it | A way back to sign in |
 
-Failures, where the flow broke and starting again usually works:
+Failures, where the flow broke and starting again usually works. Each
+screen offers a way back to sign in:
 
 | Code | Meaning |
 |---|---|
@@ -107,7 +108,7 @@ Failures, where the flow broke and starting again usually works:
 | `csrf_missing`, `csrf_invalid` | The cookie that ties the callback to the browser that began the sign-in was absent or did not match |
 | `provider_unknown` | The state token, `/oauth/login` or a SAML route named a provider that is not registered |
 | `provider_error` | The code exchange failed, the provider came back with an error other than a cancel or with no code, or the provider could not be reached to start the sign-in. For SAML: the IdP's metadata could not be fetched, the IdP answered with an error, or it encrypted the assertion |
-| `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says so, and offers every provider again, that one included |
+| `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says so |
 | `provider_setup_error` | A SAML provider's setup and the app's don't match. The screen names the check that failed, from the `reason` the backend added, for the IT admin trying the setup. Starting again fails the same way until the setup is fixed; see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match) |
 | `validation_error` | `/oauth/login` was opened without a provider |
 | `link_expired` | The magic link was already used, has expired, or is unknown. The screen says "This sign-in link has expired or was already used. Please request a new one." |
@@ -117,10 +118,9 @@ key `callback.failed`, never as a refusal. That includes `validation_error`,
 which is not a key of its own. You can [replace](/docs/frontend/wording/)
 `callback.failed`.
 
-The providers the screen offers are the provider items in `signInItems`,
-OAuth, OIDC and SAML alike. It offers no magic-link or passkey item: the magic
-link needs a form of its own and the passkey its own element, which this
-screen does not host. The way back to sign in leads to them.
+Apart from the retry of `email_unverified_action_required`, the screen shows
+no sign-in buttons: the way back leads to the sign-in page, which has every
+option.
 
 ## `<authstack-register>`
 

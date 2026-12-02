@@ -1,13 +1,14 @@
 // The home page's "Add sign-in to an ASP.NET Core app in minutes": provider toggles that write two of the
 // snippets beside them, appsettings.json and main.ts, and draw the real <authstack-sign-in> from the same
 // list, between the sign-in page's title and terms line. The component comes from the UI package's UMD
-// bundle (authstack-ui.umd.js) and is drawn inert.
+// bundle (authstack-ui.umd.js) and answers hover like the real page, but does nothing.
 //
 // The component asks its backend for the licence state when it mounts, and asks to refresh a session.
 // There is no backend behind a marketing page, so the requests under PREVIEW_BASE are answered here,
 // carrying the header a licensed backend sets, and nothing leaves the page. Every other request goes
-// where it was going. A click does nothing: the preview is inert, and a capture-phase handler covers
-// a browser that does not know `inert`.
+// where it was going. A press, a click or a submit stops at the preview, before the component's own
+// handlers, and nothing in it takes focus: the page marks it aria-hidden, so neither a keyboard nor a screen
+// reader meets controls that do nothing. `inert` would do all that, but it turns off hover too.
 
 const PREVIEW_BASE = '/preview';
 
@@ -17,9 +18,9 @@ const key = (name) => `<span class="t-attr">${name}</span>`;
 const str = (value) => `<span class="t-val">'${value}'</span>`;
 
 // Each provider in the order the page lists them: its sign-in item, and its settings under "Providers" in
-// appsettings.json, the ones it needs (the providers page in the docs has them all). The sign-in page draws
-// three groups, each after a divider: the social providers' buttons, the magic link's form, then the
-// passkey's button, last.
+// appsettings.json, the ones it needs (the providers and SAML pages in the docs have them all). The sign-in
+// page draws four groups, each after a divider: the social providers' buttons, the SAML provider's button,
+// the magic link's form, then the passkey's button, last.
 const PROVIDERS = [
     {
         id: 'google', group: 'social',
@@ -35,6 +36,11 @@ const PROVIDERS = [
         id: 'github', group: 'social',
         item: { id: 'github', label: 'Continue with GitHub' },
         settings: [['Type', val('oauth')], ['ClientId', val('…')], ['ClientSecret', val('…')]],
+    },
+    {
+        id: 'acme', group: 'saml',
+        item: { id: 'acme', label: 'Sign in with Acme SSO' },
+        settings: [['Type', val('saml')], ['SpEntityId', val('…')], ['MetadataUrl', val('…')], ['EmailDomains', '[ … ]']],
     },
     {
         id: 'magic-link', group: 'link',
@@ -120,9 +126,9 @@ const settingsBody = document.querySelector('[data-try-settings]');
 const itemsBody = document.querySelector('[data-try-items]');
 const toggles = [...document.querySelectorAll('[data-provider]')];
 
-// The sign-in items for these providers: the social ones, the magic link, the passkey, with a divider
+// The sign-in items for these providers: the social ones, SAML, the magic link, the passkey, with a divider
 // between each two groups that are there. Each divider has its own key, for marking a line as new.
-const GROUPS = ['social', 'link', 'passkey'];
+const GROUPS = ['social', 'saml', 'link', 'passkey'];
 const entriesFor = (chosen) => GROUPS
     .map((group) => chosen.filter((p) => p.group === group))
     .filter((members) => members.length)
@@ -173,11 +179,23 @@ const freeze = (node) =>
 
 if (host && ghost && settingsBody && itemsBody && window.AuthStack)
 {
-    host.addEventListener('click', (event) =>
+    const still = (event) =>
     {
         event.preventDefault();
         event.stopPropagation();
-    }, true);
+    };
+    for (const type of ['mousedown', 'click', 'submit']) host.addEventListener(type, still, true);
+
+    // Each draw adds new controls, which leave the tab order, and the email field takes no typing.
+    const unfocusable = () =>
+    {
+        for (const control of host.querySelectorAll('button, input, a, [tabindex]'))
+        {
+            control.tabIndex = -1;
+            if (control.localName === 'input') control.readOnly = true;
+        }
+    };
+    new MutationObserver(unfocusable).observe(host, { childList: true, subtree: true });
 
     // The keys of the lines drawn last time, so a line that is new can be marked as it appears.
     let shown = null;

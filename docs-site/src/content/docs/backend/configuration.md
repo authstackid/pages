@@ -73,7 +73,7 @@ carries no Lax cookie. No setting changes these. With the default prefix:
 | Access token, `auth_at` | `/` | `AccessTokenMinutes` | The same answers, with `UseAccessTokenCookie` only. Cleared by `/logout` |
 | CSRF, `auth_state_csrf_` and 16 hex characters | `/authstack/oauth/callback` | 10 minutes | `/oauth/login` and `/oauth/ext-connect`, one per sign-in. Deleted by the callback |
 | SAML CSRF, `auth_state_csrf_` and 16 hex characters | `/authstack/saml/{id}/callback` | 10 minutes | `/saml/{id}/login`, one per sign-in. Deleted by the callback |
-| SAML restart, `auth_state_csrf_saml_restart` | `/authstack/saml/{id}/callback` | 2 minutes | The SAML callback, when it restarts a response nobody asked for. Deleted by the next callback |
+| SAML restart, `auth_state_csrf_saml_restart` | `/authstack/saml/{id}/callback` | 2 minutes from the latest restart | The SAML callback, when it restarts a response nobody asked for: the number of restarts in a row. Deleted by a callback that doesn't restart |
 | Registration, `auth_registration` | `/authstack/` | 10 minutes | The callback, for a new person. Deleted by `/register` |
 
 The paths come from the prefix you pass to `MapOAuthRoutes`; with an empty

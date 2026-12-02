@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- seo:start -->
     <title>AuthStack — Auth as config</title>
-    <meta name="description" content="Sign-in for ASP.NET Core apps, set up in configuration. GitHub, Google, Microsoft or any OIDC provider, with redirects, token exchange and sessions handled." />
+    <meta name="description" content="Sign-in for ASP.NET Core apps, set up in configuration: any OIDC or SAML provider, GitHub, passkeys and magic links, with redirects and sessions handled." />
     <link rel="canonical" href="https://authstack.id/" />
     <meta property="og:title" content="AuthStack — Auth as config" />
-    <meta property="og:description" content="Sign-in for ASP.NET Core apps, set up in configuration. GitHub, Google, Microsoft or any OIDC provider, with redirects, token exchange and sessions handled." />
+    <meta property="og:description" content="Sign-in for ASP.NET Core apps, set up in configuration: any OIDC or SAML provider, GitHub, passkeys and magic links, with redirects and sessions handled." />
     <meta property="og:url" content="https://authstack.id/" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://authstack.id/assets/images/og-default.png" />
@@ -37,7 +37,7 @@
                     <h1 class="section-title section-title--hero">
                         <span class="hero-title">Auth as config</span>
                     </h1>
-                    <p class="section-body">Configure your providers and sign in.<br />AuthStack handles the redirects, callbacks, token exchange and sessions.</p>
+                    <p class="section-body">Configure your providers, and sign-in is&nbsp;ready.<br />AuthStack handles the redirects, callbacks, token exchange and&nbsp;sessions.<br />Supports any OIDC or SAML provider, GitHub, passkeys and magic links.</p>
                 </div>
 
                 <div class="rl-row rl-gap-m rl-justify-center">
@@ -74,9 +74,10 @@
 
                 <div class="rl-column rl-gap-l try">
                     <div class="rl-row rl-gap-s rl-justify-center" role="group" aria-label="Providers">
-                        <button type="button" class="try-toggle" data-provider="google" aria-pressed="false">Google</button>
-                        <button type="button" class="try-toggle" data-provider="microsoft" aria-pressed="false">Microsoft</button>
-                        <button type="button" class="try-toggle" data-provider="github" aria-pressed="true">GitHub</button>
+                        <button type="button" class="try-toggle" data-provider="google" aria-pressed="true">Google</button>
+                        <button type="button" class="try-toggle" data-provider="microsoft" aria-pressed="true">Microsoft</button>
+                        <button type="button" class="try-toggle" data-provider="github" aria-pressed="false">GitHub</button>
+                        <button type="button" class="try-toggle" data-provider="acme" aria-pressed="true">SAML</button>
                         <button type="button" class="try-toggle" data-provider="magic-link" aria-pressed="false">Magic link</button>
                         <button type="button" class="try-toggle" data-provider="passkey" aria-pressed="false">Passkey</button>
                     </div>
@@ -88,14 +89,14 @@
                                 <div class="code-titlebar"><span class="code-filename">Program.cs</span></div>
                                 <div class="code-body" role="group" aria-label="Program.cs" tabindex="0"><span class="try-line">builder.Services</span><span class="try-line">    .AddAuthStack(builder.Configuration)</span><span class="try-line">    .AddAllStoresEfCore();</span><span class="try-line"> </span><span class="try-line">var app = builder.Build();</span><span class="try-line">app.MapOAuthRoutes(<span class="t-val">"authstack"</span>);</span></div>
                                 <div class="code-titlebar try-file"><span class="code-filename">appsettings.json</span></div>
-                                <div class="code-body rl-height-fill try-scroll" role="group" aria-label="appsettings.json" tabindex="0" data-try-settings><span class="try-line"><span class="t-attr">"AuthStack"</span>: {</span><span class="try-line">    <span class="t-cmt">// JwtSecret, JwtIssuer,</span></span><span class="try-line">    <span class="t-cmt">// BackendUrl, FrontendUrl</span></span><span class="try-line">    <span class="t-attr">"Providers"</span>: {</span><span class="try-line">        <span class="t-attr">"github"</span>: {</span><span class="try-line">            <span class="t-attr">"Type"</span>: <span class="t-val">"oauth"</span>,</span><span class="try-line">            <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span></span><span class="try-line">        }</span><span class="try-line">    }</span><span class="try-line">}</span></div>
+                                <div class="code-body rl-height-fill try-scroll" role="group" aria-label="appsettings.json" tabindex="0" data-try-settings><span class="try-line"><span class="t-attr">"AuthStack"</span>: {</span><span class="try-line">    <span class="t-cmt">// JwtSecret, JwtIssuer,</span></span><span class="try-line">    <span class="t-cmt">// BackendUrl, FrontendUrl</span></span><span class="try-line">    <span class="t-attr">"Providers"</span>: {</span><span class="try-line">        <span class="t-attr">"google"</span>: {</span><span class="try-line">            <span class="t-attr">"Type"</span>: <span class="t-val">"oidc"</span>,</span><span class="try-line">            <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span></span><span class="try-line">        },</span><span class="try-line">        <span class="t-attr">"microsoft"</span>: {</span><span class="try-line">            <span class="t-attr">"Type"</span>: <span class="t-val">"oidc"</span>,</span><span class="try-line">            <span class="t-attr">"ClientId"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"ClientSecret"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"Tenant"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"EmailTrust"</span>: [ … ]</span><span class="try-line">        },</span><span class="try-line">        <span class="t-attr">"acme"</span>: {</span><span class="try-line">            <span class="t-attr">"Type"</span>: <span class="t-val">"saml"</span>,</span><span class="try-line">            <span class="t-attr">"SpEntityId"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"MetadataUrl"</span>: <span class="t-val">"…"</span>,</span><span class="try-line">            <span class="t-attr">"EmailDomains"</span>: [ … ]</span><span class="try-line">        }</span><span class="try-line">    }</span><span class="try-line">}</span></div>
                             </div>
                         </div>
                         <div class="rl-column rl-gap-m try-column try-frontend">
                             <p class="section-label rl-text-center try-caption">Frontend</p>
                             <div class="code-window rl-column rl-height-fill try-code">
                                 <div class="code-titlebar"><span class="code-filename">main.ts</span></div>
-                                <div class="code-body rl-height-fill try-scroll" role="group" aria-label="main.ts" tabindex="0" data-try-items><span class="try-line">configure({</span><span class="try-line">    <span class="t-cmt">// baseUrl and redirects</span></span><span class="try-line">    <span class="t-attr">signInItems</span>: [</span><span class="try-line">        {</span><span class="try-line">            <span class="t-attr">id</span>: <span class="t-val">'github'</span>,</span><span class="try-line">            <span class="t-attr">label</span>: <span class="t-val">'Continue with GitHub'</span>,</span><span class="try-line">        },</span><span class="try-line">    ],</span><span class="try-line">});</span></div>
+                                <div class="code-body rl-height-fill try-scroll" role="group" aria-label="main.ts" tabindex="0" data-try-items><span class="try-line">configure({</span><span class="try-line">    <span class="t-cmt">// baseUrl and redirects</span></span><span class="try-line">    <span class="t-attr">signInItems</span>: [</span><span class="try-line">        {</span><span class="try-line">            <span class="t-attr">id</span>: <span class="t-val">'google'</span>,</span><span class="try-line">            <span class="t-attr">label</span>: <span class="t-val">'Continue with Google'</span>,</span><span class="try-line">        },</span><span class="try-line">        {</span><span class="try-line">            <span class="t-attr">id</span>: <span class="t-val">'microsoft'</span>,</span><span class="try-line">            <span class="t-attr">label</span>: <span class="t-val">'Continue with Microsoft'</span>,</span><span class="try-line">        },</span><span class="try-line">        { <span class="t-attr">type</span>: <span class="t-val">'divider'</span>, <span class="t-attr">label</span>: <span class="t-val">'or'</span> },</span><span class="try-line">        {</span><span class="try-line">            <span class="t-attr">id</span>: <span class="t-val">'acme'</span>,</span><span class="try-line">            <span class="t-attr">label</span>: <span class="t-val">'Sign in with Acme SSO'</span>,</span><span class="try-line">        },</span><span class="try-line">    ],</span><span class="try-line">});</span></div>
                                 <div class="code-titlebar try-file"><span class="code-filename">sign-in.html</span></div>
                                 <div class="code-body" role="group" aria-label="sign-in.html" tabindex="0"><span class="try-line try-context"><span class="t-tag">&lt;h1&gt;</span>Sign in<span class="t-tag">&lt;/h1&gt;</span></span><span class="try-line try-added"><span class="t-tag">&lt;authstack-sign-in&gt;&lt;/authstack-sign-in&gt;</span></span><span class="try-line try-context"><span class="t-tag">&lt;p&gt;</span></span><span class="try-line try-context">    By signing in, you agree to our</span><span class="try-line try-context">    <span class="t-tag">&lt;a</span> <span class="t-attr">href</span>=<span class="t-val">"/terms"</span><span class="t-tag">&gt;</span>terms<span class="t-tag">&lt;/a&gt;</span>.</span><span class="try-line try-context"><span class="t-tag">&lt;/p&gt;</span></span></div>
                             </div>
@@ -113,7 +114,7 @@
                                         </div>
                                         <div class="rl-column rl-gap-l">
                                             <p class="page-frame-heading">Sign in</p>
-                                            <div data-hero-preview inert></div>
+                                            <div data-hero-preview aria-hidden="true"></div>
                                             <p class="page-frame-terms">By signing in, you agree to our <span class="page-frame-link">terms</span>.</p>
                                         </div>
                                     </div>
@@ -135,7 +136,7 @@
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                         </div>
                         <p class="doc-card-title">Providers are configuration</p>
-                        <p class="doc-card-body">Google, GitHub, Microsoft or any OIDC provider, each one a block in <code>appsettings.json</code>, plus sign-in by magic link.</p>
+                        <p class="doc-card-body">Google, GitHub, Microsoft, any OIDC provider, or a SAML identity provider such as Okta or Entra ID, each one a block in <code>appsettings.json</code>, plus sign-in by magic link.</p>
                     </div>
 
                     <!-- Passkeys -->
