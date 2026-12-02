@@ -33,6 +33,10 @@
 }
 .authstack-sign-in__btn:hover,
 .authstack-sign-in__ml-submit:hover { border-color: var(--text-subtle); }
+/* The home page's preview answers hover, but nothing in it is a link or a control (hero-preview.js). */
+[data-hero-preview] .authstack-sign-in__btn,
+[data-hero-preview] .authstack-sign-in__ml-submit,
+[data-hero-preview] .authstack-sign-in__ml-input { cursor: default; }
 .authstack-sign-in__icon { width: 1.125rem; height: 1.125rem; flex: none; }
 
 /* The magic link form, a labelled email field over a button, and the passkey item, a button. */
