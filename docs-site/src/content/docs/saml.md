@@ -63,7 +63,8 @@ An `IdpCertificate` that expires within 30 days is a warning in the log at start
 ## The app's SAML settings
 
 `AuthStack:Saml` holds what every SAML provider of your app shares. A provider added in the admin area takes all
-three from here, and an entry under `AuthStack:Providers` takes each one it doesn't set itself.
+three from here. An entry under `AuthStack:Providers` takes `SpEntityId` when it doesn't set one, and the
+certificate and key when it sets neither of its own.
 
 ```json
 "AuthStack": {
@@ -88,9 +89,9 @@ team adds, edits, turns off and deletes SAML providers there, and a change takes
 instance of your app, with no change of settings and no redeploy. It needs:
 
 - `AuthStack:Saml:SpEntityId` set, and `BackendUrl`, or `Sites`, since each provider's callback is built from them.
-- A store that keeps the providers. Every built-in store call does, as for EF Core `AddUserStoreEfCore` and
-  `AddAllStoresEfCore`, and `AddEphemeralStoresRedis` when no store call before it registered one; see
-  [Storage](/docs/backend/storage/). A [store of your own](/docs/backend/storage/custom/#saml-providers) needs an
+- A store that keeps the providers. `AddDynamoStores`, `AddInMemoryStores`, `AddUserStoreEfCore` and
+  `AddAllStoresEfCore` register one, and `AddEphemeralStoresRedis` when no store call before it registered one;
+  `AddEphemeralStoresEfCore` doesn't. See [Storage](/docs/backend/storage/). A [store of your own](/docs/backend/storage/custom/#saml-providers) needs an
   `IAuthStackSamlProviderStore`.
 
 Open **SAML** in the admin area and select **Add a SAML provider**. The form shows the values to give the IdP first

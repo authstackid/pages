@@ -68,7 +68,7 @@ more than one instance.
 
 ## DynamoDB
 
-`AddDynamoStores` keeps every record in DynamoDB, in nine tables you
+`AddDynamoStores` keeps every record in DynamoDB, in ten tables you
 create. The tables, the commands that create them and the time to live
 they need are on [DynamoDB](/docs/backend/storage/dynamodb/).
 
