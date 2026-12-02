@@ -18,26 +18,26 @@ const str = (value) => `<span class="t-val">'${value}'</span>`;
 
 // Each provider in the order the page lists them: its sign-in item, and its settings under "Providers" in
 // appsettings.json, the ones it needs (the providers and SAML pages in the docs have them all). The sign-in
-// page draws three groups, each after a divider: the buttons of the providers that redirect, the social ones
-// and SAML, then the magic link's form, then the passkey's button, last.
+// page draws four groups, each after a divider: the social providers' buttons, the SAML provider's button,
+// the magic link's form, then the passkey's button, last.
 const PROVIDERS = [
     {
-        id: 'google', group: 'redirect',
+        id: 'google', group: 'social',
         item: { id: 'google', label: 'Continue with Google' },
         settings: [['Type', val('oidc')], ['ClientId', val('…')], ['ClientSecret', val('…')]],
     },
     {
-        id: 'microsoft', group: 'redirect',
+        id: 'microsoft', group: 'social',
         item: { id: 'microsoft', label: 'Continue with Microsoft' },
         settings: [['Type', val('oidc')], ['ClientId', val('…')], ['ClientSecret', val('…')], ['Tenant', val('…')], ['EmailTrust', '[ … ]']],
     },
     {
-        id: 'github', group: 'redirect',
+        id: 'github', group: 'social',
         item: { id: 'github', label: 'Continue with GitHub' },
         settings: [['Type', val('oauth')], ['ClientId', val('…')], ['ClientSecret', val('…')]],
     },
     {
-        id: 'acme', group: 'redirect',
+        id: 'acme', group: 'saml',
         item: { id: 'acme', label: 'Sign in with Acme SSO' },
         settings: [['Type', val('saml')], ['SpEntityId', val('…')], ['MetadataUrl', val('…')], ['EmailDomains', '[ … ]']],
     },
@@ -125,9 +125,9 @@ const settingsBody = document.querySelector('[data-try-settings]');
 const itemsBody = document.querySelector('[data-try-items]');
 const toggles = [...document.querySelectorAll('[data-provider]')];
 
-// The sign-in items for these providers: the ones that redirect, the magic link, the passkey, with a divider
+// The sign-in items for these providers: the social ones, SAML, the magic link, the passkey, with a divider
 // between each two groups that are there. Each divider has its own key, for marking a line as new.
-const GROUPS = ['redirect', 'link', 'passkey'];
+const GROUPS = ['social', 'saml', 'link', 'passkey'];
 const entriesFor = (chosen) => GROUPS
     .map((group) => chosen.filter((p) => p.group === group))
     .filter((members) => members.length)
