@@ -9,7 +9,7 @@ The in-memory store forgets every user and session on a restart, and
 each instance has its own. Choose a store that keeps them; see
 [Storage](/docs/backend/storage/). Each needs something of you:
 
-- **DynamoDB:** the eight tables, and time to live on five of them; see
+- **DynamoDB:** the nine tables, and time to live on five of them; see
   [DynamoDB](/docs/backend/storage/dynamodb/).
 - **EF Core:** the schema, made with migrations in a shared database, and
   a scheduled delete of expired rows; see

@@ -222,7 +222,8 @@ person.
 | No request comes back | The IdP | At the IdP, an app with entity ID `SpEntityId` exists, its callback (Okta: Single sign-on URL; Entra: Reply URL) includes the site's callback URL, and the person is assigned to the app. The IdP's own error page names the cause (Entra: an `AADSTS` code) |
 | Most come back, some don't | The IdP | Those people aren't assigned to the app at the IdP, or gave up on its sign-in page |
 | Setup error `audience` | Both disagree | Set the IdP's audience (Okta: Audience URI; Entra: Identifier) to `SpEntityId`, or change `SpEntityId` if the IdP's value is the one meant |
-| Setup error `recipient` | The app | The post reached your app, so the address the IdP used works and your app's idea of its own address is wrong: `BackendUrl`, the site in `Sites`, or the proxy's forwarded headers |
+| Setup error `recipient`, the Destination differs | The app | The post reached your app, so the address the IdP used works and your app's idea of its own address is wrong: `BackendUrl`, the site in `Sites`, or the proxy's forwarded headers |
+| Setup error `recipient`, the Destination is right and the Recipient differs | The IdP | Set the IdP's recipient to the callback URL (Okta: Recipient URL, or Use this for Recipient URL and Destination URL) |
 | Setup error `issuer` | The app | `MetadataUrl` or `IdpEntityId` points at another IdP app or tenant |
 | Setup error `signature`, signed by a certificate newer than the one trusted | The app | The IdP rotated its certificate: use `MetadataUrl`, or put the new certificate, whose thumbprint is shown, in `IdpCertificate` |
 | Setup error `signature`, signed by another certificate | The app | The configured certificate or metadata belongs to another IdP app |
@@ -232,10 +233,13 @@ person.
 | Setup error `name_id` | Both disagree | Set the IdP to send the EmailAddress format or an `email` attribute, or change `NameIdFormat` |
 | Setup error `request` | The IdP | It is set for sign-ins from its dashboard only, and ignores your app's requests |
 | An address outside `EmailDomains`, and no one gets through | The app | Add the domain to `EmailDomains`, if it belongs to that company |
-| An address outside `EmailDomains`, while others sign in | Neither | That person's address isn't one of the company's domains, as for a guest account |
+| An address outside `EmailDomains`, while others sign in | Neither side | That person's address isn't one of the company's domains, as for a guest account |
 | Request not found, within 10 minutes of its start, or with no start in the record | How the app runs | Several app instances on the in-memory store, or the IdP posting to another site than the one the sign-in started on |
-| Request not found, answered later | Neither | The person took longer than 10 minutes |
-| The same answer posted twice | Neither | Such as by the browser's back button. The first one counted |
+| Request not found, answered later | Neither side | The person took longer than 10 minutes |
+| The same answer posted twice | Neither side | Such as by the browser's back button. The first one counted |
+| Another sign-in's cookie | Neither side | Another sign-in in the same browser: trying again works |
+| Account locked | Neither side | The account is locked in the admin area |
+| Unreadable response | Neither side | Malformed, more than one assertion, or no bearer confirmation. The log names what was wrong, and SAML-tracer shows what the IdP sent |
 | Sign-in cookie missing | The app | Your app isn't served over HTTPS (the cookie is `Secure`), or the sign-in started on another host than the callback's site, such as `www` against the bare domain |
 | The IdP answered with another status | The IdP | Its status and message are shown |
 | The assertion is encrypted | The IdP | Turn assertion encryption off |

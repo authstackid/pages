@@ -178,3 +178,16 @@ A state store keeps three records, beside the PKCE verifier, which is a string:
   first, 50 at most by default.
 - A write that fails in either is logged, and the sign-in or the admin
   action that made it goes on.
+
+## SAML attempts
+
+- `IAuthStackSamlAttemptStore.NextSlotAsync` moves the provider's counter
+  on by one and returns it modulo `SamlAttemptRing.Size`: a slot from 0 to
+  199. The attempt's id carries that slot, and is found by it again.
+- `WriteAsync` replaces whatever the slot held, and `GetAsync` returns
+  `null` for an empty slot.
+- `AnswerAsync` puts the answer on the attempt only while the slot still
+  holds that attempt's id and it has no answer, in one atomic step (see
+  [Atomic steps](#atomic-steps)).
+- `ListAsync` returns a provider's attempts in any order.
+- A write that fails is logged, and the sign-in goes on.
