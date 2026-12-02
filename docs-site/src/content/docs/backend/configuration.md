@@ -51,6 +51,7 @@ See [License](/docs/license/#setting-the-license-key).
 | `StateCsrfCookieName` | `auth_state_csrf` | | The start of the name of the cookie that ties a callback to the sign-in that began in the same browser. Each sign-in has a cookie of its own, named with this and a short hash of its state, so two tabs signing in at once do not overwrite each other |
 | `RegistrationCookieName` | `auth_registration` | | The cookie that ties a new person's pending registration to the browser that signed in, so the state in the URL is of no use in another |
 | `LicenseKey` | empty | Never stops the app | The license key from the portal, checked once at startup with no network call. See [License](/docs/license/#setting-the-license-key) |
+| `Saml` | none | `SpCertificate` and `SpPrivateKey` set together, and belonging together | What every SAML provider shares: `SpEntityId`, and the signing `SpCertificate` and `SpPrivateKey`. Required before a SAML provider can be added in the admin area; see [The app's SAML settings](/docs/saml/#the-apps-saml-settings) |
 | `Providers` | none | See below | The providers, keyed by id, and the `magic-link` and `passkey` entries |
 
 `BackendUrl` and `FrontendUrl`, and each site's, lose surrounding

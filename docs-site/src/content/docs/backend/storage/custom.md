@@ -36,6 +36,7 @@ records back.
 | `IAuthStackStatsStore` | The dashboard's counters | Optional |
 | `IAuthStackAuditStore` | Admin actions against a user | Optional |
 | `IAuthStackSamlAttemptStore` | Each SAML provider's last 200 sign-in attempts | Optional; the admin area's SAML page |
+| `IAuthStackSamlProviderStore` | The SAML providers added in the admin area | Optional; adding SAML providers in the admin area |
 | `IAuthStackUserReindex` | Fixing rows an index can't see | Optional; only a store whose newest-first listing depends on an index some rows lack |
 
 The two query interfaces are part of every built-in user and session
@@ -43,7 +44,9 @@ store. Turning on the admin area without them stops the app at startup,
 with a message that names the missing one. Statistics, audit and SAML
 attempts have default no-op implementations: a store that does not provide
 them leaves the admin area without counters, activity and attempts, and
-nothing else.
+nothing else. Without an `IAuthStackSamlProviderStore`, which has no
+default, the admin area lists the SAML providers of your settings and adds
+none.
 
 ## Atomic steps
 
@@ -63,6 +66,8 @@ requests can both read before either writes.
 | `IAuthStackCredentialStore.CreateAsync` | Stores the credential; any other with the same id throws |
 | `IAuthStackSamlAttemptStore.NextSlotAsync` | Moves the provider's counter on and gets its own slot: two calls never get the same one until the counter has gone round |
 | `IAuthStackSamlAttemptStore.AnswerAsync` | Puts its answer on the attempt and gets `true`, only while the slot holds that attempt and it has no answer; the other gets `false` |
+| `IAuthStackSamlProviderStore.CreateAsync` | Stores the provider at version 1 and gets it; another with the same id gets `null` |
+| `IAuthStackSamlProviderStore.UpdateAsync` | Stores its change at the next version and gets it, only while the stored provider is at the version the change was made on; the other gets `null` |
 
 ## Users
 
@@ -190,4 +195,23 @@ A state store keeps three records, beside the PKCE verifier, which is a string:
   holds that attempt's id and it has no answer, in one atomic step (see
   [Atomic steps](#atomic-steps)).
 - `ListAsync` returns a provider's attempts in any order.
+- `DeleteAsync` removes a provider's attempts and its counter, when the
+  provider is deleted in the admin area; a provider added later under the
+  same id starts from slot 0.
 - A write that fails is logged, and the sign-in goes on.
+
+## SAML providers
+
+- `IAuthStackSamlProviderStore` keeps each `StoredSamlProvider` whole, by
+  its id, which is lower case. Nothing in it is secret.
+- `CreateAsync` stores a provider at `Version` 1, and `UpdateAsync` a
+  changed copy at the next version, only while the stored one is at the
+  copy's `Version`, in one atomic step (see [Atomic steps](#atomic-steps)).
+  The store sets the version: a sign-in rebuilds a provider only when its
+  version, or its `CreatedAt`, has changed.
+- `GetAsync` returns `null` for an id it doesn't have, and `ListAsync`
+  returns every provider, those turned off included, in any order.
+- `DeleteAsync` returns whether there was a provider to remove.
+- With the admin area on, a sign-in through a provider added there reads it
+  by id at its start and at its callback, and `/providers` and sign-in by
+  address read the list. A store that can't be read fails those requests.

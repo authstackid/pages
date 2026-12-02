@@ -47,8 +47,10 @@ Registration is opt-in for OAuth, OIDC and SAML: no user record exists until the
 
 ## SAML single sign-on
 
-1. The person clicks the SAML provider's button. The browser navigates to `{baseUrl}/oauth/login?provider=acme`,
-   which forwards to `{BackendUrl}/authstack/saml/acme/login`.
+1. The person clicks the SAML provider's button, and the browser navigates to `{baseUrl}/oauth/login?provider=acme`,
+   which forwards to `{BackendUrl}/authstack/saml/acme/login`. Or they type their address in
+   [Sign in with SSO](/docs/saml/#sign-in-with-sso), which posts it to `{baseUrl}/saml/discover`. That answers
+   `acme`, the provider that lists its domain, and the browser navigates to `{baseUrl}/saml/acme/login`.
 2. The backend sends the browser to the IdP with an AuthnRequest, and sets a CSRF cookie named after the request.
 3. The person signs in at the IdP, which posts the browser to `{BackendUrl}/authstack/saml/acme/callback` with a
    signed response. That post comes from another site, so the CSRF cookie is `SameSite=None`.

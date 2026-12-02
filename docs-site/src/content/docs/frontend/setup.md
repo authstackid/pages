@@ -61,13 +61,14 @@ void authManager.refreshTokens().catch(() => {}); // restores the session on eve
 
 ## Sign-in items
 
-`signInItems` is a list, drawn in order by `<authstack-sign-in>`. There are four kinds of item:
+`signInItems` is a list, drawn in order by `<authstack-sign-in>`. There are five kinds of item:
 
 | Item | Draws | Settings |
 |---|---|---|
 | `{ id, label }` | A button for a provider from the backend's `Providers`, such as `google` | `icon`: an image URL to use in place of the built-in icon, or `false` for none. `google`, `github` and `microsoft` come with an icon; for an id of your own, such as an OIDC provider's, set `icon` to show one |
 | `{ type: 'divider' }` | A divider that affects only how the list looks. With a `label`, it holds the label | `label` |
 | `{ id: 'magic-link' }` | An email form, instead of a button. Needs the magic link provider on the backend | `label`, `placeholder` and `submitLabel`. See [Providers](/docs/providers/#magic-link) |
+| `{ id: 'sso' }` | **Sign in with SSO**: an address field whose domain picks the SAML provider, from the backend's settings or added in its admin area, and a submit that goes to its sign-in. Beside a `magic-link` item it starts as a button that opens its field, so the page asks for one address at a time | `label`, `placeholder` and `submitLabel`. See [Sign in with SSO](/docs/saml/#sign-in-with-sso) |
 | `{ id: 'passkey' }` | A **Sign in with a passkey** button. With a `magic-link` item, the link's email field also offers passkeys in its autofill. Goes beside another item, since a person adds a passkey once signed in another way. Needs the passkey provider on the backend | `label` and `prfOutputHandler`. See [Passkey sign-in](/docs/passkeys/sign-in/) |
 
 ## Vite dev proxy

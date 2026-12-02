@@ -14,7 +14,7 @@ components](/docs/frontend/styling/). Configure the package first; see
 
 | Element | Mount it on | It does |
 |---|---|---|
-| `<authstack-sign-in>` | Your sign-in route | Draws the buttons, the magic link form and the passkey sign-in from `signInItems` |
+| `<authstack-sign-in>` | Your sign-in route | Draws the buttons, the magic link form, **Sign in with SSO** and the passkey sign-in from `signInItems` |
 | `<authstack-callback>` | `/auth/callback`, or the backend's `FrontendCallbackPath` | Redeems the one-time nonce, or signs in with a magic link's token, then goes to `redirects.signedIn`, or to the `redirectUrl` your `OnSignedInAsync` hook chose, or to `redirects.register`; draws a failure |
 | `<authstack-register>` | The route in `redirects.register` | Shows the verified email and the name, and confirms a new user |
 | `<authstack-passkey-sign-in>` | Your sign-in route, or drawn by `<authstack-sign-in>` | The passkey sign-in button, and the autofill of a marked field |
@@ -42,7 +42,12 @@ names are used only as types, and the element is then never registered.
 ## `<authstack-sign-in>`
 
 Place one where the buttons should appear. It draws one button per provider item in `signInItems`, a divider for
-each divider item, a magic link form for a `magic-link` item and the passkey sign-in for a `passkey` item.
+each divider item, a magic link form for a `magic-link` item, **Sign in with SSO** for an `sso` item and the passkey
+sign-in for a `passkey` item.
+
+An `sso` item posts the address typed in it to `/saml/discover` and goes to the sign-in of the SAML provider whose
+domain it is in; see [Sign in with SSO](/docs/saml/#sign-in-with-sso). Beside a `magic-link` item it starts as a
+button that opens its field, and the field then takes the focus.
 
 With a `passkey` item beside a `magic-link` one, the magic link's email
 field is marked `autocomplete="username webauthn"`, so its autofill also

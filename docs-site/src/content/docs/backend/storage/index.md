@@ -18,19 +18,21 @@ implementations of them.
 | Statistics | Permanent | Counters for the admin dashboard |
 | Audit entries | Permanent | What admins did to a user |
 | SAML attempts | The last 200 per SAML provider | What the admin area's SAML page reads to say which side of a setup is wrong |
+| SAML providers | Permanent | The SAML providers added in the admin area |
 
 What each registration covers:
 
-| Registration | Users and passkeys | Sessions, states, magic links, challenges | Statistics and audit | SAML attempts |
-|---|---|---|---|---|
-| `AddInMemoryStores()` | yes | yes | yes | yes |
-| `AddDynamoStores(…)` | yes | yes | yes | yes |
-| `AddAllStoresEfCore(…)` | yes | yes | yes | yes |
-| `AddUserStoreEfCore(…)` | yes | no | no | no |
-| `AddEphemeralStoresEfCore(…)` | no | yes | no | yes |
-| `AddEphemeralStoresRedis(…)` | no | yes | no | yes |
+| Registration | Users and passkeys | Sessions, states, magic links, challenges | Statistics and audit | SAML attempts | SAML providers |
+|---|---|---|---|---|---|
+| `AddInMemoryStores()` | yes | yes | yes | yes | yes |
+| `AddDynamoStores(…)` | yes | yes | yes | yes | yes |
+| `AddAllStoresEfCore(…)` | yes | yes | yes | yes | yes |
+| `AddUserStoreEfCore(…)` | yes | no | no | no | yes |
+| `AddEphemeralStoresEfCore(…)` | no | yes | no | yes | no |
+| `AddEphemeralStoresRedis(…)` | no | yes | no | yes | when no store call before it registered one |
 
-SAML attempts are written only with the admin area on.
+SAML attempts are written, and SAML providers read, only with the admin area on. The providers are kept for good, so
+with `AddUserStoreEfCore()` beside `AddEphemeralStoresRedis()` they go in EF Core, whichever is called first.
 
 You can pair a user store with an ephemeral one, such as
 `AddUserStoreEfCore()` with `AddEphemeralStoresRedis()`. Statistics and the
@@ -43,7 +45,7 @@ to keep them.
 | Store | Several instances | What you look after |
 |---|---|---|
 | In memory | No: each process has its own, and a restart forgets it all | Nothing |
-| DynamoDB | Yes | Nine tables you create, and time to live on five of them |
+| DynamoDB | Yes | Ten tables you create, and time to live on five of them |
 | EF Core, every store | Yes | The schema, and a scheduled delete of expired rows |
 | EF Core users, Redis for the rest | Yes | The user tables, and a Redis 6.2 or later that is not a cluster |
 | Your own | As you build it | Each interface's contract |
@@ -66,7 +68,7 @@ more than one instance.
 
 ## DynamoDB
 
-`AddDynamoStores` keeps every record in DynamoDB, in nine tables you
+`AddDynamoStores` keeps every record in DynamoDB, in ten tables you
 create. The tables, the commands that create them and the time to live
 they need are on [DynamoDB](/docs/backend/storage/dynamodb/).
 

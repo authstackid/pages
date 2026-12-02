@@ -55,6 +55,7 @@ It reads `isAuthenticated`, not the user, so it works in cookie mode too.
 | `AuthStackConfig` | The argument of `configure()` |
 | `ProviderConfig` | A provider item of `signInItems`: `{ id, label, icon? }` |
 | `MagicLinkConfig` | The magic link item: `{ id: 'magic-link', label?, placeholder?, submitLabel? }` |
+| `SsoConfig` | The Sign in with SSO item: `{ id: 'sso', label?, placeholder?, submitLabel? }` |
 | `PasskeyConfig` | The passkey item, and the `config` property of `<authstack-passkey-sign-in>`: `{ id: 'passkey', label?, prfOutputHandler? }` |
 | `Messages`, `MessageKey` | The `messages` option, and its keys; see [Change the wording](/docs/frontend/wording/) |
 | `AuthUser` | The claims of `authManager.user`: `sub`, `email?`, `name?`, and any other claim |

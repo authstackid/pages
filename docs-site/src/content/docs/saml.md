@@ -1,11 +1,13 @@
 ---
 title: SAML single sign-on
-description: "Sign people in through Okta, Entra ID or any SAML 2.0 identity provider: the settings, what to give the IdP, the dashboard tile, and finding a setup's mistake."
+description: "Sign people in through Okta, Entra ID or any SAML 2.0 IdP: set up in the settings or the admin area, sign-in by email domain, and a setup's mistakes."
 ---
 
 A company that runs Okta, Entra ID or another SAML 2.0 identity provider (IdP) can have its people sign in to
-your app with their work account. Each IdP is an entry under `AuthStack:Providers` with `Type` `saml`, and a
-button for it in the frontend.
+your app with their work account. Each IdP is an entry under `AuthStack:Providers` with `Type` `saml`, or a
+provider added in the [admin area](#add-a-provider-in-the-admin-area), which takes effect without a redeploy. In
+the frontend, people sign in with a button for the IdP, or by typing their address: its domain picks the IdP
+(see [Sign in with SSO](#sign-in-with-sso)).
 
 A sign-in starts in your app: the backend sends the browser to the IdP with an AuthnRequest, and the IdP posts it
 back with a signed response. A click on the app's tile in the IdP's dashboard works too (see
@@ -30,13 +32,13 @@ provider's routes. Use it in the frontend's `signInItems`.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `SpEntityId` | none, required | The URI that names your app to the IdP. The IdP's admin enters it exactly; it is not taken from `BackendUrl`. Several entries may share it |
+| `SpEntityId` | `AuthStack:Saml:SpEntityId` | The URI that names your app to the IdP. The IdP's admin enters it exactly; it is not taken from `BackendUrl`. Several entries may share it. Required here when [`AuthStack:Saml`](#the-apps-saml-settings) doesn't set it |
 | `MetadataUrl` | none | The IdP's metadata, from which its entity ID, sign-in URL and signing certificates are read: an `https` URL, or `http` on the same machine |
 | `IdpEntityId`, `SsoUrl`, `IdpCertificate` | none | For an IdP without a metadata URL, in place of `MetadataUrl`: its entity ID, its sign-in URL, and its signing certificate as PEM or as the base64 the IdP shows |
 | `EmailDomains` | none, required | The address domains this IdP may sign in. See [Email domains](#email-domains) |
 | `NameIdFormat` | `emailAddress` | The NameID format the AuthnRequest asks for: `emailAddress`, or `persistent` with the address in an attribute |
 | `ForceAuthn` | `false` | Asks the IdP to prompt again even when the person has a session there |
-| `SignRequests`, `SpCertificate`, `SpPrivateKey` | `false` | Signs the AuthnRequest with your app's certificate and key, both PEM. See [Signed requests](#signed-requests) |
+| `SignRequests`, `SpCertificate`, `SpPrivateKey` | `false` | Signs the AuthnRequest with your app's certificate and key, both PEM, or with `AuthStack:Saml`'s when the entry sets neither. See [Signed requests](#signed-requests) |
 | `MetadataRefreshIntervalHours` | `12` | How long the IdP's metadata is kept before it is fetched again |
 | `HttpTimeoutSeconds` | `60` | The timeout of a metadata request |
 
@@ -45,15 +47,76 @@ your app. A fetch that fails keeps the copy fetched before; with none, the sign-
 
 The app refuses to start on an entry that can't work, and the message names the setting:
 
-- an id that isn't lower-case letters, digits and hyphens
-- no `SpEntityId`
+- an id that isn't lower-case letters, digits and hyphens, or that is `discover`, `sso`, `magic-link` or `passkey`
+- no `SpEntityId`, here or in `AuthStack:Saml`
 - neither `MetadataUrl` nor all three of `IdpEntityId`, `SsoUrl` and `IdpCertificate`, or both at once
 - a `MetadataUrl` or `SsoUrl` that is neither an `https` URL nor `http` on the same machine
 - no `EmailDomains`, or an entry in it with `@` or a wildcard
 - a certificate that can't be read, or `SignRequests` without a certificate and key that belong together
 - a `NameIdFormat` other than the two above, or a `MetadataRefreshIntervalHours` of zero or less
+- a domain another SAML entry lists too: a domain belongs to one provider
+- with the admin area on, an entry whose id, or a domain it lists, is a provider's added there; the message names
+  both
 
 An `IdpCertificate` that expires within 30 days is a warning in the log at startup.
+
+## The app's SAML settings
+
+`AuthStack:Saml` holds what every SAML provider of your app shares. A provider added in the admin area takes all
+three from here. An entry under `AuthStack:Providers` takes `SpEntityId` when it doesn't set one, and the
+certificate and key when it sets neither of its own.
+
+```json
+"AuthStack": {
+  "Saml": {
+    "SpEntityId": "https://app.example.com"
+  }
+}
+```
+
+| Setting | What it does |
+|---|---|
+| `SpEntityId` | The URI that names your app to every IdP. Required before a provider can be added in the admin area |
+| `SpCertificate`, `SpPrivateKey` | Your app's signing certificate and its key, both PEM, set together, for the providers that sign requests. See [Signed requests](#signed-requests) |
+
+The key is the one secret of a SAML setup, and it belongs to your app, so it stays in the settings. Nothing about an
+IdP is secret, which is why a provider can be kept in your store.
+
+## Add a provider in the admin area
+
+A B2B app adds a customer's IdP each time it signs a customer. With the [admin area](/docs/backend/admin/) on, your
+team adds, edits, turns off and deletes SAML providers there, and a change takes effect at the next sign-in on every
+instance of your app, with no change of settings and no redeploy. It needs:
+
+- `AuthStack:Saml:SpEntityId` set, and `BackendUrl`, or `Sites`, since each provider's callback is built from them.
+- A store that keeps the providers. `AddDynamoStores`, `AddInMemoryStores`, `AddUserStoreEfCore` and
+  `AddAllStoresEfCore` register one, and `AddEphemeralStoresRedis` when no store call before it registered one;
+  `AddEphemeralStoresEfCore` doesn't. See [Storage](/docs/backend/storage/). A
+  [store of your own](/docs/backend/storage/custom/#saml-providers) needs an `IAuthStackSamlProviderStore`.
+
+Open **SAML** in the admin area and select **Add a SAML provider**. The form shows the values to give the IdP first
+(see [What to give the IdP](#what-to-give-the-idp)), filled in with the id you type, so you set up both sides in one
+sitting. Then the provider's fields: an id, a name for the list, the IdP from its metadata URL or typed in, the email
+domains, and the rest of the settings in the table above but the three of `AuthStack:Saml`.
+
+A save is checked in full, and each refusal names its field:
+
+- the checks the app makes at startup on an entry, above
+- the metadata URL is fetched and read, so a wrong one is refused now and not at someone's sign-in
+- an id the settings use, or that another provider added here has, is refused
+- a domain another SAML provider lists, from the settings or added here, is refused
+- **Sign requests** only when `AuthStack:Saml` has a certificate and key
+
+A provider's page then offers **Edit**, **Turn off** and **Delete**. A provider that is off refuses sign-in with
+`provider_unknown` and isn't found by its domain; its setup and its record of attempts stay, and its SP metadata is
+still served, so its IdP's admin can import it before you turn it on. Deleting a provider removes its setup and its
+attempts. The accounts made through it stay, with their provider identities, and can sign in another way. Each change
+writes an `Information` line to the log naming the admin, by user id, and the provider.
+
+The providers in your settings are listed too, marked as such, and changed only in the settings. An entry added to
+the settings later under the id, or with a domain, of a provider added here stops your app at startup, naming both:
+change the entry in the settings, and delete the other provider in the admin area once the app starts if that one is
+to go.
 
 ## What to give the IdP
 
@@ -151,6 +214,27 @@ signInItems: [
 
 The button opens `/oauth/login?provider=acme`, which the backend forwards to the provider's login URL.
 
+### Sign in with SSO
+
+With many SAML providers, one per customer, a button for each doesn't fit a sign-in page. Add one `sso` item instead:
+
+```ts
+signInItems: [
+    { id: 'magic-link' },
+    { type: 'divider', label: 'or' },
+    { id: 'sso' },
+],
+```
+
+The person types their address, and the component posts it to `/saml/discover`, which answers with the provider that
+lists its domain, from the settings or added in the admin area. The browser then goes to that provider's login. A
+domain no provider that is on lists gets the `sso_not_found` wording. Beside a magic link's field the item starts as
+a **Sign in with SSO** button that opens its own field, so the page asks for one address at a time; on its own, it
+shows the field at once. See [Components](/docs/frontend/components/) for its options.
+
+`/providers` lists `{ "id": "sso", "type": "sso" }` once any SAML provider is. The IdP's own sign-in page then asks for
+the address again.
+
 ## Email domains
 
 AuthStack finds an account by its email address, so an address that matches an account made through Google or a
@@ -160,6 +244,8 @@ with an address in any other domain is refused with `email_unverified`.
 
 - A domain matches itself only: `acme.com` lets in `ann@acme.com`, not `ann@eu.acme.com`. List each one; a
   wildcard such as `*.acme.com` stops the app at startup.
+- A domain belongs to one provider, which [Sign in with SSO](#sign-in-with-sso) relies on: two entries in the
+  settings that list it stop the app at startup, and the admin area refuses it for a second provider.
 - An app with one IdP lists its own domain.
 - The address is proven by the basis `IdpAsserted`: the IdP you configured stated it in a signed assertion. See
   [Email verification](/docs/providers/#email-verification).
@@ -174,8 +260,9 @@ openssl req -x509 -newkey rsa:2048 -sha256 -days 730 -nodes \
 ```
 
 Put the contents of `sp-cert.pem` in `SpCertificate` and of `sp-key.pem` in `SpPrivateKey`, and set `SignRequests`.
-The key is a secret: keep it where your other secrets are, not in `appsettings.json`. The SP metadata then lists the
-certificate, so give the IdP the new metadata.
+Under `AuthStack:Saml`, every provider that signs requests takes them, those added in the admin area among them; on
+an entry, they are that entry's own. The key is a secret: keep it where your other secrets are, not in
+`appsettings.json`. The SP metadata then lists the certificate, so give the IdP the new metadata.
 
 ## When the setup doesn't match
 
@@ -204,7 +291,7 @@ callback URL, or hasn't assigned the person shows its own error page, and the br
 With the [admin area](/docs/backend/admin/) on, AuthStack keeps a record of each SAML sign-in attempt, from the
 request your app sends to the IdP's answer, or its absence. Every built-in store keeps it; a
 [store of your own](/docs/backend/storage/custom/#saml-attempts) keeps it when it has an attempt store. The admin
-area has a page for each SAML provider: open **Config** and select the provider's name. It shows:
+area has a page for each SAML provider: open **SAML** and select the provider. It shows:
 
 - **Give these to the IdP:** `SpEntityId`, each site's callback URL and the SP metadata URL.
 - **What the app trusts:** the IdP's entity ID and sign-in URL, your `EmailDomains`, and the IdP's signing

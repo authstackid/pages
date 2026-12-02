@@ -27,8 +27,8 @@ it fails with `No service for type IDbContextFactory<AuthStackDbContext>`.
 
 | Method | Registers |
 |---|---|
-| `AddAllStoresEfCore` | Every store: users, sessions, states, magic links, passkey credentials, challenges, statistics, audit and SAML attempts |
-| `AddUserStoreEfCore` | The user store and the passkey credential store, which must outlive a session |
+| `AddAllStoresEfCore` | Every store: users, sessions, states, magic links, passkey credentials, challenges, statistics, audit, SAML attempts and SAML providers |
+| `AddUserStoreEfCore` | The user store, the passkey credential store and the store of the SAML providers added in the admin area, which must outlive a session |
 | `AddEphemeralStoresEfCore` | Sessions, states, magic links, challenges and SAML attempts |
 
 Each takes an optional `Action<EfCoreOptions>`:
@@ -40,17 +40,22 @@ Each takes an optional `Action<EfCoreOptions>`:
 
 ## The tables
 
-`AuthStackDbContext` has thirteen tables, each named with the prefix:
+`AuthStackDbContext` has fourteen tables, each named with the prefix:
 `users`, `sessions`, `states`, `magic_link_tokens`, `magic_link_sends`,
 `jti_nonces`, `stats`, `stats_active_users`, `audit_entries`,
-`passkey_credentials`, `passkey_challenges`, `saml_attempts` and
-`saml_attempt_counters`. With `AddUserStoreEfCore` alone, only `users` and
-`passkey_credentials` are used, but the schema has all thirteen.
+`passkey_credentials`, `passkey_challenges`, `saml_attempts`,
+`saml_attempt_counters` and `saml_providers`. With `AddUserStoreEfCore`
+alone, only `users`, `passkey_credentials` and `saml_providers` are used,
+but the schema has all fourteen.
 
 `saml_attempts` holds each SAML provider's last 200 sign-in attempts, one
 row per slot, and `saml_attempt_counters` the counter that picks the next
 slot. They never grow past that, so they need no cleanup. They are written
 only with the [admin area](/docs/backend/admin/) on.
+
+`saml_providers` holds the SAML providers added in the admin area, one row
+each, keyed by the provider's id, with its version and the provider as JSON.
+They are permanent.
 
 ## Creating the schema
 

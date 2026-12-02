@@ -50,6 +50,9 @@ can't be told apart from a local request, so behind one, write a check of your o
   counters and no activity. See [Storage](/docs/backend/storage/).
 - **A store that keeps the record of SAML attempts**, for a SAML provider's page. Every built-in registration but
   `AddUserStoreEfCore` alone does. Without one the page shows the provider's setup and no attempts.
+- **A store that keeps SAML providers**, for adding them on the SAML page. `AddDynamoStores`, `AddInMemoryStores`,
+  `AddUserStoreEfCore` and `AddAllStoresEfCore` do, and `AddEphemeralStoresRedis` when no store call before it
+  registered one. Without one the page lists the providers of your settings only.
 - **Bearer tokens.** The page reads the access token from the response to `/refresh`, so `UseAccessTokenCookie`, which
   keeps the token out of the response body, makes the area unusable.
 
@@ -111,10 +114,16 @@ fingerprint of each client secret and never the secret, and the session and toke
 across two environments to tell whether they load the same secret, without either showing it. A provider shown as
 *Configured, not active* has credentials but a `Type` AuthStack does not recognise.
 
-**SAML.** A SAML provider's name on the Config page opens its page: the values to give the IdP, what the app trusts,
-and its last 200 sign-in attempts, each refused or unanswered one with the side to fix and what to change, and a form
-that finds an attempt by the reference its error screen showed. See
-[Finding the misconfigured side](/docs/saml/#finding-the-misconfigured-side).
+**SAML.** Every SAML provider: those from your settings, and those added here, with their email domains, whether
+they are on, and how their last sign-in attempt went. **Add a SAML provider** shows the values to give the IdP, then
+the provider's fields, and checks a save in full, the IdP's metadata fetched; a provider added here takes effect at
+the next sign-in on every instance of your app. See
+[Add a provider in the admin area](/docs/saml/#add-a-provider-in-the-admin-area).
+
+A provider's page has the values to give the IdP, what the app trusts, and its last 200 sign-in attempts, each refused
+or unanswered one with the side to fix and what to change, and a form that finds an attempt by the reference its error
+screen showed; see [Finding the misconfigured side](/docs/saml/#finding-the-misconfigured-side). For a provider added
+here it also offers **Edit**, **Turn off** and **Delete**. A provider's name on the Config page opens its page too.
 
 ## Linking to it
 
