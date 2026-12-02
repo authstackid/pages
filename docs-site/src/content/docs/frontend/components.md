@@ -109,7 +109,7 @@ screen offers a way back to sign in:
 | `provider_unknown` | The state token, `/oauth/login` or a SAML route named a provider that is not registered |
 | `provider_error` | The code exchange failed, the provider came back with an error other than a cancel or with no code, or the provider could not be reached to start the sign-in. For SAML: the IdP's metadata could not be fetched, the IdP answered with an error, or it encrypted the assertion |
 | `provider_denied` | The person cancelled at the provider, or the provider refused. The screen says so |
-| `provider_setup_error` | A SAML provider's setup and the app's don't match. The screen names the check that failed, from the `reason` the backend added, for the IT admin trying the setup. Starting again fails the same way until the setup is fixed; see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match) |
+| `provider_setup_error` | A SAML provider's setup and the app's don't match. The screen names the check that failed, from the `reason` the backend added, for the IT admin trying the setup, and shows `ref`, the attempt's reference, when the backend added one. Starting again fails the same way until the setup is fixed; see [SAML single sign-on](/docs/saml/#when-the-setup-doesnt-match) |
 | `validation_error` | `/oauth/login` was opened without a provider |
 | `link_expired` | The magic link was already used, has expired, or is unknown. The screen says "This sign-in link has expired or was already used. Please request a new one." |
 

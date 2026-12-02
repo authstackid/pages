@@ -17,7 +17,8 @@ builder.Services.AddAuthStack(builder.Configuration)
 ```
 
 Register `IConnectionMultiplexer` yourself. `AddEphemeralStoresRedis` covers
-sessions, states, magic links and passkey challenges, never users, so pair
+sessions, states, magic links, passkey challenges and the record of SAML
+attempts, never users, so pair
 it with a user store: `AddUserStoreEfCore`, as above, or your own.
 Statistics and the audit log go nowhere in this pairing; see
 [Storage](/docs/backend/storage/).
@@ -58,6 +59,8 @@ nonce.
 | `magiclink:<tokenHash>` | A magic link token, until it is used or expires |
 | `magiclink_sends:<email>` | The count of links sent to an address |
 | `passkey_challenge:<challengeId>` | A passkey challenge |
+| `saml_attempts:<provider>` | A SAML provider's last 200 sign-in attempts, with the admin area on: a hash with three fields per slot. It never grows past that, so it has no expiry |
+| `saml_attempts_next:<provider>` | The counter that picks the next slot |
 
 The `magiclink_sends:` key carries an address, and a
 `passkey_challenge:` key its challenge id; see

@@ -139,6 +139,7 @@ screen and the passkey steps.
 | `callback.setup_clock` | Single sign-on is not set up correctly: the response is outside its time window. Check the clocks of both servers. |  |
 | `callback.setup_name_id` | Single sign-on is not set up correctly: the identity provider sent no usable email address. Send the EmailAddress NameID format, or a persistent NameID with an email attribute. |  |
 | `callback.setup_request` | Single sign-on is not set up correctly: the identity provider ignored the sign-in request of this app. Allow sign-ins started from the app. |  |
+| `callback.reference` | Reference: {ref}. The administrator of this app can find this sign-in by it. | `{ref}` |
 
 ### Text of `<authstack-sign-in>`
 

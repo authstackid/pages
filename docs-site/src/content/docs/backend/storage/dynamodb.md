@@ -1,6 +1,6 @@
 ---
 title: DynamoDB storage
-description: "Keep AuthStack's users, sessions and sign-in state in DynamoDB: the options, the eight tables with their keys and indexes, and the commands that create them."
+description: "Keep AuthStack's users, sessions and sign-in state in DynamoDB: the options, the nine tables with their keys and indexes, and the commands that create them."
 ---
 
 ## Registration
@@ -11,7 +11,8 @@ builder.Services.AddAuthStack(builder.Configuration)
 ```
 
 `AddDynamoStores` keeps every record in DynamoDB: users, passkeys,
-sessions, states, magic links, challenges, statistics and audit. It
+sessions, states, magic links, challenges, statistics, audit and SAML
+attempts. It
 creates its own DynamoDB client, with credentials from the standard AWS
 chain (environment variables, the shared credentials file, an instance
 role) and the region from the same chain.
@@ -38,6 +39,7 @@ string (`S`), and every index projects all attributes.
 | `authstack-passkey-challenges` | `challengeId` (S) | none | none | `ttl` |
 | `authstack-stats` | `period` (S) | none | none | `ttl` |
 | `authstack-audit` | `userId` (S) | `auditId` (S) | none | no |
+| `authstack-saml-attempts` | `provider` (S) | `slot` (S) | none | no |
 
 `authstack-magic-tokens` also holds one item per address for the send limit,
 under a key that starts `send#` and carries a hash of the address. Its `ttl`
@@ -53,6 +55,11 @@ per user and period, with a key that starts `au#`, recording that the user
 was active in it. A period's active-user count is a counter on its own item,
 so it does not grow with the number of users. Only the per-user items for a
 day or a week carry a `ttl`.
+
+`authstack-saml-attempts` holds each SAML provider's last 200 sign-in
+attempts, one item per slot (`000` to `199`), and its counter, the item
+with slot `next`. It never grows past that, so it needs no TTL. It is
+written only with the [admin area](/docs/backend/admin/) on.
 
 Turn on DynamoDB's time to live on `ttl` for the five tables marked above, or
 expired records pile up. Users, passkey credentials and audit entries have
@@ -74,8 +81,8 @@ the time to live only clears out old items.
 
 ## Creating them
 
-The AWS CLI creates all eight with these commands, set for the prefix
-`myapp-` and on-demand capacity. The four tables with an index or a sort
+The AWS CLI creates all nine with these commands, set for the prefix
+`myapp-` and on-demand capacity. The five tables with an index or a sort
 key come first:
 
 ```bash
@@ -109,6 +116,12 @@ aws dynamodb create-table \
   --table-name ${P}authstack-audit \
   --attribute-definitions AttributeName=userId,AttributeType=S AttributeName=auditId,AttributeType=S \
   --key-schema AttributeName=userId,KeyType=HASH AttributeName=auditId,KeyType=RANGE \
+  --billing-mode PAY_PER_REQUEST
+
+aws dynamodb create-table \
+  --table-name ${P}authstack-saml-attempts \
+  --attribute-definitions AttributeName=provider,AttributeType=S AttributeName=slot,AttributeType=S \
+  --key-schema AttributeName=provider,KeyType=HASH AttributeName=slot,KeyType=RANGE \
   --billing-mode PAY_PER_REQUEST
 ```
 

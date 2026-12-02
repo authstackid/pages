@@ -211,6 +211,7 @@ div.authstack-sign-in__divider::after {
 
 /* The callback's failure screen */
 .authstack-callback__message { margin: 0; }
+.authstack-callback__reference { margin: 0.5rem 0 0; font-size: 0.875rem; }
 .authstack-callback--refused .authstack-callback__message,
 .authstack-callback--error { color: var(--as-danger); }
 
@@ -309,6 +310,7 @@ the button it is in. The provider icons keep their owners' colors, and an
 | `authstack-callback--pending`, `authstack-callback--error` | Working, and the exchange failed. Each holds its text in a bare `<span>` |
 | `authstack-callback--refused`, `authstack-callback--failed` | A refusal code and any other failure code, so the two can be styled apart |
 | `authstack-callback__message` | The wording for the code |
+| `authstack-callback__reference` | The attempt's reference, under the wording, on `provider_setup_error` when the backend added one |
 | `authstack-callback__provider`, `authstack-callback__provider--retry` | The retry, when the person can act on a refusal: a button that restarts sign-in with the same provider. It carries `authstack-sign-in__btn` as well, and its text is in an `authstack-sign-in__label` span, so styles for your sign-in buttons apply |
 | `authstack-callback__back` | The link back, to `redirects.signedOut` or `/` |
 

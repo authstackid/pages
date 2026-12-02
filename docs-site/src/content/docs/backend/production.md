@@ -9,7 +9,7 @@ The in-memory store forgets every user and session on a restart, and
 each instance has its own. Choose a store that keeps them; see
 [Storage](/docs/backend/storage/). Each needs something of you:
 
-- **DynamoDB:** the eight tables, and time to live on five of them; see
+- **DynamoDB:** the nine tables, and time to live on five of them; see
   [DynamoDB](/docs/backend/storage/dynamodb/).
 - **EF Core:** the schema, made with migrations in a shared database, and
   a scheduled delete of expired rows; see
@@ -86,6 +86,7 @@ process:
 | Warning | `[refresh] 401 reason=session_rotated_replayed` | An old refresh cookie came back after the grace period, and the user's sessions were revoked as stolen |
 | Warning | `Provider identity changed for user` | A verified address arrived from a different provider account than before |
 | Warning | `Stats counter update failed`, `Audit log write failed` | The statistics or audit store could not be written; sign-in went on |
+| Warning | `Could not record the start of a SAML sign-in`, `Could not record the answer to a SAML sign-in` | The SAML attempts store could not be written, such as a DynamoDB table not created; sign-in went on, unrecorded |
 
 ## Before you go live
 

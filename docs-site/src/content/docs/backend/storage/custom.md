@@ -35,13 +35,15 @@ records back.
 | `IAuthStackChallengeStore` | Passkey challenges | Passkeys |
 | `IAuthStackStatsStore` | The dashboard's counters | Optional |
 | `IAuthStackAuditStore` | Admin actions against a user | Optional |
+| `IAuthStackSamlAttemptStore` | Each SAML provider's last 200 sign-in attempts | Optional; the admin area's SAML page |
 | `IAuthStackUserReindex` | Fixing rows an index can't see | Optional; only a store whose newest-first listing depends on an index some rows lack |
 
 The two query interfaces are part of every built-in user and session
 store. Turning on the admin area without them stops the app at startup,
-with a message that names the missing one. Statistics and audit have
-default no-op implementations: a store that does not provide them leaves
-the admin area without counters and activity, and nothing else.
+with a message that names the missing one. Statistics, audit and SAML
+attempts have default no-op implementations: a store that does not provide
+them leaves the admin area without counters, activity and attempts, and
+nothing else.
 
 ## Atomic steps
 
@@ -59,6 +61,8 @@ requests can both read before either writes.
 | `IAuthStackMagicLinkStore.ConsumeAsync`, `IAuthStackChallengeStore.ConsumeAsync` | Gets the token or challenge; the other gets `null` |
 | `IAuthStackMagicLinkStore.TryCountSendAsync` | Is counted while the address is under its limit; past it, every request gets `false` |
 | `IAuthStackCredentialStore.CreateAsync` | Stores the credential; any other with the same id throws |
+| `IAuthStackSamlAttemptStore.NextSlotAsync` | Moves the provider's counter on and gets its own slot: two calls never get the same one until the counter has gone round |
+| `IAuthStackSamlAttemptStore.AnswerAsync` | Puts its answer on the attempt and gets `true`, only while the slot holds that attempt and it has no answer; the other gets `false` |
 
 ## Users
 
@@ -174,3 +178,16 @@ A state store keeps three records, beside the PKCE verifier, which is a string:
   first, 50 at most by default.
 - A write that fails in either is logged, and the sign-in or the admin
   action that made it goes on.
+
+## SAML attempts
+
+- `IAuthStackSamlAttemptStore.NextSlotAsync` moves the provider's counter
+  on by one and returns it modulo `SamlAttemptRing.Size`: a slot from 0 to
+  199. The attempt's id carries that slot, and is found by it again.
+- `WriteAsync` replaces whatever the slot held, and `GetAsync` returns
+  `null` for an empty slot.
+- `AnswerAsync` puts the answer on the attempt only while the slot still
+  holds that attempt's id and it has no answer, in one atomic step (see
+  [Atomic steps](#atomic-steps)).
+- `ListAsync` returns a provider's attempts in any order.
+- A write that fails is logged, and the sign-in goes on.
