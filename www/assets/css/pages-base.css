@@ -573,7 +573,9 @@ footer { background: var(--bg-chrome); border-top: 1px solid var(--border); }
     color: var(--text-muted);
     line-height: 1.6;
 }
-.faq-a a { color: var(--brand-text); }
+/* Underlined: the brand colour alone is too close to the answer's text to mark a link (axe's
+   link-in-text-block). */
+.faq-a a { color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── 404 page ── */
 .fourohfour { font-size: 1.5rem; font-weight: 600; color: var(--text); line-height: 1; }

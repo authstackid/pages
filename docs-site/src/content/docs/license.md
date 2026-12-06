@@ -9,29 +9,35 @@ differ, it wins. For prices, see [Pricing](/pricing/).
 
 ## The tiers, in short
 
-There are three: **Community**, which is free, **Professional** and **Enterprise**. Which one applies depends on the
-annual gross revenue of the organisation using AuthStack, and the license is per **Production App**, so one license
-covers one app however many servers it runs on. Individuals, open-source projects under an OSI-approved license and
-non-profits qualify for Community whatever their revenue.
+There are three: **Community**, which is free, **Professional** and **Enterprise**. The license is for the
+**organization**: one license covers everything it builds and runs with AuthStack, every app, server, environment and
+developer, and the people and businesses that sign in to its apps need none of their own. Which tier applies depends on
+the organization's revenue in its last tax year, or its group's: Community under USD 1M, Professional from USD 1M to
+USD 10M, Enterprise above. Personal use is free, and so are schools and non-profits under USD 10M.
 
 Every tier gets the same library, the same sign-in methods and the same security defaults, and the admin area is
 included in all of them. The tier changes the terms of use, not what the code does.
 
-AuthStack is for authenticating **your own application's users**. Building a service that provides sign-in to other
-people's applications is outside every tier. Read the LICENSE for the definitions of a Production App, the revenue
-thresholds and what happens when a threshold is crossed.
+No license covers offering others a product that competes with AuthStack, such as a sign-in service or identity
+provider for the users of apps its own customers build or run, unless a separate agreement allows it. A product where
+sign-in is part of a larger job, such as a website builder or business software, doesn't compete. Read the LICENSE for
+who counts as an organization, the revenue limits and what happens when a limit is crossed.
 
 ## Using it without a license key
 
-The LICENSE allows use without a valid license key ("Unregistered Use") for **evaluation and local testing**. It is not
-a license for production, and it carries an attribution requirement that may not be suppressed, removed or hidden:
+Everything works without a key: every sign-in method, at once, with no time limit. The LICENSE allows that for
+**evaluation**, development and testing, and for personal sites and apps. An organization's **production** use needs a
+valid key, at every tier: the free Community key, or the key of a paid license. Without one, AuthStack marks itself,
+and that attribution may not be altered, removed or hidden:
 
 - A visible "Powered by" attribution notice in the AuthStack web components, described below.
 - An `X-AuthStack` response header on the backend's responses, `unregistered` without a key, `ok` with a valid one and
   `expired` with an expired one.
 
-A valid license key lifts both. The LICENSE also limits unregistered use to one active authentication provider, and
-describes how Community keys are obtained. That limit is a term of the license: the backend does not enforce it.
+A valid license key removes both.
+
+A sign-in screen of your own, in place of the web components, has no notice to show, and the LICENSE allows that. So
+does a proxy or CDN that drops response headers as part of what it normally does.
 
 ## Setting the license key
 
