@@ -22,8 +22,7 @@ No license covers offering others a product that competes with AuthStack, such a
 provider for the users of apps its own customers build or run, or a backend platform whose customers' apps call it to
 sign their users in, unless a separate agreement allows it. A product where sign-in is part of a larger job and
 customers build their sites in it, such as a website builder, doesn't compete, and neither does business software.
-Read the LICENSE for
-who counts as an organization, the revenue limits and what happens when a limit is crossed.
+Read the LICENSE for who counts as an organization, the revenue limits and what happens when a limit is crossed.
 
 ## Using it without a license key
 
