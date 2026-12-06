@@ -1,0 +1,176 @@
+---
+title: SAML
+description: "SAML 2.0 lets people sign in to business software with their work account from Okta or Entra ID. How a sign-in works, when you need it, and what it takes."
+head:
+    - tag: title
+      content: "SAML single sign-on: how it works and when you need it"
+    - tag: meta
+      attrs:
+          property: og:title
+          content: "SAML single sign-on: how it works and when you need it"
+---
+
+import SequenceDiagram from '../../../components/sequence-diagram.astro';
+
+SAML 2.0, the Security Assertion Markup Language, is how most companies'
+people sign in to the business software the company buys. The company
+runs an **identity provider** (IdP), such as Okta, Microsoft Entra ID or
+Google Workspace, which holds every employee's account. Your app is the
+**service provider** (SP), and it trusts the IdP to say who someone is.
+SAML dates from 2005 and its messages are XML, and it is still what a
+company's IT asks for by name.
+
+[All sign-in methods](/guides/sign-in-methods/) compares it with OAuth,
+OIDC, magic links and passkeys.
+
+## When you need it
+
+- **You sell to companies.** Their IT wants every account in one place: a
+  new hire gets access through the IdP, and someone who leaves loses
+  access to every app at once when their IdP account is turned off.
+- **A customer's security review asks for single sign-on.** It is a line
+  on most security questionnaires and procurement checklists, and SAML is
+  the form every enterprise IdP supports. Most IdPs also speak OIDC, which
+  does the same job in JSON, and some customers take either.
+- **Not for an app for the public.** A person on their own has no IdP.
+  They sign in with Google, a magic link or a passkey.
+
+## How it differs from OIDC
+
+| Compared | OpenID Connect | SAML 2.0 |
+|---|---|---|
+| Format | JSON, and a signed JWT | XML, signed with XML Signature |
+| The answer | An ID token, fetched server to server with a code | An assertion, posted through the browser |
+| Setup | A discovery URL | Metadata exchanged both ways: entity ids, URLs, certificates |
+| Providers | Google, Microsoft, Okta, most modern IdPs | Okta, Entra ID, Google Workspace, ADFS, every enterprise IdP |
+| Who sets it up | You, once for each provider | Each customer's IT admin and you, once for each customer |
+
+## The sign-in, step by step
+
+The sign-in below starts in your app (SP-initiated), and its answer comes
+back through the browser.
+
+<SequenceDiagram
+    name="SAML sign-in, step by step"
+    lanes={[
+        { id: 'app', label: 'Your app', detail: 'the service provider' },
+        { id: 'browser', label: 'Browser', detail: 'the person' },
+        { id: 'idp', label: 'Identity provider', detail: 'Okta, Entra ID' },
+    ]}
+    steps={[
+        { from: 'browser', to: 'app', text: 'Sign in with SSO: work address' },
+        { at: 'app', text: 'Pick the IdP by email domain' },
+        { from: 'app', to: 'browser', text: 'Redirect with an AuthnRequest' },
+        { from: 'browser', to: 'idp', text: 'AuthnRequest' },
+        { at: 'idp', text: 'The person signs in at work' },
+        { from: 'idp', to: 'browser', text: 'A form with the signed response' },
+        { from: 'browser', to: 'app', text: 'POST the response to the ACS URL' },
+        { at: 'app', text: 'Check the signature, audience,\nrequest id and times' },
+        { from: 'app', to: 'browser', text: 'Session cookie' },
+    ]}
+/>
+
+1. The person chooses to sign in with their company account, often by
+   typing their work address.
+2. The app picks the company's IdP, from the address's domain, or from a
+   button for that customer.
+3. The app redirects the browser to the IdP's sign-in URL with an
+   **AuthnRequest**: a small XML message, compressed into the URL, with an
+   id, that names your app as the one asking.
+4. The browser opens the IdP's page.
+5. The person signs in there with whatever the company requires: a
+   password, a second factor, a passkey. Often they are signed in already,
+   and nothing is asked.
+6. The IdP answers with a page that holds a form with the **SAML
+   response**: XML with an assertion that names the person, signed with
+   the IdP's key.
+7. The page submits the form, so the browser posts the response to your
+   app's Assertion Consumer Service (ACS) URL.
+8. The app checks the response and reads the person from it: a NameID,
+   and attributes such as the email address and name.
+9. The app starts its own session.
+
+There is no server-to-server step. The whole answer passes through the
+browser, so its signature is all that stops someone from editing who
+they are.
+
+Many IdPs also show a dashboard of the company's apps. A click on a tile
+there posts a response the app never asked for (IdP-initiated). It skips
+steps 1 to 4, so the app can't tie the response to a request it made
+from this browser.
+
+## What building it takes
+
+- **Checking the signature is where SAML breaks.** A signature covers one
+  element, and the app has to read exactly that element. A signature
+  wrapping attack adds a second assertion, or moves the signed one, so a
+  valid signature covers a decoy while the app reads the attacker's.
+  Check that the signature's reference is the element you read, and that
+  the response holds exactly one assertion. Widely used SAML libraries
+  had bugs of this kind as late as 2024 and 2025, so use a maintained one
+  and keep it up to date.
+- **Safe XML.** Read the XML with DTDs off, so a response can't make the
+  parser fetch a URL or read a local file (XML external entities).
+- **Strong signatures and rotating certificates.** Refuse SHA-1. The IdP
+  signs with a certificate that expires, and its replacement has to reach
+  your app before the old one stops, or the whole company fails to sign
+  in on the day it changes. Reading the certificates from the IdP's
+  metadata URL takes the new one when the IdP publishes it.
+- **The checks around the signature.** The audience is your entity id,
+  the destination and recipient are your ACS URL, and the issuer is the
+  IdP you trust. `InResponseTo` names a request you sent, which is
+  accepted once, so a response can't be replayed. `NotBefore` and
+  `NotOnOrAfter` allow a little leeway for clocks: a server whose clock
+  drifts fails every sign-in.
+- **Responses nobody asked for.** A tile's response can be posted from
+  another browser, to sign a victim in to the attacker's account (login
+  CSRF). Refuse it, or restart the sign-in from your app when one arrives,
+  so it goes through steps 3 to 7 like any other.
+- **Which addresses each IdP may vouch for.** One customer's IdP must not
+  sign in people at another company's domain. Tie each IdP to the email
+  domains its company owns.
+- **A NameID that lasts.** A transient NameID is new at every sign-in.
+  Take a persistent one, or the email attribute.
+- **One setup for each customer.** Each customer has their own IdP,
+  entity id, certificate and IT admin. They need your entity id, ACS URL
+  and metadata, and you need theirs. Mistakes are common, and the person
+  who sees the error is rarely the one who can fix it, so the error has to
+  say which check failed: the audience, the certificate or the clock.
+
+## What AuthStack does, and what is yours
+
+AuthStack signs people in through any SAML 2.0 IdP, Okta and Entra ID
+among them. Each IdP is an entry in the settings, or a provider added in
+its admin area, which takes effect without a redeploy:
+
+- a signature over the response or the assertion, with SHA-256 or
+  stronger, by a certificate you configured or the IdP's metadata names;
+  the signed element is the one read, the response holds exactly one
+  assertion, and the XML is read with DTDs prohibited
+- the request's id taken once, and tied to a cookie in the browser that
+  started
+- a tile's response restarted as a sign-in from your app, so it gets the
+  same checks
+- the audience, destination, recipient and times checked, with 2 minutes
+  of leeway
+- each IdP limited to the email domains you list for it, and sign-in by
+  work address, whose domain picks the IdP
+- a setup mistake shown to the IT admin as the check that failed, and,
+  with the admin area on, a record of each attempt that names the side to
+  fix
+
+An encrypted assertion is refused, so the IdP sends it signed and
+unencrypted, over HTTPS.
+
+Yours: each customer's IdP setup, with their IT admin, from the values
+the admin area shows for it, and choosing which customers get it.
+
+## In the docs
+
+- [SAML single sign-on](/docs/saml/): the settings, Okta and Entra ID step
+  by step, and [email domains](/docs/saml/#email-domains)
+- [Finding the misconfigured side](/docs/saml/#finding-the-misconfigured-side):
+  the record of attempts
+- [Auth flow](/docs/concepts/auth-flow/#saml-single-sign-on): a SAML
+  sign-in in AuthStack, step by step
+- [Security](/docs/concepts/security/#saml): what each protection stops

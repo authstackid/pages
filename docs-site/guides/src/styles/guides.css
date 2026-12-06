@@ -1,0 +1,6 @@
+/* With no sidebar the text would run the full width of the page, which is too long a line to read: a column of
+   about 90 characters, and Starlight puts it in the middle. Starlight sets a page without a sidebar to 67.5rem with
+   `html:not([data-has-sidebar])`, so this must outweigh it. */
+:root:not([data-has-sidebar]) {
+    --sl-content-width: 46rem;
+}

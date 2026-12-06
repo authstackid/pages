@@ -1,0 +1,222 @@
+---
+title: OAuth and OIDC
+description: "OAuth 2.0 lets an app use an API for a person, and OpenID Connect adds who the person is. The sign-in step by step, and what building it safely takes."
+head:
+    - tag: title
+      content: "OAuth vs OIDC: what each does and how sign-in works"
+    - tag: meta
+      attrs:
+          property: og:title
+          content: "OAuth vs OIDC: what each does and how sign-in works"
+---
+
+import SequenceDiagram from '../../../components/sequence-diagram.astro';
+
+OAuth 2.0 and OpenID Connect (OIDC) are behind most "Sign in with Google"
+buttons. OAuth was made for one job: letting an app use an API for a
+person without the person's password. OIDC is a layer on top of it that
+adds what sign-in needs: a signed statement of who the person is.
+
+[All sign-in methods](/guides/sign-in-methods/) compares them with SAML,
+magic links and passkeys.
+
+## OAuth: access, not identity
+
+Before OAuth, an app that wanted to read your calendar asked for your
+Google password. OAuth puts a token in its place. The person approves the
+app at the provider, and the app gets an **access token** that opens only
+what the person approved (the scopes), for a limited time.
+
+The access token is for the provider's API. It doesn't say who the person
+is, and the app isn't meant to read it: to many providers it is a string
+with no meaning outside their servers. An app that signs people in with
+OAuth alone calls the provider's API with the token and asks whose it is,
+such as GitHub's `/user`. That works, but each provider has its own API
+and its own answer, and nothing standard says whether the email address
+in it was ever checked.
+
+## OIDC: identity on top
+
+OpenID Connect makes that last step standard. The flow is OAuth's, with
+the `openid` scope, and the provider returns an **ID token** beside the
+access token. The ID token is a JSON Web Token (JWT) the provider signs,
+and it names:
+
+- the person, as an id that never changes (`sub`)
+- the provider that issued it (`iss`) and the app it was issued to (`aud`)
+- when it expires (`exp`)
+- with the `email` scope, the address and whether the provider checked it
+  (`email`, `email_verified`)
+
+The app checks the signature with the provider's published keys and reads
+the person from the token, with no further call. OIDC also makes setup
+standard: one address, `/.well-known/openid-configuration`, lists a
+provider's endpoints and keys, so one implementation works with every
+OIDC provider.
+
+| Compared | OAuth 2.0 | OpenID Connect |
+|---|---|---|
+| Answers | What may this app do at the API? | Who is this person? |
+| What the app gets | An access token, for the API | An ID token, for the app, and an access token |
+| Who the person is | From the provider's own API | `sub` and the email claims in the ID token |
+| Setup | Each provider's own endpoints | A discovery document and published keys |
+| Examples | GitHub | Google, Microsoft, Okta, Entra ID, Keycloak |
+
+## The sign-in, step by step
+
+Both use the authorization code flow with PKCE: the provider hands the
+browser a short-lived code, and the app trades it for tokens directly.
+
+<SequenceDiagram
+    name="OAuth and OIDC sign-in, step by step"
+    lanes={[
+        { id: 'app', label: 'Your app', detail: 'the backend' },
+        { id: 'browser', label: 'Browser', detail: 'the person' },
+        { id: 'provider', label: 'Provider', detail: 'Google, GitHub, Okta' },
+    ]}
+    steps={[
+        { from: 'browser', to: 'app', text: 'Click "Sign in with Google"' },
+        { from: 'app', to: 'browser', text: 'Redirect to the provider:\nstate, PKCE challenge, nonce' },
+        { from: 'browser', to: 'provider', text: 'Authorization request' },
+        { at: 'provider', text: 'The person signs in and approves' },
+        { from: 'provider', to: 'browser', text: 'Redirect back: code and state' },
+        { from: 'browser', to: 'app', text: 'Callback: code and state' },
+        { from: 'app', to: 'provider', text: 'Code, PKCE verifier, client secret', direct: true },
+        { from: 'provider', to: 'app', text: 'Access token, ID token', reply: true, direct: true },
+        { at: 'app', text: 'Check the ID token,\nfind or create the account' },
+        { from: 'app', to: 'browser', text: 'Session cookie' },
+    ]}
+/>
+
+1. The person clicks the provider's button in your app.
+2. The app redirects the browser to the provider's authorization page with
+   its client id, the redirect URI registered with the provider, the
+   scopes (`openid email profile` for OIDC), and three values it makes for
+   this sign-in: a random `state`, a PKCE code challenge and, for OIDC, a
+   `nonce`. It keeps them where the callback will find them, tied to this
+   browser.
+3. The browser opens the provider's page.
+4. The person signs in there, however the provider asks, and approves the
+   app the first time. The app never sees their password.
+5. The provider redirects the browser back to the redirect URI with a
+   one-time `code` and the `state`.
+6. The browser brings both to the app, which checks that the `state` is
+   the one it made for this browser.
+7. The app sends the code to the provider's token endpoint, server to
+   server, with the PKCE verifier and its client secret.
+8. The provider checks all three and answers with an access token and, for
+   OIDC, an ID token.
+9. The app checks the ID token and finds the person's account, or creates
+   one. With OAuth alone, it asks the provider's API who the person is
+   instead.
+10. The app starts its own session, usually a cookie. The provider's
+    tokens have done their job.
+
+Steps 2 to 6 pass through the browser, where a URL can be read, logged or
+changed, so nothing there is trusted on its own. The code is worth
+nothing without the verifier and the secret, which only step 7 carries,
+and that step doesn't touch the browser.
+
+## What building it takes
+
+Each point below answers an attack that has been used on real sign-ins.
+
+- **`state`, so the callback belongs to this browser.** Without it, an
+  attacker can send a victim the callback of the attacker's own sign-in.
+  The victim ends up signed in to the attacker's account, and what they
+  save there goes to the attacker (login CSRF). The `state` is random,
+  tied to the browser that started, by a cookie, and accepted once.
+- **PKCE, so a stolen code is useless.** The code travels through the
+  browser, and can leak through history, a log, a malicious extension or
+  another app that claims the redirect URI. With PKCE (RFC 7636) the app
+  sends a hash of a random verifier in step 2 and the verifier itself in
+  step 7, so only the app that started the sign-in can redeem the code.
+  It is required for apps that can't keep a secret, such as single-page
+  apps, mobile apps and browser extensions, and the OAuth security best
+  practice (RFC 9700) asks for it in every app.
+- **Every check on the ID token.** The signature, with the key the
+  provider publishes for the token's `kid`: providers rotate their keys,
+  so cache them, and fetch again when a token names one you don't have.
+  `iss` is the provider. `aud` is your client id, since a token issued to
+  another app must not sign anyone in to yours. `exp` hasn't passed, with
+  a minute or so of leeway for clocks. `nonce` is the one from step 2, so
+  an old token can't be replayed.
+- **An email address the provider checked.** Matching accounts by address
+  is only safe when the provider proved it, and `email_verified` says so
+  for most OIDC providers. Not all of them mean the same by it. In
+  Microsoft Entra ID the `email` claim is a value a tenant's admin can
+  set, and apps that trusted it have been signed in to as someone else.
+  With OAuth alone, the app asks the provider's API, such as GitHub's list
+  of the person's verified addresses.
+- **Exact redirect URIs.** Register the full callback URI with the
+  provider, with no wildcard: a looser match lets a code go somewhere
+  else. On your side, check where the person goes after sign-in, such as
+  a `returnTo` parameter, or the sign-in becomes an open redirect.
+- **No tokens in URLs.** The implicit flow, which returned tokens in the
+  URL, is deprecated: URLs end up in history, logs and `Referer` headers.
+  After the callback, keep your own tokens in cookies and response bodies.
+- **One integration for each provider.** Each has its own app
+  registration, client secret, scopes and quirks: GitHub has no OIDC for
+  sign-in, and Microsoft splits accounts into tenants. Client secrets
+  expire on some providers and have to be replaced in time.
+
+## Browser extensions
+
+A browser extension can sign in with the same providers, but the answer
+can't come back to a page of your app. Browsers give extensions a
+sign-in window of their own, `chrome.identity.launchWebAuthFlow` in
+Chrome and `browser.identity.launchWebAuthFlow` in Firefox. It opens the
+sign-in and hands the final redirect to the extension, at an address
+that belongs to it, such as `https://<extension-id>.chromiumapp.org/`.
+
+Two things change:
+
+- **The extension keeps no secret.** Its code is on every user's machine,
+  so it is a public client. It runs the sign-in through your backend,
+  which holds the client secret and talks to the provider, and only the
+  result comes back to the extension.
+- **The result must reach only your extension.** Anyone can send a
+  signed-in person a link that starts a sign-in, and a provider signs a
+  returning person in without asking again, so whoever made the link must
+  not be able to collect what comes back. Two checks together stop it.
+  The result goes only to a redirect URI you listed, which is your
+  extension's, inside the person's own browser. And it is redeemed only
+  with a PKCE verifier the extension made and never sent, so a copy of
+  the result is useless on its own.
+
+## What AuthStack does, and what is yours
+
+AuthStack runs this flow for Google, GitHub, Microsoft and any OIDC
+provider with discovery, from a few lines of settings for each:
+
+- PKCE with S256 on every authorization request, a signed `state` that is
+  valid for 5 minutes, accepted once and tied to a cookie in the browser
+  that started, and the OIDC `nonce` checked against the ID token
+- the ID token checked against the provider's published keys, which it
+  fetches again when they rotate
+- a provider either returns a verified address or the sign-in fails:
+  `email_verified` for Google and other OIDC providers, GitHub's API for
+  GitHub, and for Microsoft the proof you choose to accept
+- the callback address built from your configured backend URL, never from
+  the request's `Host` header
+- no token in a URL: the browser comes back with a one-time nonce in the
+  URL fragment, which the frontend redeems with a request of its own
+- browser extensions signed in through the same providers, with
+  `launchWebAuthFlow`, PKCE and the redirect URIs you list
+
+Yours: registering an app with each provider and keeping its client
+secret out of your repository, choosing which providers to offer, and
+deciding what a signed-in person may do.
+
+## In the docs
+
+- [Providers](/docs/providers/): Google, GitHub, Microsoft and any OIDC
+  provider, and
+  [how each proves the address](/docs/providers/#email-verification)
+- [Auth flow](/docs/concepts/auth-flow/#oauth-and-oidc-sign-in): an OAuth
+  or OIDC sign-in in AuthStack, step by step, and
+  [browser extensions](/docs/concepts/auth-flow/#browser-extensions)
+- [Setup](/docs/backend/setup/#browser-extensions): the settings for
+  browser extensions
+- [Security](/docs/concepts/security/#oauth-and-oidc): what each
+  protection stops

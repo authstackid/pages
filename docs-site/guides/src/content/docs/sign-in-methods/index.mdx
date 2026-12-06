@@ -1,0 +1,108 @@
+---
+title: Sign-in methods
+description: "How OAuth, OIDC, SAML, magic links and passkeys sign people in, how they differ, and which ones a web app needs, with a page on each method."
+head:
+    - tag: title
+      content: OAuth, OIDC, SAML, magic links and passkeys compared
+    - tag: meta
+      attrs:
+          property: og:title
+          content: OAuth, OIDC, SAML, magic links and passkeys compared
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+A web app can sign people in without keeping a password of its own. Five
+methods do most of that work today: OAuth, OpenID Connect (OIDC), SAML,
+magic links and passkeys. They answer the same question, who is this
+person, but each takes the answer from somewhere else: a provider such as
+Google, a company's identity provider, the person's mailbox, or a key on
+their device.
+
+This page sets them side by side. Each has a page of its own with the
+sign-in step by step and what it takes to build it.
+
+<CardGrid>
+    <LinkCard title="OAuth and OIDC" description="Sign in with Google, Microsoft or GitHub: access to an API, and who the person is." href="/guides/sign-in-methods/oauth-oidc/" />
+    <LinkCard title="SAML" description="Single sign-on with a company's identity provider, such as Okta or Entra ID." href="/guides/sign-in-methods/saml/" />
+    <LinkCard title="Magic links" description="Sign in from a link sent by email: no password, and the address is proven." href="/guides/sign-in-methods/magic-links/" />
+    <LinkCard title="Passkeys" description="Sign in with a key on the device and a fingerprint, face or PIN." href="/guides/sign-in-methods/passkeys/" />
+</CardGrid>
+
+## At a glance
+
+| Method | Who vouches for the person | The person needs | Made for |
+|---|---|---|---|
+| OAuth 2.0 | The provider's API, asked with an access token | An account at the provider | Letting an app use an API for a person; sign-in where a provider has no OIDC, such as GitHub |
+| OpenID Connect | The provider, in a signed ID token | An account at the provider | Sign-in with Google, Microsoft or a company's identity provider |
+| SAML 2.0 | The company's identity provider, in a signed XML assertion | A work account | Employees signing in to the business software their company buys |
+| Magic link | The mailbox the link was sent to | An email address | Sign-in with nothing to remember, and a first sign-in that proves an address |
+| Passkey | A key on the person's device, unlocked with a fingerprint, face or PIN | A device or passkey manager that holds it | Fast sign-in that can't be phished, once the person has an account |
+
+## How they relate
+
+- **OIDC is OAuth with identity on top.** The redirects are the same, and
+  the provider adds an ID token that says who the person is. Most "Sign in
+  with …" buttons are OIDC. OAuth alone grants access to an API and leaves
+  the app to ask that API who the person is.
+- **SAML does OIDC's job for companies.** It is older, its messages are
+  XML, and every enterprise identity provider supports it. Okta, Entra ID
+  and Google Workspace speak both, and business customers often ask for
+  SAML by name.
+- **Magic links and passkeys need no outside provider.** The app signs the
+  person in itself. A magic link proves the person reads the mailbox; a
+  passkey proves the device holds the key that was added to the account
+  earlier.
+- **OAuth, OIDC and SAML send the person away and back.** The browser goes
+  to the provider and returns with an answer. A magic link goes through
+  the mailbox, and a passkey stays on the page.
+
+## Which ones an app needs
+
+- **An app for the public.** OIDC for Google and Microsoft accounts, and
+  GitHub's OAuth if your users are developers. A magic link for everyone
+  who would rather not use those. Passkeys, so people come back without
+  either.
+- **Software sold to companies.** The same, plus SAML, configured for each
+  customer, and often OIDC for the same customers. A company's IT wants
+  its people's accounts to start and end in its own identity provider: a
+  new hire gets access there, and someone who leaves loses it everywhere
+  at once. Security questionnaires ask for single sign-on by name.
+- **A tool for your own company.** OIDC or SAML with your company's
+  identity provider, and nothing else.
+- **Passkeys, never alone.** A passkey is added to an account that already
+  exists. The person needs another way in for their first sign-in, for a
+  new device without their passkeys, and for the day they lose them.
+
+## More than one method
+
+When a person can sign in several ways, the app decides whether a Google
+sign-in and a magic link for the same address are one account. People
+expect them to be, and matching on the email address does it. That is
+only safe when every method proves the address. A provider that passes on
+an address nobody checked lets anyone who types that address there sign
+in as its owner. So a method that can't prove the address must not match
+an account by it, or must not be offered.
+
+## What AuthStack does, and what is yours
+
+AuthStack is sign-in for ASP.NET Core backends and web frontends. It runs
+all five methods from configuration, and each one ends in the same
+session. The email address is the identity: a proven address is one
+account whichever method it came by, and a provider that can't prove the
+address fails the sign-in, with nothing created.
+
+What a signed-in person may do is yours: AuthStack says who they are.
+So are a rate limit per client in front of the sign-in routes, HTTPS, and
+keeping the providers' secrets out of the files you commit.
+
+## In the docs
+
+- [Introduction](/docs/start/introduction/): the ways to sign in, and what
+  else AuthStack does
+- [Auth flow](/docs/concepts/auth-flow/): each method in AuthStack, from
+  the sign-in button to the session
+- [Providers](/docs/providers/): the settings for each method, and how
+  each one proves the email address
+- [Security](/docs/concepts/security/): what each protection stops, and
+  what AuthStack leaves to you

@@ -1,0 +1,261 @@
+---
+/**
+ * A sequence diagram as inline SVG: a column for each party, and a row for each step, numbered as the list of steps
+ * under it on the page is. It is drawn from the props at build time, in the site's colour tokens, so it follows the light
+ * and dark themes with no script and no other package. The list on the page is the diagram's text, so the SVG is one
+ * image with a name. A step's text takes `\n` for a second line; keep a line to about 34 characters between neighbouring
+ * columns, or it runs past them.
+ */
+
+interface Lane
+{
+    id: string;
+    label: string;
+    detail?: string;
+}
+
+interface Message
+{
+    from: string;
+    to: string;
+    text: string;
+    /** An answer to the step before: a dashed arrow. */
+    reply?: boolean;
+    /** A call from server to server, past the browser: drawn in the accent colour. */
+    direct?: boolean;
+}
+
+interface Note
+{
+    at: string;
+    text: string;
+}
+
+type Step = Message | Note;
+
+interface Props
+{
+    /** The diagram's accessible name, such as "OAuth sign-in, step by step". */
+    name: string;
+    lanes: Lane[];
+    steps: Step[];
+}
+
+const { name, lanes, steps } = Astro.props;
+
+const WIDTH = 740;
+const GUTTER = 44;
+const FIRST_LANE = 140;
+const LAST_LANE = WIDTH - 104;
+const LINE = 16;
+const CHAR = 6.9;
+const HEADER_TOP = 12;
+const headerHeight = lanes.some((lane) => lane.detail) ? 52 : 36;
+const headerBottom = HEADER_TOP + headerHeight;
+
+const spacing = lanes.length > 1 ? (LAST_LANE - FIRST_LANE) / (lanes.length - 1) : 0;
+const laneX = new Map(lanes.map((lane, i) => [lane.id, FIRST_LANE + i * spacing]));
+const boxWidth = Math.min(200, spacing - 20);
+
+function xOf(id: string): number
+{
+    const x = laneX.get(id);
+    if (x === undefined) throw new Error(`Sequence diagram "${name}": no lane "${id}"`);
+    return x;
+}
+
+const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let top = headerBottom + 20;
+
+const rows = steps.map((step, i) =>
+{
+    const lines = step.text.split('\n');
+    const number = i + 1;
+    if ('at' in step)
+    {
+        const width = Math.max(...lines.map((line) => line.length)) * CHAR + 24;
+        const x = Math.min(Math.max(xOf(step.at) - width / 2, GUTTER), WIDTH - 8 - width);
+        const height = lines.length * LINE + 12;
+        const row = { kind: 'note' as const, number, lines, x, y: top + 2, width, height, cy: top + 2 + height / 2 };
+        top += height + 16;
+        return row;
+    }
+    const from = xOf(step.from);
+    const to = xOf(step.to);
+    const toward = Math.sign(to - from);
+    const arrowY = top + lines.length * LINE + 10;
+    const row = {
+        kind: 'message' as const,
+        number,
+        lines,
+        x1: from + 2 * toward,
+        x2: to - 2 * toward,
+        labelX: (from + to) / 2,
+        labelY: top + 12,
+        cy: arrowY,
+        reply: step.reply === true,
+        direct: step.direct === true,
+    };
+    top += lines.length * LINE + 26;
+    return row;
+});
+
+const height = top + 8;
+const hasReply = rows.some((row) => row.kind === 'message' && row.reply);
+const hasDirect = rows.some((row) => row.kind === 'message' && row.direct);
+const legend = [
+    'Solid arrows are requests and redirects.',
+    hasReply && 'Dashed arrows are answers.',
+    hasDirect && 'Blue arrows go from server to server, not through the browser.',
+].filter(Boolean).join(' ');
+---
+
+<figure class="sequence not-content">
+    <div class="scroller" tabindex="0">
+        <svg viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label={name}>
+            <defs>
+                <marker id={`${id}-head`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path class="head" d="M0,0 L10,5 L0,10 z" />
+                </marker>
+                <marker id={`${id}-head-direct`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path class="head direct" d="M0,0 L10,5 L0,10 z" />
+                </marker>
+            </defs>
+
+            {lanes.map((lane) => (
+                <g>
+                    <line class="lifeline" x1={xOf(lane.id)} y1={headerBottom} x2={xOf(lane.id)} y2={height - 8} />
+                    <rect class="lane-box" x={xOf(lane.id) - boxWidth / 2} y={HEADER_TOP} width={boxWidth} height={headerHeight} rx="4" />
+                    <text class="lane-label" x={xOf(lane.id)} y={HEADER_TOP + (lane.detail ? 22 : 23)} text-anchor="middle">{lane.label}</text>
+                    {lane.detail && (
+                        <text class="lane-detail" x={xOf(lane.id)} y={HEADER_TOP + 40} text-anchor="middle">{lane.detail}</text>
+                    )}
+                </g>
+            ))}
+
+            {rows.map((row) => (
+                <g>
+                    <circle class="step-circle" cx="22" cy={row.cy} r="10" />
+                    <text class="step-number" x="22" y={row.cy + 4} text-anchor="middle">{row.number}</text>
+                    {row.kind === 'note' ? (
+                        <>
+                            <rect class="note-box" x={row.x} y={row.y} width={row.width} height={row.height} rx="4" />
+                            {row.lines.map((line, k) => (
+                                <text class="note-text" x={row.x + row.width / 2} y={row.y + 19 + k * LINE} text-anchor="middle">{line}</text>
+                            ))}
+                        </>
+                    ) : (
+                        <>
+                            <line
+                                class:list={['arrow', { reply: row.reply, direct: row.direct }]}
+                                x1={row.x1}
+                                y1={row.cy}
+                                x2={row.x2}
+                                y2={row.cy}
+                                marker-end={`url(#${id}-head${row.direct ? '-direct' : ''})`}
+                            />
+                            {row.lines.map((line, k) => (
+                                <text class="label" x={row.labelX} y={row.labelY + k * LINE} text-anchor="middle">{line}</text>
+                            ))}
+                        </>
+                    )}
+                </g>
+            ))}
+        </svg>
+    </div>
+    <figcaption>{legend}</figcaption>
+</figure>
+
+<style>
+    /* A panel like a code block or a table: the header's colour and the same hairline. */
+    .sequence {
+        margin-block: 1.5rem;
+        border: 1px solid var(--docs-hairline);
+        border-radius: 1px;
+        background-color: var(--sl-color-bg-nav);
+    }
+    /* Below about 40rem the text would shrink past reading, so the diagram keeps that width and scrolls
+       sideways inside the panel; the scroller takes focus so a keyboard can scroll it too. */
+    .scroller {
+        overflow-x: auto;
+    }
+    .scroller:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: -2px;
+    }
+    svg {
+        display: block;
+        width: 100%;
+        min-width: 40rem;
+        height: auto;
+        font-family: var(--sl-font-system);
+    }
+    .lane-box {
+        fill: var(--sl-color-gray-6);
+        stroke: var(--sl-color-gray-5);
+    }
+    .lane-label {
+        fill: var(--sl-color-white);
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .lane-detail {
+        fill: var(--sl-color-gray-2);
+        font-size: 12px;
+    }
+    .lifeline {
+        stroke: var(--sl-color-gray-4);
+        stroke-dasharray: 3 5;
+    }
+    /* Arrows are marks that carry meaning, so 3:1 at least: gray-2 and accent-high are far past it on
+       the panel in both themes. */
+    .arrow {
+        stroke: var(--sl-color-gray-2);
+        stroke-width: 1.5;
+    }
+    .arrow.reply {
+        stroke-dasharray: 6 4;
+    }
+    .arrow.direct {
+        stroke: var(--sl-color-accent-high);
+    }
+    .head {
+        fill: var(--sl-color-gray-2);
+    }
+    .head.direct {
+        fill: var(--sl-color-accent-high);
+    }
+    /* A step's text sits on a band of the panel's colour, so a lifeline that runs under it is cut
+       rather than struck through. */
+    .label {
+        fill: var(--sl-color-gray-1);
+        font-size: 13px;
+        paint-order: stroke;
+        stroke: var(--sl-color-bg-nav);
+        stroke-width: 6px;
+        stroke-linejoin: round;
+    }
+    .note-box {
+        fill: var(--sl-color-accent-low);
+        stroke: var(--sl-color-accent);
+    }
+    .note-text {
+        fill: var(--sl-color-white);
+        font-size: 13px;
+    }
+    .step-circle {
+        fill: var(--sl-color-bg-nav);
+        stroke: var(--sl-color-gray-3);
+    }
+    .step-number {
+        fill: var(--sl-color-gray-1);
+        font-size: 11px;
+        font-weight: 600;
+    }
+    figcaption {
+        padding: 0.5rem 1rem;
+        border-top: 1px solid var(--docs-hairline);
+        color: var(--sl-color-gray-2);
+        font-size: var(--sl-text-xs);
+    }
+</style>

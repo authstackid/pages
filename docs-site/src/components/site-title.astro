@@ -1,10 +1,16 @@
 ---
 // Replaces Starlight's site title with the lockup the authstack.id header uses: the mark at 24px,
-// the word, then the section label. The lockup goes to the authstack.id home page, as the site's
-// own does, and the label to the docs home, so either is one click from any docs page.
+// the word, then the section labels. The lockup goes to the authstack.id home page, as the site's
+// own does, and each label to its section's home, so the docs and the guides are each one click
+// from any page of either. Both sites use this file (guides/astro.config.mjs names it), and the
+// label of the site it is built into is the current one.
 import mark from '../assets/authstack-mark.svg';
 
-const { siteTitleHref } = Astro.locals.starlightRoute;
+const inGuides = import.meta.env.BASE_URL.startsWith('/guides');
+const sections = [
+    { label: 'Docs', href: '/docs/', current: !inGuides },
+    { label: 'Guides', href: '/guides/', current: inGuides },
+];
 ---
 
 <div class="brand">
@@ -12,7 +18,11 @@ const { siteTitleHref } = Astro.locals.starlightRoute;
         <img src={mark.src} width={mark.width} height={mark.height} alt="" />
         <span class="word" translate="no">AuthStack</span>
     </a>
-    <a href={siteTitleHref} class="label">Docs</a>
+    <div class="sections">
+        {sections.map(({ label, href, current }) => (
+            <a href={href} class="label" aria-current={current ? 'true' : undefined}>{label}</a>
+        ))}
+    </div>
 </div>
 
 <style>
@@ -44,11 +54,17 @@ const { siteTitleHref } = Astro.locals.starlightRoute;
         font-size: 1.125rem;
         line-height: 1;
     }
-    /* Turns the brand blue on hover, like the header's icons, since it is a link. */
-    .label {
+    .sections {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
         padding-inline-start: 1rem;
         border-inline-start: 1px solid var(--sl-color-gray-5);
-        color: var(--sl-color-white);
+    }
+    /* The other section rests in gray-3 (5.9:1 on the dark header, 7.0:1 on the light one), the current
+       one in the header's text colour; both turn the brand blue on hover, like the header's icons. */
+    .label {
+        color: var(--sl-color-gray-3);
         font-size: 0.875rem;
         letter-spacing: 0.08em;
         text-decoration: none;
@@ -56,12 +72,21 @@ const { siteTitleHref } = Astro.locals.starlightRoute;
         white-space: nowrap;
         transition: color 0.15s;
     }
+    .label[aria-current] {
+        color: var(--sl-color-white);
+    }
     .label:hover {
         color: var(--brand-text);
     }
-    /* Below 360px the label would crowd the search button, so it gives way. */
+    /* On a phone the other section gives way first, so the current one stays beside the word and the
+       search button keeps its room; below 360px both do. */
+    @media (max-width: 25.7rem) {
+        .label:not([aria-current]) {
+            display: none;
+        }
+    }
     @media (max-width: 22.49rem) {
-        .label {
+        .sections {
             display: none;
         }
     }
