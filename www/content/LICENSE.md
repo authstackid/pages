@@ -225,13 +225,16 @@ from you counts as the client's own for this section (section 10).
 
 ## 12. Competition
 
-A product competes with the software if either of these is true:
+A product competes with the software if any of these is true:
 
 - you market it as a substitute for the functionality or value of the
-  software; or
-- its main function is to sign in the users of applications or sites that
-  its own users build, run or own, as an identity provider, a single sign-on
-  service or an authentication service does.
+  software;
+- its main function is to sign in the users of applications or sites that its
+  own users build, run or own, as an identity provider, a single sign-on
+  service or an authentication service does; or
+- its users' own applications call it to sign their users in, whether it
+  offers that alone or among other services, as a backend-as-a-service
+  platform does.
 
 A product may compete regardless of how it is designed or deployed. For
 example, a product may compete even if it provides its functionality via any
@@ -239,15 +242,16 @@ kind of interface (including services, libraries or plug-ins), even if it is
 ported to a different platform or programming language, and even if it is
 provided free of charge.
 
-A product in which signing users in is one part of a larger function, such
-as a website builder, a store platform, a low-code platform or business
-software, does not compete with the software, even if each site or app its
-customers build there has users of its own who sign in with the software,
-or its customers' staff sign in to it through their own identity providers.
-A library, framework or plug-in that leaves each of its users to hold their
-own license for the software competes only if you market it as a substitute
-for the software, whatever its main function. A product you market as a
-substitute for the software competes in every case.
+A product in which signing users in is one part of a larger function, and
+whose customers build their sites or apps in the product, such as a website
+builder, a store platform or a low-code platform, does not compete with the
+software, even if each site or app its customers build there has users of its
+own who sign in with the software. Nor does business software that its
+customers' staff sign in to through their own identity providers. A library,
+framework or plug-in that leaves each of its users to hold their own license
+for the software competes only if you market it as a substitute for the
+software, whatever its function. A product you market as a substitute for the
+software competes in every case.
 
 ## 13. License Keys and Attribution
 
@@ -256,14 +260,15 @@ substitute for the software competes in every case.
 The licensor issues license keys under each license through its portal at
 my.codesense.dev. Keys under the Community license are free of charge.
 
-Use of the software in production is a permitted purpose only in a copy
-that has a valid license key set in it: a key that works (section 13.3),
-issued under the license that covers that use. A copy without one is covered
-only outside production, and using it in production is use your licenses do
-not cover, which section 20 lets you correct. This does not apply to use
-under section 7.1, or to copies of your product that you distributed while
-it was licensed and whose license key has since stopped working (sections 10
-and 13.3).
+Use of the software in production is a permitted purpose only in a copy that
+has a valid license key set in it: a key that works (section 13.3), issued
+under the license that covers that use. The key is set in the backend package;
+the web components, SDKs and tools are covered in production when they work
+with a backend that has one. A copy without one is covered only outside
+production, and using it in production is use your licenses do not cover,
+which section 20 lets you correct. This does not apply to use under section
+7.1, or to copies of your product that you distributed while it was licensed
+and whose license key has since stopped working (sections 10 and 13.3).
 
 You may use a license key only for uses your licenses cover, including
 inside your own products. You may not give a license key to others for any
@@ -277,11 +282,11 @@ in which it has been removed, disabled or bypassed.
 
 Without a working license key, the software's endpoints send the response
 header `X-AuthStack` with a value other than `ok` on every response, and its
-sign-in components show a "Powered by authstack.id" notice. Together they
-are the AuthStack attribution. A working license key sets the header to `ok`
-and removes the notice. The attribution is not a license: a use that needs
-a license key or a paid license needs it whether or not the attribution
-appears.
+sign-in components show a "Powered by AuthStack" notice that links to
+authstack.id. Together they are the AuthStack attribution. A working license
+key sets the header to `ok` and removes the notice. The attribution is not a
+license: a use that needs a license key or a paid license needs it whether or
+not the attribution appears.
 
 You may not alter, remove or hide the licensor's copyright and license
 notices in the software, or the attribution the software shows without a

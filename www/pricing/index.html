@@ -26,7 +26,8 @@
     <site-nav product="authstack" variant="pricing"></site-nav>
     <main class="rl-column">
         <!-- Copy on this page follows authstack/LICENSE, which is built from Lpdf's license and differs from it
-             only where the products do: the attribution, what competes, and what the software is. -->
+             only where the products do: personal use, the users of a product, what competes, the attribution,
+             the licensee's data, and what the software is. -->
         <section class="section section-hero">
             <div class="hero-glow"></div>
             <div class="container rl-column rl-gap-2xl rl-align-center rl-text-center">
@@ -98,7 +99,7 @@
                         · Personal sites and apps → <strong>free, no key needed</strong><br>
                         · Production use by companies under $1M revenue, and by schools and non-profits under $10M → <strong>free, with a Community key</strong><br>
                         · Building and publishing open-source projects → <strong>free</strong><br><br>
-                        Without a key, the backend's responses carry an <code>X-AuthStack</code> header that says so, and the sign-in component shows a "Powered by authstack.id" line; a valid key removes both. An organization's production use needs a key at every tier, the free Community one included. The Community key lasts a year, and you generate a new one at no cost, with no credit card.</p>
+                        Without a key, the backend's responses carry an <code>X-AuthStack</code> header that says so, and the sign-in component shows a "Powered by AuthStack" line; a valid key removes both. An organization's production use needs a key at every tier, the free Community one included. The Community key lasts a year, and you generate a new one at no cost, with no credit card.</p>
                     </div>
                     <div class="faq-item" id="what-does-a-license-cover">
                         <p class="faq-q">What does a license cover?</p>
@@ -141,7 +142,7 @@
                     </div>
                     <div class="faq-item">
                         <p class="faq-q">What happens when my license key expires?</p>
-                        <p class="faq-a">Sign-in keeps working: the app never breaks. When a key stops working, the <code>X-AuthStack</code> header says so again and the sign-in component shows its "Powered by authstack.id" line, until you put in a new key. Community keys work for a year and 7 days, and you can generate new ones free for as long as you qualify. Professional keys work until 30 days after the end of the subscription term. Enterprise keys carry no date and work with the major version of AuthStack they were made for. A key shipped inside installed software follows the same rules: once it stops working, customers' copies show the attribution until an update brings them a new key. A key is not the license: an organization that needs Professional or Enterprise needs that license in effect to keep running in production, whether or not its key still works.</p>
+                        <p class="faq-a">Sign-in keeps working: the app never breaks. When a key stops working, the <code>X-AuthStack</code> header says so again and the sign-in component shows its "Powered by AuthStack" line, until you put in a new key. Community keys work for a year and 7 days, and you can generate new ones free for as long as you qualify. Professional keys work until 30 days after the end of the subscription term. Enterprise keys carry no date and work with the major version of AuthStack they were made for. A key shipped inside installed software follows the same rules: once it stops working, customers' copies show the attribution until an update brings them a new key. A key is not the license: an organization that needs Professional or Enterprise needs that license in effect to keep running in production, whether or not its key still works.</p>
                     </div>
                     <div class="faq-item">
                         <p class="faq-q">Do I need to rotate my license key?</p>
@@ -149,7 +150,7 @@
                     </div>
                     <div class="faq-item">
                         <p class="faq-q">Can I build a sign-in service with AuthStack?</p>
-                        <p class="faq-a">Not one you offer to others, without an agreement. No license covers providing anyone outside your company a product that competes with AuthStack: an identity provider, single sign-on service or authentication service that signs in the users of apps its own customers build or run, or a product marketed as a replacement for AuthStack. A product where sign-in is part of a larger job, such as a website builder, a store platform or business software, doesn't compete, even when each customer's site has its own users. A sign-in service your company runs only for its own apps is fine. To ask for an agreement, write to <a href="mailto:license@authstack.id">license@authstack.id</a>.</p>
+                        <p class="faq-a">Not one you offer to others, without an agreement. No license covers providing anyone outside your company a product that competes with AuthStack: an identity provider, single sign-on service or authentication service that signs in the users of apps its own customers build or run, a backend platform whose customers' own apps call it to sign their users in, even among other services, or a product marketed as a replacement for AuthStack. A product where sign-in is part of a larger job and customers build their sites in it, such as a website builder, a store platform or a low-code platform, doesn't compete, even when each customer's site has its own users; neither does business software that customers' staff sign in to. A sign-in service your company runs only for its own apps is fine. To ask for an agreement, write to <a href="mailto:license@authstack.id">license@authstack.id</a>.</p>
                     </div>
                     <div class="faq-item">
                         <p class="faq-q">Does my data go through Codesense?</p>
