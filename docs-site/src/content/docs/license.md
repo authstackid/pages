@@ -40,6 +40,9 @@ A valid license key removes both.
 A sign-in screen of your own, in place of the web components, has no notice to show, and the LICENSE allows that. So
 does a proxy or CDN that drops response headers as part of what it normally does.
 
+The web components with a backend of your own, built to the API specification ([Endpoints](/docs/backend/endpoints/))
+in place of AuthStack's, need no key: your organization's license covers them at its tier.
+
 ## Setting the license key
 
 Put the key from the portal in the backend's `LicenseKey` setting:

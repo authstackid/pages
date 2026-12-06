@@ -246,12 +246,14 @@ A product in which signing users in is one part of a larger function, and
 whose customers build their sites or apps in the product, such as a website
 builder, a store platform or a low-code platform, does not compete with the
 software, even if each site or app its customers build there has users of its
-own who sign in with the software. Nor does business software that its
-customers' staff sign in to through their own identity providers. A library,
-framework or plug-in that leaves each of its users to hold their own license
-for the software competes only if you market it as a substitute for the
-software, whatever its function. A product you market as a substitute for the
-software competes in every case.
+own who sign in with the software. Nor does such a product when its users' own
+front-ends, built elsewhere, call it to sign their users in to a store, site
+or app that the product runs for them, as a store platform's API for custom
+storefronts does. Nor does business software that its customers' staff sign in
+to through their own identity providers. A library, framework or plug-in that
+leaves each of its users to hold their own license for the software competes
+only if you market it as a substitute for the software, whatever its function.
+A product you market as a substitute for the software competes in every case.
 
 ## 13. License Keys and Attribution
 
@@ -264,11 +266,14 @@ Use of the software in production is a permitted purpose only in a copy that
 has a valid license key set in it: a key that works (section 13.3), issued
 under the license that covers that use. The key is set in the backend package;
 the web components, SDKs and tools are covered in production when they work
-with a backend that has one. A copy without one is covered only outside
-production, and using it in production is use your licenses do not cover,
-which section 20 lets you correct. This does not apply to use under section
-7.1, or to copies of your product that you distributed while it was licensed
-and whose license key has since stopped working (sections 10 and 13.3).
+with a backend that has one. The web components used with a backend of your
+own, built to AuthStack's published API specification, are covered in
+production by the license that covers that use, without a license key. A copy
+without one is covered only outside production, and using it in production is
+use your licenses do not cover, which section 20 lets you correct. This does
+not apply to use under section 7.1, or to copies of your product that you
+distributed while it was licensed and whose license key has since stopped
+working (sections 10 and 13.3).
 
 You may use a license key only for uses your licenses cover, including
 inside your own products. You may not give a license key to others for any
