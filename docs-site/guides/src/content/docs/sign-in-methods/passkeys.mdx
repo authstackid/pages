@@ -1,0 +1,154 @@
+---
+title: Passkeys
+description: "A passkey signs a person in with a key on their device and a fingerprint, face or PIN, and can't be phished. How WebAuthn works and what building it takes."
+head:
+    - tag: title
+      content: "Passkeys: how WebAuthn sign-in works and what it needs"
+    - tag: meta
+      attrs:
+          property: og:title
+          content: "Passkeys: how WebAuthn sign-in works and what it needs"
+---
+
+import SequenceDiagram from '../../../components/sequence-diagram.astro';
+
+A passkey is a key pair made for one site. The private key stays on the
+person's device, or in their passkey manager, and the site keeps only the
+public key. To sign in, the device signs a challenge from the site once
+the person unlocks it with a fingerprint, a face or a PIN. Browsers offer
+this through WebAuthn, a W3C standard built with the FIDO Alliance.
+
+[All sign-in methods](/guides/sign-in-methods/) compares passkeys with
+OAuth, OIDC, SAML and magic links.
+
+## Why a passkey can't be phished
+
+The browser, not the person, decides which site is asking. A passkey is
+bound to the site's domain, its **relying party ID**, and the browser
+offers it only on that domain and its subdomains, and puts the page's
+origin into what the device signs. A look-alike site gets nothing: there
+is no passkey for its domain, and no secret the person could type into
+it. A password, a one-time code or a magic link can all be relayed by a
+fake page that looks real.
+
+## Synced and device-bound passkeys
+
+Most passkeys now sync through the person's passkey manager, such as
+Apple Passwords, Google Password Manager or a manager of their choice, so
+a new phone signed in to the same account has them. Others stay on one
+device or one security key.
+
+Either way, a person may sign in on a computer that doesn't hold their
+passkey. The browser shows a QR code, and the phone that holds the
+passkey signs in for it, after checking over Bluetooth that the two are
+near each other.
+
+## The sign-in, step by step
+
+<SequenceDiagram
+    name="Passkey sign-in, step by step"
+    lanes={[
+        { id: 'app', label: 'Your app', detail: 'the relying party' },
+        { id: 'browser', label: 'Browser', detail: 'the person' },
+        { id: 'device', label: 'Authenticator', detail: 'phone, laptop, key' },
+    ]}
+    steps={[
+        { from: 'browser', to: 'app', text: 'Start a sign-in' },
+        { from: 'app', to: 'browser', text: 'A random challenge', reply: true },
+        { from: 'browser', to: 'device', text: 'Sign the challenge for this site' },
+        { at: 'device', text: 'Fingerprint, face or PIN' },
+        { from: 'device', to: 'browser', text: 'Signature, credential id', reply: true },
+        { from: 'browser', to: 'app', text: 'Signature, origin, credential id' },
+        { at: 'app', text: 'Verify with the stored public key' },
+        { from: 'app', to: 'browser', text: 'Session cookie' },
+    ]}
+/>
+
+1. The page asks the app to start a sign-in.
+2. The app answers with a random challenge, which it keeps for this
+   sign-in.
+3. The browser asks the device to sign the challenge for the relying
+   party ID, and offers only the passkeys made for it.
+4. The device asks the person for their fingerprint, face or PIN.
+5. The device signs the challenge, with data that names the relying
+   party, and returns the signature and the passkey's credential id.
+6. The browser adds the page's origin and sends it all to the app.
+7. The app finds the public key stored for that credential id and checks
+   the signature, the challenge, the origin and the relying party.
+8. The app signs the person in to the account the passkey belongs to.
+
+Adding a passkey runs the same way, once the person is signed in. The app
+sends a challenge and an id for the account, the device makes a new key
+pair after the person's check, and the app stores the public key and the
+credential id on the account.
+
+## What building it takes
+
+- **The relying party ID is for good.** A passkey for `example.com` works
+  on `app.example.com`, and not the other way round. Changing the ID
+  later strands every passkey already made, so choose the domain you will
+  keep. Signing in on several unrelated domains needs Related Origin
+  Requests, which not every browser supports.
+- **A challenge for each sign-in.** Random, kept on the server for the
+  sign-in it was made for, accepted once, and valid for minutes.
+- **Every check on the answer.** The signature, over the authenticator's
+  data and a hash of the browser's data. In the browser's data: your
+  challenge, an origin you allow, and the type `webauthn.get`. In the
+  authenticator's data: a hash of your relying party ID, and the flag
+  that says the person was checked, if you require it. Use a maintained
+  WebAuthn library for this, as for SAML or JWTs.
+- **The signature counter.** A passkey that keeps a counter reports a
+  higher one each time, and a lower one points to a cloned key. Synced
+  passkeys report 0 every time, which has to be accepted.
+- **Another method first.** A passkey is added to an account, so the
+  person proves who they are before, by a magic link or a provider. An app
+  that let anyone register a passkey under any address would let them
+  claim an address they don't hold.
+- **A way back in.** A person who loses every device with their passkey,
+  or changes phone brands, needs another way to sign in: keep the method
+  they started with. Removing a lost device's passkey should also end the
+  sessions it signed in.
+- **Sign-in with no username.** Discoverable passkeys let the browser list
+  the site's passkeys before anyone types anything, and conditional
+  mediation shows them in the autofill of the email field. Without a
+  username first, the sign-in also reveals nothing about which addresses
+  have accounts.
+- **Passkeys the site removed.** A passkey removed on the server can still
+  sit in the person's manager and be offered there, then fail. The
+  WebAuthn signal API tells the browser which ones are gone, where the
+  browser supports it.
+- **The browsers your people use.** WebAuthn is in every current browser,
+  but where passkeys are kept, and whether they show in autofill, depends
+  on the browser, the system and the passkey manager. Try the ones your
+  people use.
+
+## What AuthStack does, and what is yours
+
+AuthStack adds passkeys to an account and signs in with them, from a
+`passkey` entry in its settings beside another sign-in method:
+
+- discoverable passkeys that always ask for the device's own check, with
+  ES256 or RS256 keys and no attestation asked for
+- sign-in with no identifier, from a button or the autofill of the magic
+  link's email field, with a first answer that is the same for everyone
+- a passkey added only to an account that is signed in, and the app
+  refuses to start with passkeys as its only sign-in method
+- the signature counter checked, and a synced passkey's 0 accepted
+- the relying party ID and the origins checked at startup
+- a removed passkey's sessions ended, and the browser told, through the
+  signal API, which passkeys the server no longer has
+- components for the person's list of passkeys, to add and remove them
+
+Yours: choosing the relying party ID once, and a page of your app where
+people add and remove their passkeys, with the components.
+
+## In the docs
+
+- [Passkey sign-in](/docs/passkeys/sign-in/): the settings, the sign-in
+  item, the autofill and browser support
+- [Manage passkeys](/docs/passkeys/manage/): adding and removing one, and
+  what removing does
+- [Unlock with a passkey](/docs/frontend/prf/): a key for your app's own
+  encryption, from the passkey
+- [Security](/docs/concepts/security/#passkeys): what each protection
+  stops

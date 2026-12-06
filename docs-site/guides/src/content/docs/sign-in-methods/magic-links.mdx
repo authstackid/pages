@@ -1,0 +1,135 @@
+---
+title: Magic links
+description: "A magic link signs a person in from a link emailed to them: no password, and the address is proven. The flow, mail scanners, and what building it takes."
+head:
+    - tag: title
+      content: "Magic link sign-in: how it works and what can go wrong"
+    - tag: meta
+      attrs:
+          property: og:title
+          content: "Magic link sign-in: how it works and what can go wrong"
+---
+
+import SequenceDiagram from '../../../components/sequence-diagram.astro';
+
+A magic link signs a person in with a link sent to their email address.
+Opening it proves they read that mailbox, which is the proof a password
+reset relies on anyway, with no password to choose, remember or leak.
+
+[All sign-in methods](/guides/sign-in-methods/) compares it with OAuth,
+OIDC, SAML and passkeys.
+
+## When it fits
+
+- **People who sign in now and then.** There is nothing to remember, and
+  nothing to reset.
+- **Anyone without a Google or Microsoft account,** or who would rather
+  not use it. Any email address works.
+- **A first sign-in that proves the address,** which passkeys need: a
+  passkey is added to an account whose owner proved who they are.
+- **Less so for many sign-ins a day.** Each one is a trip to the mailbox.
+  A passkey brings the person back faster.
+
+## The sign-in, step by step
+
+<SequenceDiagram
+    name="Magic link sign-in, step by step"
+    lanes={[
+        { id: 'app', label: 'Your app', detail: 'the backend' },
+        { id: 'browser', label: 'Browser', detail: 'the person' },
+        { id: 'mailbox', label: 'Mailbox', detail: "the person's email" },
+    ]}
+    steps={[
+        { from: 'browser', to: 'app', text: 'Email address' },
+        { at: 'app', text: 'Make a random token, store its hash' },
+        { from: 'app', to: 'mailbox', text: 'An email with the link', direct: true },
+        { from: 'app', to: 'browser', text: '"Check your email"', reply: true },
+        { from: 'mailbox', to: 'browser', text: 'The person opens the link' },
+        { from: 'browser', to: 'app', text: 'The token' },
+        { at: 'app', text: 'Known, unused, unexpired:\nspend the token' },
+        { from: 'app', to: 'browser', text: 'Session cookie' },
+    ]}
+/>
+
+1. The person types their email address in your sign-in form.
+2. The app makes a long random token, and stores a hash of it with the
+   address and an expiry time.
+3. The app emails the address a link that carries the token.
+4. The page tells the person to check their email. It says the same
+   whether or not the address has an account.
+5. The person opens the email and clicks the link, which opens a page of
+   your app.
+6. The page sends the token to the app.
+7. The app hashes the token and looks it up: it must be known, unused and
+   unexpired. It marks it used, so the link works once.
+8. The app signs the person in. If the address has no account yet, the
+   link has proven it, and the account can be created there and then.
+
+## What building it takes
+
+- **A token nobody can guess or reuse.** Make it from a cryptographic
+  random source, 32 bytes is common, and store only its hash, so a copy
+  of the table signs no one in. It works once, and for minutes, not
+  days.
+- **Mail scanners open links first.** Company email security, such as
+  Microsoft Defender's Safe Links, opens the links in incoming mail to
+  check them before the person can. A link that signs in on a plain
+  `GET` is used up by the scanner, and the person sees "link expired".
+  Put the token where a `GET` doesn't spend it: in the URL fragment, the
+  part after `#`, which a browser never sends to a server, so the page's
+  script reads it and posts it. Or show a page with a button that does.
+- **The browser that opens the link signs in.** A person who asks on
+  their laptop and opens the email on their phone is signed in on the
+  phone. Some apps send a code to type into the waiting page instead, or
+  a link that approves the waiting browser. Each brings its own risk: a
+  code can be typed into a fake page, and the waiting browser may be
+  someone else's, who started the sign-in with your address.
+- **Nothing that tells who has an account.** The send step answers the
+  same for every address, and takes as long, so the form can't be used to
+  find out who uses your app.
+- **Limits on sending.** Per address, so nobody can fill one mailbox with
+  sign-in emails, and per client, against scripts. Each send costs money
+  and the sending domain's reputation.
+- **A link built from your own address.** Build the link from the app's
+  configured URL, never from the request's `Host` header, or a forged
+  request makes your genuine email carry a working token to someone
+  else's site.
+- **Email that arrives.** Fast, and not in spam: SPF, DKIM and DMARC set
+  up for the sending domain, and a sending service with a good
+  reputation. A sign-in waiting for an email that doesn't come has failed.
+- **The mailbox is the key.** Whoever reads the mailbox can sign in. That
+  is no weaker than a password with a reset link, but a shared inbox, or
+  a company domain that lapses, passes the account on with it.
+
+## What AuthStack does, and what is yours
+
+AuthStack sends the link and signs the person in, from the `magic-link`
+entry in its settings:
+
+- a token of 32 random bytes, of which only a hash is stored, that works
+  once and expires after 15 minutes by default
+- the token in the link's URL fragment, posted by the page, so no request
+  log holds it, and a mail scanner that opens the link without running
+  script doesn't use it up
+- the link built on your configured frontend or backend URL, never on the
+  request's `Host` header
+- the same answer to the send whether or not the address has an account,
+  and a locked address sent nothing, after the same wait
+- 3 links per 10 minutes for one address by default
+- a new person's account created when their first link is opened, with no
+  registration step
+- the email sent over SMTP or Amazon SES, or through a sender of your own
+
+Yours: the sending domain and its SPF, DKIM and DMARC, a rate limit per
+client in front of the send route, and a passkey for people who sign in
+often.
+
+## In the docs
+
+- [Providers](/docs/providers/#magic-link): the magic link settings
+- [Email](/docs/backend/email/): SMTP, Amazon SES, your own sender and
+  message, and the [limits](/docs/backend/email/#limits)
+- [Auth flow](/docs/concepts/auth-flow/#magic-link): a magic link sign-in
+  in AuthStack, step by step
+- [Security](/docs/concepts/security/#magic-link): what each protection
+  stops

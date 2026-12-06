@@ -21,6 +21,46 @@ of the site. Run `npm run build`, then reload; there is no server to restart. `/
 **Search works only after a build.** The index is built with the site, so use `npm run build`, then reload
 authstack.local/docs or run `npm run preview`, and press Ctrl+K or click Search.
 
+## Guides
+
+The guides, served at authstack.id/guides, are a second Starlight site in
+`guides/`. The docs are reference, laid out by feature, and a guide is
+laid out by a question or a goal ("how do OAuth and OIDC differ?"), so it
+has a site of its own, with the docs' header, theme and styles. It lives
+in this folder so that both sites use this one install of Astro and
+Starlight: a second install would load Starlight twice for the components
+it takes from the docs.
+
+| Command | What it does |
+|---|---|
+| `npm run dev:guides` | Dev server at http://localhost:4322/guides/ |
+| `npm run build:guides` | Checks each page's title and description, then builds the static site into `guides/dist/`, with its search index and a sitemap |
+| `npm run preview:guides` | Serves `guides/dist/` at http://localhost:4322/guides/ |
+
+The scripts change into `guides/` rather than pass `--root guides`: Astro
+starts its dev and preview servers in the background from the root's
+folder, and there it applies `--root guides` a second time.
+
+**On authstack.local.** The Caddyfile in `_local` serves `guides/dist` at
+http://authstack.local/guides, beside the docs. Run
+`npm run build:guides`, then reload; it is 404 until that has run.
+
+A guide is a folder in `guides/src/content/docs/`, whose `index.mdx`
+leads to its other pages, and the guides' index,
+`guides/src/content/docs/index.mdx`, links to each guide. The guides have
+no sidebar (`guides/src/route-data.ts` hides it): a reader arrives by a
+link, and the header's Docs and Guides labels go to each site's home
+(`src/components/site-title.astro`, which both sites use). A page's
+browser title is at most 60 characters and its description 120 to 160,
+as in the docs; a page whose browser title says more than its heading
+sets it with a `head` entry. `guides/scripts/check-guides.mjs` checks
+both before the build.
+
+A flow is drawn with `guides/src/components/sequence-diagram.astro`: a
+column for each party and a row for each step, as inline SVG in the
+site's colours, so it follows the light and dark themes. Its steps are
+numbered as the list under it is, and that list is its text.
+
 ## The pages
 
 `astro.config.mjs` holds the sidebar. The docs are organised by layer, not
@@ -55,4 +95,4 @@ limit on the magic link route that the backend does not have; check the code bef
 Each page's title is at most 60 characters and its description 120 to 160, with one `<h1>`, which is the title.
 Quote a description in the front matter if it holds a colon, or the build stops.
 
-Not written, because there is nothing built to describe: SAML, and a guide to writing an OAuth provider of your own.
+Not written, because there is nothing built to describe: a guide to writing an OAuth provider of your own.
