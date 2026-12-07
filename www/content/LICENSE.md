@@ -272,10 +272,10 @@ your licenses do not cover, which section 20 lets you correct. This does not
 apply to use under section 7.1, or to copies of your product that you
 distributed while it was licensed and whose license key has since stopped
 working (sections 10 and 13.3). Nor does it apply to the web components or the
-client code that comes with them, such as `authManager`, used together or
-alone with a backend of your own: a backend that you run, whoever wrote it,
-other than the backend package, and that is built to AuthStack's published API
-specification. The license that covers that use covers them in production
+client code that comes with them, such as `authManager`, whether used together
+or alone, with a backend of your own: a backend that you run, whoever wrote
+it, other than the backend package, and that is built to AuthStack's published
+API specification. The license that covers that use covers them in production
 without a license key.
 
 You may use a license key only for uses your licenses cover, including
@@ -308,11 +308,12 @@ A backend of your own (section 13.1) may send `ok` outside production, and in
 production for use that your licenses cover, as the backend package does with
 a working license key. For use in production that your licenses do not cover,
 it sends another value, and the notice shows. Sending `ok` as this paragraph
-allows does not hide the attribution. Using the web components or their client
-code with a backend of your own that sends `ok` for use in production that
-your licenses do not cover, whether they never covered it or have stopped
-covering it, is use your licenses do not cover, which section 20 lets you
-correct; it is not getting around the attribution.
+allows does not alter, remove or hide the attribution. Using the web
+components or their client code with a backend of your own that sends `ok` for
+use in production that your licenses do not cover, whether they never covered
+it or have stopped covering it, is use your licenses do not cover, which
+section 20 lets you correct; it is not getting around the license key check or
+the attribution.
 
 ### 13.3 How Long a License Key Works
 
