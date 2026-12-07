@@ -53,11 +53,11 @@ infringe by using the software.
 
 ## 7. Community License
 
-Each use in this section is a permitted purpose, free of charge. Together
-they are the Community license. The Community license has no term: it lasts
-for as long as your use stays within this section. Use in production under
-it needs a license key, free of charge, except use under section 7.1
-(section 13.1).
+Each use in this section is a permitted purpose, free of charge. Together they
+are the Community license. The Community license has no term: it lasts for as
+long as your use stays within this section. Use in production under it needs a
+license key, free of charge, except use under section 7.1 and the web
+components used with a backend of your own (section 13.1).
 
 ### 7.1 Personal Uses
 
@@ -262,18 +262,19 @@ A product you market as a substitute for the software competes in every case.
 The licensor issues license keys under each license through its portal at
 my.codesense.dev. Keys under the Community license are free of charge.
 
-Use of the software in production is a permitted purpose only in a copy that
-has a valid license key set in it: a key that works (section 13.3), issued
-under the license that covers that use. The key is set in the backend package;
-the web components, SDKs and tools are covered in production when they work
-with a backend that has one. The web components used with a backend of your
-own, built to AuthStack's published API specification, are covered in
-production by the license that covers that use, without a license key. A copy
-without one is covered only outside production, and using it in production is
-use your licenses do not cover, which section 20 lets you correct. This does
-not apply to use under section 7.1, or to copies of your product that you
+Use of the software in production is a permitted purpose only with a valid
+license key set in its backend package: a key that works (section 13.3),
+issued under the license that covers that use. The web components, SDKs and
+tools are covered in production when they work with a backend that has one. A
+backend without one is covered only outside production, and so are the web
+components, SDKs and tools that work with it; using them in production is use
+your licenses do not cover, which section 20 lets you correct. This does not
+apply to use under section 7.1, or to copies of your product that you
 distributed while it was licensed and whose license key has since stopped
-working (sections 10 and 13.3).
+working (sections 10 and 13.3). Nor does it apply to the web components used
+with a backend of your own, built to AuthStack's published API specification
+in place of the backend package: the license that covers that use covers them
+in production without a license key.
 
 You may use a license key only for uses your licenses cover, including
 inside your own products. You may not give a license key to others for any
@@ -300,6 +301,12 @@ the sign-in components does not hide the attribution, and neither does a
 proxy or other network service that drops response headers as part of its
 ordinary operation. A version of the software changed to get around the
 license key check or the attribution is not licensed for any use.
+
+A backend of your own, built to AuthStack's published API specification, may
+send `ok` for use in production that your licenses cover, as the backend
+package does with a working license key. For any other use it sends another
+value, and the notice shows. Sending `ok` that way does not hide the
+attribution.
 
 ### 13.3 How Long a License Key Works
 

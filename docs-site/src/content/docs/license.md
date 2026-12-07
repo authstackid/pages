@@ -21,8 +21,9 @@ included in all of them. The tier changes the terms of use, not what the code do
 No license covers offering others a product that competes with AuthStack, such as a sign-in service or identity
 provider for the users of apps its own customers build or run, or a backend platform whose customers' apps call it to
 sign their users in, unless a separate agreement allows it. A product where sign-in is part of a larger job and
-customers build their sites in it, such as a website builder, doesn't compete, and neither does business software.
-Read the LICENSE for who counts as an organization, the revenue limits and what happens when a limit is crossed.
+customers build their sites in it, such as a website builder or a store platform, doesn't compete, even when a
+storefront built elsewhere signs its users in through it, and neither does business software. Read the LICENSE for
+who counts as an organization, the revenue limits and what happens when a limit is crossed.
 
 ## Using it without a license key
 
@@ -41,7 +42,9 @@ A sign-in screen of your own, in place of the web components, has no notice to s
 does a proxy or CDN that drops response headers as part of what it normally does.
 
 The web components with a backend of your own, built to the API specification ([Endpoints](/docs/backend/endpoints/))
-in place of AuthStack's, need no key: your organization's license covers them at its tier.
+in place of AuthStack's, need no key: your organization's license covers them at its tier. Your backend may send
+`X-AuthStack: ok` in production use your license covers, so the credit doesn't show, and sends another value for any
+other use.
 
 ## Setting the license key
 
