@@ -38,6 +38,8 @@ and that attribution may not be altered, removed or hidden:
 
 A valid license key removes both.
 
+A starter kit or library you build on AuthStack for other developers ships without a key: each of them sets their own.
+
 A sign-in screen of your own, in place of the web components, has no notice to show, and the LICENSE allows that. So
 does a proxy or CDN that drops response headers as part of what it normally does.
 
