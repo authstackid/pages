@@ -303,10 +303,14 @@ proxy or other network service that drops response headers as part of its
 ordinary operation. A version of the software changed to get around the
 license key check or the attribution is not licensed for any use.
 
-A backend of your own (section 13.1) may send `ok` for use in production that
-your licenses cover, as the backend package does with a working license key.
-For use in production that your licenses do not cover, it sends another value,
-and the notice shows. Sending `ok` that way does not hide the attribution.
+A backend of your own (section 13.1) may send `ok` outside production, and in
+production for use that your licenses cover, as the backend package does with
+a working license key. For use in production that your licenses do not cover,
+it sends another value, and the notice shows. Sending `ok` that way does not
+hide the attribution. A backend of your own that still sends `ok` once your
+licenses no longer cover your use in production is use your licenses do not
+cover, which section 20 lets you correct; it is not getting around the
+attribution.
 
 ### 13.3 How Long a License Key Works
 

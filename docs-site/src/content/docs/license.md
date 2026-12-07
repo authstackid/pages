@@ -43,8 +43,8 @@ does a proxy or CDN that drops response headers as part of what it normally does
 
 The web components with a backend of your own need no key: a backend you run in place of AuthStack's, whoever wrote
 it, built to the API specification ([Endpoints](/docs/backend/endpoints/)). Your organization's license covers them at
-its tier. In production your backend may send `X-AuthStack: ok` for the use your license covers, so the credit doesn't
-show, and sends another value for use it doesn't cover.
+its tier. Your backend may send `X-AuthStack: ok` outside production, and in production for the use your license
+covers, so the credit doesn't show; for production use it doesn't cover, it sends another value.
 
 ## Setting the license key
 
