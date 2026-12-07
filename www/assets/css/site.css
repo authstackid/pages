@@ -158,6 +158,9 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
 }
 .try-scroll--more-above { --fade-top: 2.5rem; }
 .try-scroll--more-below { --fade-bottom: 2.5rem; }
+/* The keyboard stops on each snippet to scroll it (tabindex in index.html). The mask clips anything drawn
+   outside the box, so the ring is drawn inside it. */
+.try-scroll:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 .try-stage { display: grid; width: 100%; max-width: 22rem; align-self: center; }
 .try-stage > * { grid-area: 1 / 1; align-self: center; min-width: 0; }
 .try-ghost { visibility: hidden; }
