@@ -57,7 +57,7 @@ Each use in this section is a permitted purpose, free of charge. Together they
 are the Community license. The Community license has no term: it lasts for as
 long as your use stays within this section. Use in production under it needs a
 license key, free of charge, except use under section 7.1 and use of the web
-components with a backend of your own (section 13.1).
+components and their client code with a backend of your own (section 13.1).
 
 ### 7.1 Personal Uses
 
@@ -271,11 +271,12 @@ components, SDKs and tools that work with it; using them in production is use
 your licenses do not cover, which section 20 lets you correct. This does not
 apply to use under section 7.1, or to copies of your product that you
 distributed while it was licensed and whose license key has since stopped
-working (sections 10 and 13.3). Nor does it apply to the web components used
-with a backend of your own: a backend that you run, whoever wrote it, other
-than the backend package, and that is built to AuthStack's published API
-specification. The license that covers that use covers them in production
-without a license key.
+working (sections 10 and 13.3). Nor does it apply to the web components and
+the client code that comes with them, such as `authManager`, used with a
+backend of your own: a backend that you run, whoever wrote it, other than the
+backend package, and that is built to AuthStack's published API specification.
+The license that covers that use covers them in production without a license
+key.
 
 You may use a license key only for uses your licenses cover, including
 inside your own products. You may not give a license key to others for any
@@ -307,10 +308,11 @@ A backend of your own (section 13.1) may send `ok` outside production, and in
 production for use that your licenses cover, as the backend package does with
 a working license key. For use in production that your licenses do not cover,
 it sends another value, and the notice shows. Sending `ok` that way does not
-hide the attribution. Running a backend of your own that sends `ok` for use in
-production that your licenses do not cover, whether they never covered it or
-have stopped covering it, is use your licenses do not cover, which section 20
-lets you correct; it is not getting around the attribution.
+hide the attribution. Using the web components or their client code with a
+backend of your own that sends `ok` for use in production that your licenses
+do not cover, whether they never covered it or have stopped covering it, is
+use your licenses do not cover, which section 20 lets you correct; it is not
+getting around the attribution.
 
 ### 13.3 How Long a License Key Works
 
