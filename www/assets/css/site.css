@@ -198,8 +198,8 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
 
 /* ── Pricing ──
    Layout is relayout's: the rows are clusters and the tier cards are stacks. What is left here is the width
-   of a card (the same 304px as lpdf.io's) and the look of the two notes above the tiers, on the header's
-   colour like the tier cards below them. */
+   of a card (the same 304px as lpdf.io's) and the look of the two notes above the tiers, on --bg-elev
+   like the tier cards below them. */
 .pricing-tier,
 .pricing-note {
     width: 304px;
@@ -208,7 +208,7 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
 .pricing-note {
     box-sizing: border-box;
     padding: 1rem;
-    background: var(--bg-chrome);
+    background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: 1.25rem;
 }
