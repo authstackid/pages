@@ -3,8 +3,9 @@ title: Quick start
 description: "Add GitHub sign-in to an ASP.NET Core backend and a Vite frontend with AuthStack, using the in-memory store, so there is nothing to host."
 ---
 
-This sets up one provider, GitHub, with the in-memory store, so there is nothing to host. The same steps work for
-any provider; see [Providers](/docs/providers/).
+This sets up one provider, GitHub, with the in-memory store, so there is
+nothing to host. Other providers take the same steps with their own settings;
+see [Providers](/docs/providers/).
 
 ## Before you start
 

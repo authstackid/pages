@@ -109,10 +109,11 @@ The activity list also shows `passkey_removed`, when a person removes one of the
 `passkey_counter_rejected`, when a passkey that keeps a signature counter
 reported one no higher than before.
 
-**Config.** The providers this deployment has set up, with their client ids and whether each is active, a short
-fingerprint of each client secret and never the secret, and the session and token settings. Compare a fingerprint
-across two environments to tell whether they load the same secret, without either showing it. A provider shown as
-*Configured, not active* has credentials but a `Type` AuthStack does not recognise.
+**Config.** The providers this deployment has set up, with their client ids
+and whether each is active, a short fingerprint of each client secret and
+never the secret, and the session and token settings. Compare a fingerprint
+across two environments to tell whether they load the same secret, without
+either showing it.
 
 **SAML.** Every SAML provider: those from your settings, and those added here, with their email domains, whether
 they are on, and how their last sign-in attempt went. **Add a SAML provider** shows the values to give the IdP, then
