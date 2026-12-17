@@ -1,6 +1,6 @@
 ---
 title: Providers
-description: "Configure Google, GitHub, Microsoft, any OIDC or SAML provider, magic link and passkeys in AuthStack, and how each one proves the person's email address."
+description: "Configure Google, GitHub, Microsoft, OIDC and SAML providers, magic link and passkeys in AuthStack, and how each one proves the person's email address."
 ---
 
 Providers are entries under `AuthStack:Providers`, keyed by id. The key is the id you use in the frontend's
@@ -23,13 +23,16 @@ callback address that differs.
 | `google` | `oidc` | |
 | `github` | `oauth` | |
 | `microsoft` | `oidc` | `Tenant` and `EmailTrust` are required; see below |
-| anything else | `oidc` | Any provider with OpenID Connect discovery. `MetadataAddress` is required |
+| anything else | `oidc` | A provider with OpenID Connect discovery that puts a verified `email` in the ID token. `MetadataAddress` is required |
 | anything else | `saml` | A SAML 2.0 identity provider, such as Okta or Entra ID; see [SAML single sign-on](/docs/saml/) |
 | `magic-link` | none | Sign in by emailed link; see [Magic link](#magic-link) |
 | `passkey` | none | Sign in with a passkey, added once signed in another way. Needs `magic-link` or another provider beside it; see [Passkey sign-in](/docs/passkeys/sign-in/) |
 
-For `google`, `github` and `microsoft` the id selects the provider. For any other id the entry must have `Type` set
-to `oidc` or `saml`, or it is ignored.
+For `google`, `github` and `microsoft` the id selects the provider. For any
+other id the entry must have `Type` set to `oidc` or `saml`. An entry with a
+`ClientId` and a `ClientSecret` that nothing can serve, one with another
+`Type` or none, stops the app at startup, unless your app registered its own
+`IAuthStackOAuthProvider` with the entry's id as its name.
 
 `magic-link` and `passkey` are not OAuth applications: they take the settings below and on their own pages, not a
 client id and secret, and they send nothing to a provider's authorization page.
@@ -73,7 +76,7 @@ configuration, then optional claims, then ID). Until both are added, organizatio
 intended: the `email` claim alone proves nothing, because a tenant administrator can set it to an address the tenant
 does not own.
 
-## Any OIDC provider
+## Other OIDC providers
 
 ```json
 "okta": {
@@ -83,6 +86,11 @@ does not own.
   "MetadataAddress": "https://example.okta.com/.well-known/openid-configuration"
 }
 ```
+
+The provider has to put `email` and `email_verified: true` in the ID token
+(see [Email verification](#email-verification)). AuthStack doesn't call the
+userinfo endpoint and sends no `claims` parameter, so a provider that gives
+the address only through one of those can't sign anyone in.
 
 The id (`okta` here) is what you use in `signInItems`. An OIDC entry
 takes these optional settings. `google` and `microsoft` take them too,

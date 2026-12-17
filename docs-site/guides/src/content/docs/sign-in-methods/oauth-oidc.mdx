@@ -186,8 +186,8 @@ Two things change:
 
 ## What AuthStack does, and what is yours
 
-AuthStack runs this flow for Google, GitHub, Microsoft and any OIDC
-provider with discovery, from a few lines of settings for each:
+AuthStack runs this flow for Google, GitHub, Microsoft and other OIDC
+providers with discovery, from a few lines of settings for each:
 
 - PKCE with S256 on every authorization request, a signed `state` that is
   valid for 5 minutes, accepted once and tied to a cookie in the browser
@@ -210,8 +210,8 @@ deciding what a signed-in person may do.
 
 ## In the docs
 
-- [Providers](/docs/providers/): Google, GitHub, Microsoft and any OIDC
-  provider, and
+- [Providers](/docs/providers/): Google, GitHub, Microsoft and other OIDC
+  providers, and
   [how each proves the address](/docs/providers/#email-verification)
 - [Auth flow](/docs/concepts/auth-flow/#oauth-and-oidc-sign-in): an OAuth
   or OIDC sign-in in AuthStack, step by step, and

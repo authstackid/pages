@@ -24,7 +24,7 @@ auth flow between them on its own page.
 
 | Method | Needs | Page |
 |---|---|---|
-| Google, Microsoft and any OpenID Connect provider | A client id and secret from the provider | [Providers](/docs/providers/) |
+| Google, Microsoft and other OpenID Connect providers | A client id and secret from the provider | [Providers](/docs/providers/) |
 | GitHub | A client id and secret from GitHub | [Providers](/docs/providers/) |
 | SAML 2.0 identity providers, such as Okta and Entra ID | The IdP's metadata URL and the email domains it signs in | [SAML single sign-on](/docs/saml/) |
 | Magic link | A way to send email | [Providers](/docs/providers/#magic-link), [Email](/docs/backend/email/) |
