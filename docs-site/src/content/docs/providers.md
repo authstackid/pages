@@ -32,7 +32,7 @@ For `google`, `github` and `microsoft` the id selects the provider. For any
 other id the entry must have `Type` set to `oidc` or `saml`. An entry with a
 `ClientId` and a `ClientSecret` that nothing can serve, one with another
 `Type` or none, stops the app at startup, unless your app registered its own
-`IAuthStackOAuthProvider` with the entry's id as its name.
+`IAuthStackOAuthProvider` in DI, with the entry's id as its `Name`.
 
 `magic-link` and `passkey` are not OAuth applications: they take the settings below and on their own pages, not a
 client id and secret, and they send nothing to a provider's authorization page.

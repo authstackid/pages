@@ -88,13 +88,15 @@ Each entry under `Providers` is keyed by its id, so a flat secret key
 such as `AuthStack:Providers:github:ClientSecret` stays the same whatever
 the order of the entries. `google`, `github` and
 `microsoft` are known by their id; any other id is an OpenID Connect
-provider when its `Type` is `oidc`, and is ignored otherwise. An entry
-without both a `ClientId` and a `ClientSecret` is skipped, and none of its
-rules apply. The details are on [Providers](/docs/providers/).
+provider with `Type` `oidc`, or a SAML identity provider with `Type`
+`saml`. An OAuth or OIDC entry without both a `ClientId` and a
+`ClientSecret` is skipped, and none of its rules apply. One with both that
+nothing serves stops the app at startup. The details are on
+[Providers](/docs/providers/).
 
 | Setting | Default | Applies to | Rule at startup | What it does |
 |---|---|---|---|---|
-| `Type` | empty | all | | `oidc` for any other id, which is ignored without it. For `google`, `github` and `microsoft` the id decides, and `Type` is only what `GET /providers` reports |
+| `Type` | empty | all | An entry with a client id and secret that nothing serves stops the app | `oidc` or `saml` for any other id. For `google`, `github` and `microsoft` the id decides, and `Type` is only what `GET /providers` reports |
 | `ClientId`, `ClientSecret` | none | all | | The OAuth application's credentials |
 | `Tenant` | none | `microsoft` | Required; not `organizations` with `TenantRestricted` | `common`, `consumers`, `organizations` or a tenant id |
 | `MetadataAddress` | none | `microsoft`, any other id | Required for any other id: `AddAuthStack` throws without it | The discovery document. For `microsoft` it is built from `Tenant` when empty |

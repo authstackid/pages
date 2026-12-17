@@ -45,20 +45,21 @@ and it names:
 - the person, as an id that never changes (`sub`)
 - the provider that issued it (`iss`) and the app it was issued to (`aud`)
 - when it expires (`exp`)
-- with the `email` scope, the address and whether the provider checked it
-  (`email`, `email_verified`)
+- with the `email` scope, often the address and whether the provider
+  checked it (`email`, `email_verified`); some providers give these only
+  from a separate userinfo endpoint
 
 The app checks the signature with the provider's published keys and reads
 the person from the token, with no further call. OIDC also makes setup
 standard: one address, `/.well-known/openid-configuration`, lists a
-provider's endpoints and keys, so one implementation works with every
-OIDC provider.
+provider's endpoints and keys, so setting up one provider is much like
+setting up the next.
 
 | Compared | OAuth 2.0 | OpenID Connect |
 |---|---|---|
 | Answers | What may this app do at the API? | Who is this person? |
 | What the app gets | An access token, for the API | An ID token, for the app, and an access token |
-| Who the person is | From the provider's own API | `sub` and the email claims in the ID token |
+| Who the person is | From the provider's own API | `sub`, and often the email claims, in the ID token |
 | Setup | Each provider's own endpoints | A discovery document and published keys |
 | Examples | GitHub | Google, Microsoft, Okta, Entra ID, Keycloak |
 
@@ -187,7 +188,8 @@ Two things change:
 ## What AuthStack does, and what is yours
 
 AuthStack runs this flow for Google, GitHub, Microsoft and other OIDC
-providers with discovery, from a few lines of settings for each:
+providers that have discovery and put the address in the ID token, from a
+few lines of settings for each:
 
 - PKCE with S256 on every authorization request, a signed `state` that is
   valid for 5 minutes, accepted once and tied to a cookie in the browser
