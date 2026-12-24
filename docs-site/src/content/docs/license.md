@@ -66,7 +66,8 @@ secret works too. See [Configuration reference](/docs/backend/configuration/)
 for the other settings.
 
 The backend checks the key once, when the app starts, and makes no network call. It reads the key's signature, the
-product it was issued for, and its dates. The `X-AuthStack` header of every response then says:
+product it was issued for, its dates, and a Community key's major version. The `X-AuthStack` header of every response
+then says:
 
 | The key | `X-AuthStack` |
 |---|---|
