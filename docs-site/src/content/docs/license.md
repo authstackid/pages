@@ -66,18 +66,23 @@ secret works too. See [Configuration reference](/docs/backend/configuration/)
 for the other settings.
 
 The backend checks the key once, when the app starts, and makes no network call. It reads the key's signature, the
-product it was issued for, its major version and its date. The `X-AuthStack` header of every response then says:
+product it was issued for, its dates, and a Community key's major version. The `X-AuthStack` header of every response
+then says:
 
 | The key | `X-AuthStack` |
 |---|---|
-| Valid | `ok` |
-| Past its date | `expired` |
-| Not set, unreadable or altered, signed by a key this version of AuthStack does not trust, issued for another product or for another major version | `unregistered` |
+| Valid for this version of AuthStack | `ok` |
+| A Community key past its date | `expired` |
+| Not set, unreadable or altered, signed by a key this version of AuthStack does not trust, or issued for another product; a Community key issued for another major version; a Professional or Enterprise key whose term ended before this version was released | `unregistered` |
 
-- **The date already includes the grace the LICENSE gives.** A Community key works for 7 days after the end of its
-  term, and a Professional key for 30. An Enterprise key has no date and is locked to a major version, so it works
-  until a new major version needs a new key.
-- **A key that runs out while the app is up** starts reporting `expired` at its date, with no restart.
+- **A Community key's date already includes the grace the LICENSE gives:** it works until 7 days after the end of its
+  term, with the major version of AuthStack it was issued for. A key that runs out while the app is up starts
+  reporting `expired` at its date, with no restart.
+- **A Professional or Enterprise key doesn't expire.** It carries the last day of the term it was issued in, and
+  works for good with every version of AuthStack released by then, whatever the server's clock says: each release of
+  the backend package carries the day it was released. A version released after the term needs a key from a renewal.
+  Until it has one, it answers `unregistered`, and the warning in the log names the last day the key covers and the
+  day that version was released.
 - **A problem with the key is a warning in the log, never a failure.** The app starts and sign-in works either way.
   The warning says what is wrong, and never prints the key.
 - **Every response of AuthStack's routes carries the header**, errors and redirects included, and AuthStack adds it
