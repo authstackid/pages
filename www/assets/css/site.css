@@ -4,14 +4,6 @@
    page's half of that contract, written the way a consumer of the package writes it (the class names are in
    the usage guide). The markup is the component's, so its rows cannot carry relayout classes. */
 
-/* The shared dark --text-subtle (pages-base.css, #797d83) is 3.67 to 4.42 across the surfaces, under the 4.5:1 that
-   the footer's links and copyright and the section label need. This site's own tone until the shared one is fixed
-   (the file's header notes the gap): 4.61 on --bg-elev, the lightest surface, and 4.97 to 6.03 on the others. The
-   license and 404 pages don't load this file and keep the gap. */
-[data-theme="dark"] {
-    --text-subtle: #8a8e95;
-}
-
 .authstack-sign-in__btn,
 .authstack-sign-in__ml-submit {
     display: flex;
