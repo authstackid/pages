@@ -522,7 +522,8 @@ terms, in source or built form.
 A **product** can be a good or service, or a combination of them.
 
 A version of the software is **released** on the day the licensor publishes
-it as a release, the day that release carries (section 13.3).
+it as a release. For the backend package, that is the day its release
+carries (section 13.3).
 
 **You** refers to the individual or entity agreeing to these terms.
 
