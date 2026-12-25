@@ -1,10 +1,10 @@
 # AuthStack License
 
-Version of 2026-12-13
+Version of 2026-12-24
 
 Required Notice: Copyright © 2026 Codesense LLC (https://authstack.id)
 
-<https://authstack.id/license/2026-12-13/>
+<https://authstack.id/license/2026-12-24/>
 
 License inquiries: license@authstack.id
 
@@ -150,9 +150,7 @@ the versions of the software released by then.
 ### 8.4 Subscription and Released Versions
 
 A paid license lasts while its subscription is paid, and ends on the last
-day of its last paid term. A subscription renewed within 30 days after its
-term ends, or 60 days for an Enterprise license, is treated as never having
-lapsed.
+day of its last paid term.
 
 When a paid license ends, you keep, for good, a license to use every version
 of the software released no later than the day it ended, for the same legal
