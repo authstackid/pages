@@ -53,10 +53,10 @@ infringe by using the software.
 
 ## 7. Community License
 
-Each use in this section is a permitted purpose, free of charge. Together they
-are the Community license. The Community license has no term: it lasts for as
-long as your use stays within this section. Use in production under it needs a
-license key, free of charge, except as section 13.1 says.
+Each use in this section is a permitted purpose, free of charge. Together
+they are the Community license. The Community license has no term: it lasts
+for as long as your use stays within this section. Use in production under
+it needs a license key, free of charge, except as section 13.1 says.
 
 ### 7.1 Personal Uses
 
@@ -254,8 +254,8 @@ A product competes with the software if any of these is true:
 
 - you market it as a substitute for the functionality or value of the
   software;
-- its main function is to sign in the users of applications or sites that its
-  own users build, run or own, as an identity provider, a single sign-on
+- its main function is to sign in the users of applications or sites that
+  its own users build, run or own, as an identity provider, a single sign-on
   service or an authentication service does; or
 - its users' own applications call it to sign their users in, whether it
   offers that alone or among other services, as a backend-as-a-service
@@ -270,15 +270,16 @@ provided free of charge.
 A product in which signing users in is one part of a larger function, and
 whose customers build their sites or apps in the product, such as a website
 builder, a store platform or a low-code platform, does not compete with the
-software, even if each site or app its customers build there has users of its
-own who sign in with the software. Nor does such a product when its users' own
-front-ends, built elsewhere, call it to sign their users in to a store, site
-or app that the product runs for them, as a store platform's API for custom
-storefronts does. Nor does business software that its customers' staff sign in
-to through their own identity providers. A library, framework or plug-in that
-leaves each of its users to hold their own license for the software competes
-only if you market it as a substitute for the software, whatever its function.
-A product you market as a substitute for the software competes in every case.
+software, even if each site or app its customers build there has users of
+its own who sign in with the software. Nor does such a product when its
+users' own front-ends, built elsewhere, call it to sign their users in to a
+store, site or app that the product runs for them, as a store platform's API
+for custom storefronts does. Nor does business software that its customers'
+staff sign in to through their own identity providers. A library, framework
+or plug-in that leaves each of its users to hold their own license for the
+software competes only if you market it as a substitute for the software,
+whatever its function. A product you market as a substitute for the software
+competes in every case.
 
 ## 13. License Keys and Attribution
 
@@ -290,21 +291,22 @@ my.codesense.dev. Keys under the Community license are free of charge.
 Use of the software in production is a permitted purpose only with a valid
 license key set in its backend package: a key that works (section 13.3),
 issued under a license that covers that use. The web components, SDKs and
-tools are covered in production when they work with a backend that has one. A
-backend without one is covered only outside production, and so are the web
-components, SDKs and tools that work with it; using them in production is use
-your licenses do not cover, which section 20 lets you correct. This does not
-apply to use under section 7.1, to copies of your product that you distributed
-while it was licensed and whose license key has since stopped working
-(sections 10 and 13.3), or to copies of a product of yours that lets others
-build their own software with the software, such as a library, framework or
-development tool, which you distribute without a license key: each of them
-sets one issued under their own license (section 10). Nor does it apply to the
-web components or the client code that comes with them, such as `authManager`,
-whether used together or alone, with a backend of your own: a backend that you
-run, whoever wrote it, other than the backend package, and that is built to
-AuthStack's published API specification. The license that covers that use
-covers them in production without a license key.
+tools are covered in production when they work with a backend that has one.
+A backend without one is covered only outside production, and so are the web
+components, SDKs and tools that work with it; using them in production is
+use your licenses do not cover, which section 20 lets you correct. This does
+not apply to use under section 7.1, to copies of your product that you
+distributed while it was licensed and whose license key has since stopped
+working (sections 10 and 13.3), or to copies of a product of yours that lets
+others build their own software with the software, such as a library,
+framework or development tool, which you distribute without a license key:
+each of them sets one issued under their own license (section 10). Nor does
+it apply to the web components or the client code that comes with them, such
+as `authManager`, whether used together or alone, with a backend of your
+own: a backend that you run, whoever wrote it, other than the backend
+package, and that is built to AuthStack's published API specification. The
+license that covers that use covers them in production without a license
+key.
 
 You may use a license key only for uses your licenses cover, including
 inside your own products. You may not give a license key to others for any
@@ -321,8 +323,8 @@ header `X-AuthStack` with a value other than `ok` on every response, and its
 sign-in components show a "Powered by AuthStack" notice that links to
 authstack.id. Together they are the AuthStack attribution. A working license
 key sets the header to `ok` and removes the notice. The attribution is not a
-license: a use that needs a license key or a paid license needs it whether or
-not the attribution appears.
+license: a use that needs a license key or a paid license needs it whether
+or not the attribution appears.
 
 You may not alter, remove or hide the licensor's copyright and license
 notices in the software, or the attribution the software shows without a
@@ -332,16 +334,16 @@ proxy or other network service that drops response headers as part of its
 ordinary operation. A version of the software changed to get around the
 license key check or the attribution is not licensed for any use.
 
-A backend of your own (section 13.1) may send `ok` outside production, and in
-production for use that your licenses cover, as the backend package does with
-a working license key. For use in production that your licenses do not cover,
-it sends another value, and the notice shows. Sending `ok` as this paragraph
-allows does not alter, remove or hide the attribution. Using the web
-components or their client code with a backend of your own that sends `ok` for
-use in production that your licenses do not cover, whether they never covered
-it or have stopped covering it, is use your licenses do not cover, which
-section 20 lets you correct; it is not getting around the license key check or
-the attribution.
+A backend of your own (section 13.1) may send `ok` outside production, and
+in production for use that your licenses cover, as the backend package does
+with a working license key. For use in production that your licenses do not
+cover, it sends another value, and the notice shows. Sending `ok` as this
+paragraph allows does not alter, remove or hide the attribution. Using the
+web components or their client code with a backend of your own that sends
+`ok` for use in production that your licenses do not cover, whether they
+never covered it or have stopped covering it, is use your licenses do not
+cover, which section 20 lets you correct; it is not getting around the
+license key check or the attribution.
 
 ### 13.3 How Long a License Key Works
 
@@ -389,10 +391,10 @@ on your own infrastructure.
 
 ## 15. Trademarks
 
-"AuthStack" and the AuthStack logo are trademarks of the licensor and are not
-licensed under these terms. You may use the name only to state accurately
-that a product uses or works with AuthStack. A changed version of the
-software may not be distributed under the name AuthStack, under a
+"AuthStack" and the AuthStack logo are trademarks of the licensor and are
+not licensed under these terms. You may use the name only to state
+accurately that a product uses or works with AuthStack. A changed version of
+the software may not be distributed under the name AuthStack, under a
 confusingly similar name, or with the AuthStack logo. This does not affect
 the attribution the software shows.
 
