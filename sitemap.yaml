@@ -52,6 +52,12 @@ pages:
     description: "The AuthStack License as of 2026-12-24: free for personal use, companies under USD 1M, and schools and non-profits under USD 10M, paid tiers set by revenue."
     index: false
 
+  - path: /license/2026-12-25
+    canonical: https://authstack.id/license/2026-12-25/
+    title: "AuthStack — License of 2026-12-25"
+    description: "The AuthStack License as of 2026-12-25: free for personal use, companies under USD 1M, and schools and non-profits under USD 10M, paid tiers set by revenue."
+    index: false
+
   - path: /pricing
     canonical: https://authstack.id/pricing
     title: "AuthStack — Pricing"
