@@ -59,7 +59,7 @@ pages:
     index: false
 
   - path: /pricing
-    canonical: https://authstack.id/pricing
+    canonical: https://authstack.id/pricing/
     title: "AuthStack — Pricing"
     description: "Free for personal projects, open-source development and companies under $1M revenue. Professional and Enterprise are licensed per organization, not per seat."
     index: true
