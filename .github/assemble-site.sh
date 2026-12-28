@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # Builds the folder that gets deployed: the static pages in www/, with the docs site's build
-# (docs-site/dist) at /docs and the guides' build (docs-site/guides/dist) at /guides. Run it after
-# `npm run build` and `npm run build:guides` in docs-site.
+# (docs-site/dist) at /docs and the guides' build (docs-site/guides/dist) at /guides, and what the
+# pages' script draws written into their HTML (docs-site/scripts/prerender-pages.mjs). Run it after
+# `npm ci`, `npm run build` and `npm run build:guides` in docs-site.
 #
 # Usage: assemble-site.sh <output-dir>
 set -euo pipefail
@@ -94,6 +95,31 @@ for site in docs guides; do
         echo "::error::the $site search index is missing from $out/$site/pagefind"
         exit 1
     fi
+done
+
+# Draws what the pages fill in with script into their HTML: the text of the license pages, the tiers of the pricing
+# page, and the links of the nav and the footer, so a reader that doesn't run script gets the page and not an empty
+# one. It loads the scripts each page loads, so it runs on the assembled copy, and the links it writes carry the
+# placeholders set-stage.sh replaces. It fails on an element that draws nothing; the checks after it fail on a page
+# it left as it was.
+node docs-site/scripts/prerender-pages.mjs "$out"
+for page in "$out"/license/index.html "$out"/license/*/index.html; do
+    if ! grep -q '<h1' "$page"; then
+        echo "::error::$page has no license text in its HTML: the prerender did not draw it"
+        exit 1
+    fi
+done
+if [ "$(grep -o 'class="tier-card tier-card--' "$out/pricing/index.html" | wc -l)" -ne 3 ]; then
+    echo "::error::$out/pricing/index.html does not have its three tiers in its HTML: the prerender did not draw them"
+    exit 1
+fi
+for page in "$out"/index.html "$out"/pricing/index.html "$out"/license/index.html "$out"/license/*/index.html; do
+    for element in site-nav product-footer; do
+        if [ "$(grep -o "<$element [^>]*data-prerendered" "$page" | wc -l)" -ne 1 ]; then
+            echo "::error::$page does not have its $element in its HTML: the prerender did not draw it"
+            exit 1
+        fi
+    done
 done
 
 echo "Assembled $out: $(find "$out" -type f | wc -l) files, docs at /docs, guides at /guides"

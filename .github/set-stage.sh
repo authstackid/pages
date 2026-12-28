@@ -6,8 +6,8 @@
 # then to prod: what was looked at on pre is what ships. One thing in them follows the stage: the links the nav, the
 # footer and the pricing tiers make to the customer portal and to Terms, Privacy and Refunds on codesense.dev, which
 # are my-pre.codesense.dev and pre.codesense.dev from pre, my.codesense.dev and codesense.dev from prod. The bundle
-# that draws them (product-pages.js) carries placeholders for them, which this fills. What a stage adds is beside the
-# pages:
+# that draws them (product-pages.js) carries placeholders for them, and so do the pages it was drawn into at assembly
+# (prerender-pages.mjs), which this fills. What a stage adds is beside the pages:
 #
 #   pre    a CNAME of pre.authstack.id, which GitHub Pages reads from the gh-pages branch of authstackid/pages-pre,
 #          and a robots.txt that disallows everything, so pre stays out of search results.
