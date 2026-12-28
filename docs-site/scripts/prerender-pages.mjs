@@ -86,11 +86,11 @@ function addBrowserApis(window)
         try
         {
             const text = await fs.readFile(path.join(site, decodeURIComponent(pathname)), 'utf8');
-            return { ok: true, status: 200, statusText: 'OK', text: async () => text, json: async () => JSON.parse(text) };
+            return { ok: true, status: 200, statusText: 'OK', text: async () => text };
         }
         catch
         {
-            return { ok: false, status: 404, statusText: 'Not Found', text: async () => '', json: async () => ({}) };
+            return { ok: false, status: 404, statusText: 'Not Found', text: async () => '' };
         }
     };
 }
