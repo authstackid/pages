@@ -10,8 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  # The home, pricing and license pages are static, so what is built here is the docs and the guides. The site is
-  # built once and the same files go to pre and then to prod: what was looked at on pre.authstack.id is what ships.
+  # The home, pricing and license pages are static, so what is built here is the docs and the guides, and the
+  # assembly writes what the pages' script draws into their HTML. The site is built once and the same files go to
+  # pre and then to prod: what was looked at on pre.authstack.id is what ships.
   # The two stages differ only in the links to the portal and codesense.dev that product-pages.js draws, and in a
   # CNAME and a robots.txt beside the pages (.github/set-stage.sh). A pull request builds and checks the site to
   # prove it can, for both stages; only main uploads it and deploys. This job is the check main's ruleset requires.
