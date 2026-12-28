@@ -5,7 +5,7 @@ description: "Implement AuthStack's storage interfaces yourself: which ones each
 
 ## Registering it
 
-Each record type has its own interface in `AuthStackId.AuthStack.Storage`.
+Each record type has its own interface in `AuthStack.Storage`.
 Implement the ones you need and register them after the built-in call, so
 yours is the registration that wins.
 

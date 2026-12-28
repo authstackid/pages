@@ -3,18 +3,18 @@ title: Backend setup
 description: "Register AuthStack in an ASP.NET Core app, set the settings it needs, and allow browser extensions. Storage, hooks, email and the admin area follow."
 ---
 
-`AuthStackId.AuthStack` is the backend half of AuthStack for ASP.NET Core. It runs the sign-in flows, issues the
+The `AuthStack` package is the backend half of AuthStack for ASP.NET Core. It runs the sign-in flows, issues the
 sessions and mounts the endpoints the [frontend](/docs/frontend/setup/) talks to. It targets .NET 10.
 
 ```bash
-dotnet add package AuthStackId.AuthStack
+dotnet add package AuthStack
 ```
 
 ## Registration
 
 ```csharp
-using AuthStackId.AuthStack.Endpoints;    // MapOAuthRoutes
-using AuthStackId.AuthStack.Extensions;   // AddAuthStack and the calls on it
+using AuthStack.Endpoints;    // MapOAuthRoutes
+using AuthStack.Extensions;   // AddAuthStack and the calls on it
 
 builder.Services.AddAuthStack(builder.Configuration)
     .AddDynamoStores(o => o.TablePrefix = "myapp-")   // a store: required
@@ -49,20 +49,20 @@ A store is required: the app has no state without one.
 
 ### Namespaces
 
-The calls above are in two namespaces: `AuthStackId.AuthStack.Endpoints`
-holds `MapOAuthRoutes`, and `AuthStackId.AuthStack.Extensions` holds
+The calls above are in two namespaces: `AuthStack.Endpoints`
+holds `MapOAuthRoutes`, and `AuthStack.Extensions` holds
 everything else, `AddAuthStackJwtBearer` and `UseAuthStackLockGate`
 included. The types you implement or receive are in these:
 
 | Namespace | What is in it |
 |---|---|
-| `AuthStackId.AuthStack.Configuration` | The options classes: `AuthStackOptions`, `AdminOptions`, `AccessChecks` |
-| `AuthStackId.AuthStack.Hooks` | `IAuthStackHooks` |
-| `AuthStackId.AuthStack.Models` | `AuthStackUser`, `AuthStackResult` |
-| `AuthStackId.AuthStack.Services` | `IAuthStackUserAdmin`, for the lock, and `UserAdminResult` |
-| `AuthStackId.AuthStack.Storage` | The store interfaces, for [your own store](/docs/backend/storage/custom/) |
-| `AuthStackId.AuthStack.Storage.EfCore` | `AuthStackDbContext` |
-| `AuthStackId.AuthStack.Email` | `IEmailSender`, the magic link's email template, and what it receives |
+| `AuthStack.Configuration` | The options classes: `AuthStackOptions`, `AdminOptions`, `AccessChecks` |
+| `AuthStack.Hooks` | `IAuthStackHooks` |
+| `AuthStack.Models` | `AuthStackUser`, `AuthStackResult` |
+| `AuthStack.Services` | `IAuthStackUserAdmin`, for the lock, and `UserAdminResult` |
+| `AuthStack.Storage` | The store interfaces, for [your own store](/docs/backend/storage/custom/) |
+| `AuthStack.Storage.EfCore` | `AuthStackDbContext` |
+| `AuthStack.Email` | `IEmailSender`, the magic link's email template, and what it receives |
 
 ## Your own routes
 

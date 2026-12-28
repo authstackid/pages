@@ -13,7 +13,7 @@ It comes as two packages:
 
 | Package | Where | What it is |
 |---|---|---|
-| `AuthStackId.AuthStack` | NuGet | The backend, for .NET 10: provider flows, sessions, JWT access tokens, storage, the admin area and the endpoints under `/authstack` |
+| `AuthStack` | NuGet | The backend, for .NET 10: provider flows, sessions, JWT access tokens, storage, the admin area and the endpoints under `/authstack` |
 | `@authstackid/authstack-ui` | npm | The frontend: the web components, `authManager`, and the functions for passkeys |
 
 `authstack-ui` depends on AuthStack's endpoint contract, not on .NET, so the

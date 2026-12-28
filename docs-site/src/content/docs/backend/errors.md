@@ -14,7 +14,7 @@ and a body:
 
 `error` is one of the codes below. The `message` is for logs: do not show
 it. The constants are in `AuthStackErrorCodes` in the
-`AuthStackId.AuthStack.Endpoints` namespace.
+`AuthStack.Endpoints` namespace.
 
 **From a route a browser navigates to**, `/oauth/login`,
 `/oauth/callback`, `/saml/{id}/login` and `/saml/{id}/callback`, a

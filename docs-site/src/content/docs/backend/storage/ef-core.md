@@ -86,7 +86,7 @@ builder.Services.AddDbContextFactory<AuthStackDbContext>(o =>
 ```
 
 Without it, `dotnet ef` refuses with "Your target project 'MyApp' doesn't
-match your migrations assembly 'AuthStackId.AuthStack'". Add
+match your migrations assembly 'AuthStack'". Add
 `Microsoft.EntityFrameworkCore.Design` to the app, then make and apply the
 migration from the app's folder:
 
