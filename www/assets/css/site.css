@@ -213,3 +213,15 @@ div.authstack-sign-in__divider::after { content: ''; flex: 1; border-top: 1px so
    directly under the hero, whose own bottom padding is the gap, and the tiers sit 1.5rem under the notes. */
 .pricing-notes { padding: 0 1.5rem 1.5rem; }
 .pricing-tiers { padding: 0 1.5rem 5rem; }
+
+/* ── Package tiles ──
+   The names of the package tiles are links to their repositories, as the registry names under them are, so they take
+   the brand colour on hover too. This is the site's own rule: pages-base.css is a copy of the shared file and isn't
+   edited here. */
+a.sdk-item-name {
+    transition: color .15s;
+}
+
+a.sdk-item-name:hover {
+    color: var(--brand-text);
+}
