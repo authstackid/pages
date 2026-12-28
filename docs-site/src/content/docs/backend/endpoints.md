@@ -124,4 +124,4 @@ both come with an empty list too. authstack-ui skips the signal when a backend f
 Every code, its status and the routes that answer with it, the
 `provider` that a failure redirect carries, and the answers that carry no
 code are on [Error codes](/docs/backend/errors/). The constants are in
-`AuthStackErrorCodes` in the `AuthStackId.AuthStack.Endpoints` namespace.
+`AuthStackErrorCodes` in the `AuthStack.Endpoints` namespace.

@@ -25,7 +25,7 @@ runs on port 5047 and the prefix is `authstack`.
 ## 1. The backend
 
 ```bash
-dotnet add package AuthStackId.AuthStack
+dotnet add package AuthStack
 ```
 
 In `appsettings.json`:
@@ -47,8 +47,8 @@ In `appsettings.json`:
 In `Program.cs`:
 
 ```csharp
-using AuthStackId.AuthStack.Endpoints;
-using AuthStackId.AuthStack.Extensions;
+using AuthStack.Endpoints;
+using AuthStack.Extensions;
 
 builder.Services.AddAuthStack(builder.Configuration)
     .AddInMemoryStores();
