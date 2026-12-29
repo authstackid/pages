@@ -34,17 +34,25 @@ jobs:
         run: npm ci
         working-directory: docs-site
 
+      # The OpenPanel visit counter is added only when the OPENPANEL_CLIENT_ID repository variable is set, and counts
+      # authstack.id only. The docs and the guides get it here, and the static pages when the site is assembled below
       - name: Build the docs
         run: npm run build
         working-directory: docs-site
+        env:
+          OPENPANEL_CLIENT_ID: ${{ vars.OPENPANEL_CLIENT_ID }}
 
       # Checks each guide's title and description, then builds
       - name: Build the guides
         run: npm run build:guides
         working-directory: docs-site
+        env:
+          OPENPANEL_CLIENT_ID: ${{ vars.OPENPANEL_CLIENT_ID }}
 
       - name: Assemble the site
         run: bash ./.github/assemble-site.sh _site
+        env:
+          OPENPANEL_CLIENT_ID: ${{ vars.OPENPANEL_CLIENT_ID }}
 
       # The deploy sets the stage on the artifact. Do it here on copies, so a mistake in a stage fails the
       # pull request and not the deploy.
