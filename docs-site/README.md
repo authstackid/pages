@@ -99,9 +99,13 @@ Not written, because there is nothing built to describe: a guide to writing an O
 
 ## Counting visits
 
-Visits are counted with OpenPanel, on every page: the docs, the guides and the static pages. The counter is added only
-when the build has `OPENPANEL_CLIENT_ID` set, from the repository variable of that name, which holds the client id of
-the OpenPanel project. The docs and the guides load `www/assets/js/analytics.js` from their head (`visit-counter.mjs`),
-and `.github/assemble-site.sh` adds the same tag to each static page, then checks that every page loads it once, or
-none does when the build has no id. The file counts page views and clicks on links that leave the site, and only when
-the page is served from authstack.id: pre.authstack.id and localhost load nothing from OpenPanel and send nothing.
+Visits are counted with OpenPanel, on every page: the docs, the guides and
+the static pages. The counter is added only when the build has
+`OPENPANEL_CLIENT_ID` set, from the repository variable of that name, which
+holds the client id of the OpenPanel project. The docs and the guides load
+`www/assets/js/analytics.js` from their head (`visit-counter.mjs`), and
+`.github/assemble-site.sh` adds the same tag to each static page, then
+checks that every page loads it once, or none does when the build has no id.
+The file counts page views and clicks on links that leave the site, and only
+when the page is served from authstack.id: pre.authstack.id and localhost
+load nothing from OpenPanel and send nothing.
