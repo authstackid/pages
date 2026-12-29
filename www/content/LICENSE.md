@@ -1,10 +1,10 @@
 # AuthStack License
 
-Version of 2026-12-25
+Version of 2026-12-29
 
 Required Notice: Copyright © 2026 Codesense LLC (https://authstack.id)
 
-<https://authstack.id/license/2026-12-25/>
+<https://authstack.id/license/2026-12-29/>
 
 License inquiries: license@authstack.id
 
@@ -12,6 +12,10 @@ License inquiries: license@authstack.id
 
 In order to get any license under these terms, you must agree to them as
 both strict obligations and conditions to all your licenses.
+
+If you agree to these terms for an organization, such as the company you
+work for, you represent to the licensor that you have legal authority to
+bind that organization.
 
 ## 2. Copyright License
 
@@ -525,7 +529,9 @@ A version of the software is **released** on the day the licensor publishes
 it as a release. For the backend package, that is the day its release
 carries (section 13.3).
 
-**You** refers to the individual or entity agreeing to these terms.
+**You** refers to the individual or entity agreeing to these terms. When a
+person agrees to these terms for an organization (section 1), **you** refers
+to that organization, not the person.
 
 **Your company** is the legal entity, sole proprietorship, or other kind of
 organization that you work for in your use of the software, plus all
