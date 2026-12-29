@@ -122,4 +122,34 @@ for page in "$out"/index.html "$out"/pricing/index.html "$out"/license/index.htm
     done
 done
 
+# The visit counter. The docs and the guides load it from their own head (docs-site/visit-counter.mjs), and every
+# static page here, from the same OPENPANEL_CLIENT_ID. A build without it loads no counter. It goes in after the
+# prerender, so the prerender's jsdom doesn't run it. The id goes into HTML, so it is checked first.
+counter=/assets/js/analytics.js
+if [ -n "${OPENPANEL_CLIENT_ID:-}" ]; then
+    if ! [[ "$OPENPANEL_CLIENT_ID" =~ ^[A-Za-z0-9-]+$ ]]; then
+        echo "::error::OPENPANEL_CLIENT_ID has characters other than letters, digits and '-'"
+        exit 1
+    fi
+    while IFS= read -r page; do
+        awk -v tag="<script defer src=\"$counter\" data-client-id=\"$OPENPANEL_CLIENT_ID\"></script>" \
+            '/<\/head>/ { print "    " tag } { print }' "$page" > "$page.new"
+        mv "$page.new" "$page"
+    done < <(find "$out" \( -path "$out/docs" -o -path "$out/guides" \) -prune -o -name '*.html' -print)
+    loads=1
+else
+    loads=0
+fi
+if [ ! -f "$out$counter" ]; then
+    echo "::error::www$counter is missing: the pages load the visit counter from it"
+    exit 1
+fi
+# Every page, the docs' and the guides' included, loads it once when the build has the id, and none does without it
+while IFS= read -r page; do
+    if [ "$(grep -o "src=\"$counter\"" "$page" | wc -l)" -ne "$loads" ]; then
+        echo "::error::$page should load the visit counter $loads time(s): see docs-site/README.md, Counting visits"
+        exit 1
+    fi
+done < <(find "$out" -name '*.html')
+
 echo "Assembled $out: $(find "$out" -type f | wc -l) files, docs at /docs, guides at /guides"

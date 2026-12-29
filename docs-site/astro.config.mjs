@@ -3,6 +3,7 @@
 
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { visitCounterHead } from './visit-counter.mjs';
 
 export default defineConfig({
     site: 'https://authstack.id',
@@ -12,6 +13,7 @@ export default defineConfig({
             title: 'AuthStack Docs',
             description: 'Guides and reference for AuthStack: sign-in for ASP.NET Core backends and web frontends, set up by configuration.',
             favicon: '/favicon.ico',
+            head: visitCounterHead(),
             components: {
                 Header: './src/components/header.astro',
                 PageFrame: './src/components/page-frame.astro',

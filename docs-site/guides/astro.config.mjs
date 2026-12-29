@@ -5,6 +5,7 @@
 
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { visitCounterHead } from '../visit-counter.mjs';
 
 export default defineConfig({
     site: 'https://authstack.id',
@@ -14,6 +15,7 @@ export default defineConfig({
             title: 'AuthStack Guides',
             description: 'Guides to signing people in: how OAuth, OIDC, SAML, magic links and passkeys work, and what each takes.',
             favicon: '/favicon.ico',
+            head: visitCounterHead(),
             components: {
                 Header: '../src/components/header.astro',
                 PageFrame: '../src/components/page-frame.astro',
